@@ -1,0 +1,56 @@
+"""The command line: ``python -m georeference COMMAND ATLAS``."""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Callable
+
+from .atlas import Atlas
+from .check import check_atlas
+from .draw import draw_atlas
+from .join import join_atlas
+from .library_of_congress import download_atlas
+from .look import draw_close, draw_review, draw_scan
+from .place import find_atlas, fit_atlas
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="python -m georeference", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    def add(name: str, run: Callable[..., None], summary: str) -> argparse.ArgumentParser:
+        """Add a command. ``run`` gets the atlas, and then the command's other arguments."""
+        command = commands.add_parser(name, help=summary, description=summary)
+        command.add_argument("atlas", type=Atlas.load, help="the atlas's folder, like somerville")
+        command.set_defaults(run=run)
+        return command
+
+    add("download", download_atlas, "download the scans, skipping any that are already here")
+    scan = add("scan", draw_scan, "draw a scan with rulers, to read positions from")
+    scan.add_argument("sheet")
+    scan.add_argument(
+        "area", nargs="*", type=int, help="left, top, right and bottom, for just a part of it"
+    )
+    find = add("find", find_atlas, "find about where each sheet goes, skipping any already found")
+    find.add_argument("again", nargs="*", metavar="SHEET", help="a sheet to find again")
+    review = add("review", draw_review, "draw where the sheets were found, twelve to a picture")
+    review.add_argument("names", nargs="*", metavar="SHEET", help="only draw these")
+    add("fit", fit_atlas, "match, fit and bend all the sheets, once they have been found")
+    add("check", check_atlas, "measure how far off the sheets are, and look for any that slid")
+    add("draw", draw_atlas, "draw the placed sheets under today's buildings")
+    close = add("close", draw_close, "draw every sheet that reaches one spot")
+    close.add_argument("sheet")
+    close.add_argument("x", type=float, help="the spot, in pixels of this sheet's scan")
+    close.add_argument("y", type=float)
+    close.add_argument("--meters", type=float, default=120, help="how wide a spot (default 120)")
+    add("join", join_atlas, "join the placed sheets into one map, cut along the streets")
+
+    arguments = vars(parser.parse_args())
+    if len(arguments.get("area", [])) not in (0, 4):
+        parser.error("an area needs four numbers: left, top, right and bottom")
+    del arguments["command"]
+    arguments.pop("run")(**arguments)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,74 @@
+# Place and join the sheets of an atlas
+
+These tools find where each scanned sheet of a Sanborn atlas belongs on the ground, and then join the sheets into one map. They match the buildings painted on the sheets to buildings that still stand, so they don't need an older map that is already georeferenced.
+
+They have been used on [Somerville, Massachusetts](../somerville/README.md). The map they make is the kind of GeoTIFF that the [`sanborn`](../sanborn) package turns into 3D buildings.
+
+## Use them
+
+Install the packages as the [main README](../README.md#rebuild-cambridge) says. Then run these from the top folder of the repository:
+
+```sh
+python -m georeference download somerville
+python -m georeference find somerville
+python -m georeference fit somerville
+python -m georeference check somerville
+python -m georeference join somerville
+```
+
+| Command | What it does | Time for Somerville |
+| --- | --- | --- |
+| `download` | Downloads the scans from the Library of Congress: 119 pages, 961 MB | |
+| `find` | Finds about where each sheet goes, and writes `rough.json`. It keeps sheets that it found before. To find some again, name them: `find somerville 20 105b`. | 5 minutes |
+| `fit` | Fits and bends all the sheets together. Writes `placements.json` and `matches.csv`. | 1 to 2 minutes |
+| `check` | Measures how far off the sheets are, with buildings that were hidden from the fit. Lists sheets that may have slid. | 3 minutes |
+| `join` | Evens out the paper color, cuts the sheets along the streets, and writes one map, `work/map.tif`, with 5 cm pixels. Writes `areas.tif`, which says which sheet each point comes from. | 6 minutes |
+
+These draw pictures in `work/pictures`, for the parts that need a person:
+
+| Command | What it draws |
+| --- | --- |
+| `scan somerville 113` | A scan with rulers, to read positions from. Add `300 6200 1300 7200` (left, top, right, bottom) to zoom in. |
+| `review somerville` | Every sheet where `find` put it, over today's buildings and streets |
+| `draw somerville` | Each fitted sheet under today's buildings, and `overlaps.jpg`, all of them on top of each other |
+| `close somerville 89 3000 3500` | All the fitted sheets that reach one spot. Lines that show double are where sheets disagree. |
+
+## How it works
+
+| Step | Module | What it does |
+| --- | --- | --- |
+| 1 | `sheets.py` | Finds the painted buildings and the ink on each scan. |
+| 2 | `search.py` | Starts from the key map's position and tries every turn. The best place covers today's buildings and avoids today's streets. |
+| 3 | `matches.py` | Finds groups of buildings that match today's outlines, and ink that two neighboring sheets share. |
+| 4 | `fit.py` | Turns, scales and shifts all the sheets together to fit those matches. |
+| 5 | `bend.py` | Bends each sheet gently, because some were drawn slanted or stretched. Drops matches that the others contradict. |
+| 6 | `tone.py` | Gives all the sheets the same paper color. The scans are darker toward their edges, so it works out the lighting all over each page. |
+| 7 | `seams.py` | Decides which sheet to show where. It keeps buildings whole and in the sheet that draws them, which puts the seams in the streets. |
+
+`place.py` runs steps 1 to 5, and `join.py` runs the rest. `ground.py` has the arithmetic for positions, and `reference.py` reads today's buildings and streets.
+
+## Do another atlas
+
+You need an atlas at the Library of Congress, and files of today's buildings and streets for its town.
+
+1. Make a folder with the three files below. [Somerville's](../somerville) are an example. In `by_hand.json`, start with only the insets and any sheets at another scale.
+2. Run `download`, and then `find`. It marks the sheets it isn't sure of with `CHECK THIS ONE`.
+3. Run `review` and look at every sheet. Some of the marked ones are right.
+4. For each sheet in the wrong place, draw it with `scan` and read off two or more street corners. Add them to `by_hand.json`, and run `find` again with those sheets' names. For Somerville that was 22 of 124.
+5. Run `fit`, `check` and `draw`. Look closely at the sheets with large errors, few tests, or a place in the lists of sheets that may have slid. Repeat step 4 for any that are wrong.
+6. Run `join`, and look at the map in a program such as QGIS.
+
+To trace the buildings on it as well, give the folder a `config.json` like [Cambridge's](../cambridge/config.json). The [main README](../README.md) says how to go on from there.
+
+### The files
+
+- **`atlas.json`** names the library item, the coordinate system, and files of today's buildings (zipped shapefiles) and streets (in [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format). It also gives the scale, in meters for each scan pixel.
+- **`key_map.json`** has positions read by eye from the page that shows how the sheets fit together. `corners` are a dozen or more street corners, with today's street names. `sheets` gives the middle of each sheet's colored area. All are in pixels of the full-size scan.
+- **`by_hand.json`** has the exceptions. It has five parts, and any of them can be empty:
+  - `corners` has street corners for sheets that the search can't place, usually because everything on them has been rebuilt. They need two or more. Where a street is gone, give the `ground` position instead of `streets`.
+  - `joins` has places that two sheets both show, such as the corner of a factory. They count as corners once the other sheet is placed. A sheet that has only joins still needs an empty list in `corners`.
+  - `insets` outlines the parts of a page that show other ground. An inset on sheet 73 is called 73b, and is placed like a sheet.
+  - `scales` has sheets drawn at another scale. 2 means that a pixel covers twice as many meters.
+  - `newer` has pairs of sheets where the first is a later drawing of ground that the second also shows. The map shows the first.
+
+**Don't trust the printed scale bar.** Somerville's says 0.0517 meters for each pixel, but its buildings fit at about 0.0498. A scale that is wrong by 3% makes the search much less sure. If several sheets are marked `CHECK THIS ONE`, try other scales.
