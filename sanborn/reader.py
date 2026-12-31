@@ -7,7 +7,7 @@ turned to follow each building, among many other marks.
 Two networks are trained from different random starts. Their scores are averaged, which is
 steadier than either alone.
 
-The networks and their training labels are shared by every city, in the `number_reader` folder.
+The networks and their training labels are shared by every city, in ``models/number_reader/``.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from .city import City
 from .figures import STORED_SCALE, Figures
 from .trace import traced_chunks
 
-SHARED_FOLDER = Path(__file__).parents[1] / "number_reader"
+SHARED_FOLDER = Path(__file__).parents[1] / "models" / "number_reader"
 LABELS_FOLDER = SHARED_FOLDER / "labels"
 
 NOT_A_NUMBER = "none"

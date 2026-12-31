@@ -5,7 +5,7 @@
 //
 // Level 0 is the full size. Higher levels are smaller copies.
 
-import { levelFor, readIndex } from "../cog.mjs";
+import { levelFor, readIndex } from "../../cog.mjs";
 
 const FIRST_READ_BYTES = 65536;
 const DOWNLOADS_AT_ONCE = 8;

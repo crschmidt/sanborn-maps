@@ -1,94 +1,106 @@
-# Place and join the sheets of an atlas
+# Georeference: Align and Join Atlas Sheets
 
-These tools find where each scanned sheet of a Sanborn atlas belongs on the ground, and then join the sheets into one map. They match the buildings painted on the sheets to buildings that still stand, and the lots to today's parcels if you have them, so they don't need an older map that is already georeferenced.
+`georeference` takes scanned pages of a Sanborn fire insurance atlas from the Library of Congress, places every sheet and inset on modern ground coordinates, and joins them into a single 5 cm/pixel Cloud-Optimized GeoTIFF (`work/map.tif`).
 
-They have been used on [Somerville, Massachusetts](../somerville/map/README.md) and [Eau Claire, Wisconsin](../eau-claire/map/README.md). The map they make is the kind of GeoTIFF that the [`sanborn`](../sanborn) package turns into 3D buildings.
+It aligns sheets by matching painted historical buildings against modern building footprints (and optionally modern parcel lot lines), so it does not require an already-georeferenced historical map.
 
-## Use them
+## Quick Start (Rebuilding an Existing Atlas)
 
-Install the packages as the [main README](../README.md#rebuild-cambridge) says. Then run these from the top folder of the repository:
+Each atlas under `atlases/<city>/map/` already checks its fitted sheet placements into `generated/`. You do **not** need to re-run `find` or `fit` just to build and view the joined map:
 
 ```sh
-python -m georeference download somerville/map
-python -m georeference find somerville/map
-python -m georeference fit somerville/map
-python -m georeference check somerville/map
-python -m georeference join somerville/map
-python -m georeference view somerville/map
+python -m georeference download atlases/somerville/map
+python -m georeference join atlases/somerville/map
+python -m georeference view atlases/somerville/map
 ```
 
-| Command | What it does | Time for Somerville |
+To run the entire alignment pipeline from scratch (including downloading scans, searching, fitting, checking accuracy, joining, and viewing):
+
+```sh
+python -m georeference download atlases/somerville/map
+python -m georeference find atlases/somerville/map
+python -m georeference fit atlases/somerville/map
+python -m georeference check atlases/somerville/map
+python -m georeference join atlases/somerville/map
+python -m georeference view atlases/somerville/map
+```
+
+*Note:* For Somerville, `download` fetches ~961 MB of scans and the full `work/` directory uses ~1.4 GB. For Eau Claire, run `python atlases/eau-claire/map/fetch_reference.py` first so modern reference layers are available to `find`, `view`, and `website build` (see [Eau Claire's notes](../atlases/eau-claire/README.md)).
+
+## Command Reference
+
+Run commands from the repository root as `python -m georeference COMMAND atlases/<city>/map`.
+
+### Main Pipeline
+
+| Command | What it does | Typical time (Somerville) |
 | --- | --- | --- |
-| `download` | Downloads the scans from the Library of Congress: 119 pages, 961 MB | |
-| `find` | Finds about where each sheet goes, and writes `rough.json`. It keeps sheets that it found before, but always does the ones under `not_searched` again. To find others again, name them: `find somerville/map 20 105b`. | 5 minutes |
-| `points` | Makes a page, `work/points.html`, that shows every position in `key_map.json` and `by_hand.json` on its scan, next to today's map of the same place. | 1 minute |
-| `fit` | Fits and bends all the sheets together. Writes `placements.json` and `matches.csv`. | 5 minutes |
-| `check` | Measures how far off the sheets are, with buildings that were hidden from the fit, and compares lot lines with today's parcels. Lists sheets that may have slid. | 5 to 15 minutes |
-| `join` | Evens out the paper color, cuts the sheets along the streets, and writes one map, `work/map.tif`, with 5 cm pixels. Writes `sheets.geojson`, the outline of each sheet's part of the map, which any map program can open. | 6 minutes |
-| `view` | Opens the joined map in your browser with the sheets and today's buildings and parcels outlined over it. The green lines show where one sheet's part of the map ends, and the green numbers are the sheets. Drag to move and scroll to zoom. It uses the first file of buildings in `atlas.json`. | |
+| `download` | Downloads atlas scans from the Library of Congress and writes `generated/pages.json`. Skips files already downloaded. | Network-bound (961 MB) |
+| `find` | Estimates where each sheet belongs and writes `generated/rough.json`. Keeps previously found sheets unless listed in `not_searched` or passed explicitly (`find atlases/somerville/map 20 105b`). | ~5 min |
+| `fit` | Matches buildings, parcels, and overlapping sheet ink, then fits and gently bends all sheets together. Writes `generated/placements.json` and `generated/matches.csv`. | ~5 min |
+| `check` | Evaluates accuracy using held-out buildings and parcel-free lot lines, and flags sheets that may have slid. | 5–15 min |
+| `join` | Evens out page lighting, routes seams along streets, writes `work/map.tif` (5 cm/px COG), and exports `generated/sheets.geojson`. | ~6 min |
+| `view` | Starts a local server and opens the joined map in the browser with sheet boundaries, modern buildings, and parcels overlaid. | Instant |
 
-These draw pictures in `work/pictures`, for the parts that need a person:
+### Inspection and Debugging
 
-| Command | What it draws |
+These commands write diagnostic images to `work/pictures/` or an HTML inspection page to `work/points.html`:
+
+| Command | What it produces |
 | --- | --- |
-| `scan somerville/map 113` | A scan with rulers, to read positions from. Add `300 6200 1300 7200` (left, top, right, bottom) to zoom in. |
-| `review somerville/map` | Every sheet where `find` put it, over today's buildings and streets |
-| `draw somerville/map` | Each fitted sheet under today's buildings, and `overlaps.jpg`, all of them on top of each other |
-| `close somerville/map 89 3000 3500` | All the fitted sheets that reach one spot. Lines that show double are where sheets disagree. |
+| `points` | `work/points.html` showing every manual control point in `key_map.json` and `by_hand.json` side-by-side with the modern map (~1 min). |
+| `scan ATLAS SHEET [L T R B]` | A scan with pixel rulers for reading coordinates. Pass `left top right bottom` to crop. |
+| `review ATLAS [SHEET ...]` | Contact sheets (12 per image) showing `find` placements over modern buildings and streets. |
+| `draw ATLAS` | Each fitted sheet under modern buildings, plus `overlaps.jpg`. |
+| `close ATLAS SHEET X Y` | Close-up of every fitted sheet covering one pixel coordinate (double lines indicate sheet disagreement). |
 
-## How it works
+## Pipeline Architecture
 
-| Step | Module | What it does |
+| Stage | Module | Role |
 | --- | --- | --- |
-| 1 | `sheets.py` | Finds the painted buildings and the ink on each scan. |
-| 2 | `search.py` | Starts from the key map's position and tries every turn. The best place covers today's buildings and avoids today's streets. |
-| 3 | `matches.py` | Finds groups of buildings that match today's outlines, and ink that two neighboring sheets share. |
-| 4 | `lots.py` | Finds where the edges of blocks and lots line up with today's parcels. This helps most where the houses are gone. |
-| 5 | `fit.py` | Turns, scales and shifts all the sheets together to fit those matches. |
-| 6 | `bend.py` | Bends each sheet gently, because some were drawn slanted or stretched. Drops matches that the others contradict. |
-| 7 | `tone.py` | Gives all the sheets the same paper color. The scans are darker toward their edges, so it works out the lighting all over each page. |
-| 8 | `seams.py` | Decides which sheet to show where. It keeps buildings whole and in the sheet that draws them, which puts the seams in the streets. |
+| 1 | `sheets.py` | Extracts painted building masks and ink lines from each scan. |
+| 2 | `search.py` | Searches rotations and positions near the key-map estimate, maximizing overlap with modern buildings while avoiding modern streets. |
+| 3 | `matches.py` | Finds building-group matches against modern footprints and shared ink between neighboring sheets. |
+| 4 | `lots.py` | Aligns printed block and lot edges against modern parcels (especially helpful where historical buildings are gone). |
+| 5 | `fit.py` | Globally solves rotation, scale, and translation across all sheets simultaneously. |
+| 6 | `bend.py` | Applies a gentle non-linear warp per sheet to correct paper stretch or drafting slant, rejecting outlier matches. |
+| 7 | `tone.py` | Models per-page illumination falloff and normalizes paper color across sheets. |
+| 8 | `seams.py` | Assigns each ground pixel to a sheet while keeping buildings intact, naturally routing seams along streets. |
 
-`place.py` runs steps 1 to 6, and `join.py` runs the rest. `ground.py` has the arithmetic for positions, and `reference.py` reads today's buildings, streets and parcels. The page that `view` opens is in `web/`. It shares its map code with the [Cambridge page](../cambridge/web).
+`place.py` orchestrates stages 1–6, `join.py` runs stages 7–8, `ground.py` handles coordinate math, `reference.py` loads modern reference layers, and `view.py` serves the browser viewer from [`viewer/map/`](../viewer/map/).
 
-## Do another atlas
+## Adding a New Atlas
 
-You need an atlas at the Library of Congress, and files of today's buildings and streets for its town. Today's parcels help too, if you can get them and they pass the check described below.
+You need a Sanborn atlas on the Library of Congress website and modern building footprints and street centerlines for the city (modern parcels are optional but helpful).
 
-1. Make a folder with the three files below. [Somerville's](../somerville/map) are an example. In `by_hand.json`, start with only the insets and any sheets at another scale.
-2. Run `download`, and then `find`. It marks the sheets it isn't sure of with `CHECK THIS ONE`.
-3. Run `review` and look at every sheet. Some of the marked ones are right.
-4. For each sheet in the wrong place, draw it with `scan` and read off two or more street corners. Add them to `by_hand.json` as `points`, list the sheet under `not_searched`, and run `find` again. Then run `points`, and check that every cross is on the same place in both pictures. For Somerville that was 22 of 124. Use corners of streets that haven't been moved since: a new highway ramp can shift a corner by 10 m.
-5. Run `fit`, `check` and `draw`. Look closely at the sheets with large errors, few tests, or a place in the lists of sheets that may have slid. Repeat step 4 for any that are wrong.
-6. Run `join`, and look over the map with `view`. Where only part of a sheet is off, add a few `points`, and run `fit` and `join` again.
+### 1. Create the three hand-written config files
 
-To trace the buildings on it as well, give the folder a `config.json` like [Cambridge's](../cambridge/config.json). The [main README](../README.md) says how to go on from there.
+Place these in `atlases/<city>/map/` (see [Somerville](../atlases/somerville/map/) and [Eau Claire](../atlases/eau-claire/map/) for complete examples):
 
-### The files
+- **`atlas.json`** — Identifies the Library of Congress item URL (`library_item`), projected coordinate system (`crs`, in meters), nominal scan scale (`meters_per_scan_pixel`), and modern reference data:
+  - `buildings`: list of zipped shapefiles (`url`, `sha256`).
+  - `streets`: list of gzipped JSON street files (`url`, `sha256`). Each file is a JSON object with a `"features"` array of GeoJSON-like line features (see `atlases/eau-claire/map/fetch_reference.py` for a converter from GIS road centerlines).
+  - `parcels` *(optional)*: zipped shapefile of modern tax parcels (`url`, `sha256`).
+  - `paint_color` *(optional)*: minimum Lab color distance from paper to count as painted building wash (default `14`; lower values like `8` help on aged, pale scans).
+  - `compare_with` *(optional)*: URL of an adjacent georeferenced GeoTIFF for cross-border accuracy checks.
+- **`key_map.json`** — Pixel coordinates read from the atlas's index page: `page` (name from `pages.json`), `corners` (a dozen or more street intersections with modern street names), and `sheets` (approximate center of each sheet's colored area).
+- **`by_hand.json`** — Exceptions and manual tie points (any section may be empty):
+  - `insets`: polygon outlines for inset maps drawn on a sheet (e.g., `73b` on sheet `73`). Defining an inset polygon here while omitting it from `key_map.json` and `not_searched` masks it off its parent sheet without placing it.
+  - `scales`: scale multipliers for sheets drawn at a different scale (e.g., `2` for half-scale).
+  - `newer`: `[newer_sheet, older_sheet]` pairs where the newer sheet takes priority in overlaps.
+  - `not_searched`: sheets to place from manual points rather than automatic search.
+  - `corners`, `buildings`, `fixes`, `joins`: manual street intersections, surviving building corners, localized warp fixes, and cross-sheet tie points.
 
-You write three files:
+### 2. Align, verify, and join
 
-- **`atlas.json`** names the library item, the coordinate system, and files of today's buildings (zipped shapefiles) and streets (in [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format). `parcels` is optional: a zipped shapefile of today's parcels. See below for when to use it. The file also gives the scale, in meters for each scan pixel.
-- **`key_map.json`** has positions read by eye from the page that shows how the sheets fit together. `page` is that page's name in `pages.json`. `corners` are a dozen or more street corners, with today's street names. `sheets` gives the middle of each sheet's colored area. All are in pixels of the full-size scan.
-- **`by_hand.json`** has the exceptions. It has six parts, and any of them can be empty:
-  - `not_searched` lists the sheets that the search can't place, usually because everything on them has been rebuilt. They are placed only by what you read by hand, and need two or more `points` or `joins`.
-  - `points` has places on a sheet that are still there. For the crossing of two streets, give their names today as `streets`. For anything else, such as the corner of a lot or a porch, give its position today as `ground`, in the atlas's coordinate system. In a row of similar houses, compare the street numbers, because the whole row can fit almost as well one lot over. A sheet that the search did place can have points too, where one part of it is off. Look for that in `view`, where the parcels drift away from the printed lines. `fit` then bends that part into place.
-  - `joins` has places that two sheets both show, such as the corner of a factory. They count as `points` once the other sheet is placed.
-  - `insets` outlines the parts of a page that show other ground. An inset on sheet 73 is called 73b, and is placed like a sheet.
-  - `scales` has sheets drawn at another scale. 2 means that a pixel covers twice as many meters.
-  - `newer` has pairs of sheets where the first is a later drawing of ground that the second also shows. The map shows the first.
+1. Start `by_hand.json` with only `insets` and `scales`, then run `download` and `find`. Sheets with low confidence are flagged `CHECK THIS ONE`.
+2. Run `review` and inspect every sheet.
+3. For misplaced sheets, use `scan` to read two or more unchanged street corners, add them to `by_hand.json`, and re-run `find`. Verify your points visually with `points`.
+4. Run `fit`, `check`, and `draw`. Investigate sheets with high error or few matches and refine `by_hand.json` as needed.
+5. Run `join` and inspect the full mosaic in `view`. Add `fixes` where part of a sheet drifts from modern parcels or buildings, then re-run `fit` and `join`.
 
-The commands write everything else. What is small enough to keep in Git goes in `generated/`, and the scans, the map and other large files go in `work/`, which Git ignores. Don't edit `generated/`. To make sure your three files are enough to make all of it again, copy only them to a new folder and run the commands there.
+### Practical Tips
 
-**Parcels help, but you can do without them.** They place sheets where few houses still stand, because lots change less than houses do. Massachusetts publishes them for every town, but other places may not. Without them, everything still runs, and sheets like those need more points by hand.
-
-Even where you can get them, they may not end where Sanborn's lot lines do. Some places draw parcels to the middle of the street, for example, so the edges of blocks are missing. So check them once:
-
-1. Run `fit` and then `check`. `check` fits the sheets again without parcels, and measures how far their lot lines are from the parcels.
-2. Look at its lines “near old houses” and “the parcels lean”. There, the houses hold the sheets in place, so any difference comes from the parcels. In Somerville it is 0.9 m, and they don't lean.
-3. If it is several meters, or they lean, take the parcels out of `atlas.json` and run `fit` again. They would pull the other sheets off too.
-4. If they are good, turn them on in `view` and compare them with the printed lot lines. This shows sheets that are off even where no house is left.
-
-`find` doesn't use parcels, because streets and lots repeat. In a test on Somerville, it was sure of 9 wrong places when it only used parcels, and of none when it only used buildings.
-
-**Don't trust the printed scale bar.** Somerville's says 0.0517 meters for each pixel, but its buildings fit at about 0.0498. A scale that is wrong by 3% makes the search much less sure. If several sheets are marked `CHECK THIS ONE`, try other scales.
+- **Don't trust the printed scale bar.** Scan resolution and paper shrinkage often differ from the nominal scale by 2–4%, which degrades automatic search. If many sheets are flagged `CHECK THIS ONE`, test slightly adjusted `meters_per_scan_pixel` values.
+- **Validate parcels before trusting them.** Some municipalities draw tax parcels to the street centerline rather than the lot edge. Run `fit` and `check` and inspect the `"near old houses"` and `"the parcels lean"` diagnostics. If parcels are offset by several meters or show systematic bias, remove `parcels` from `atlas.json` and re-run `fit`.
+- **Verify reproducibility.** Everything outside `atlas.json`, `key_map.json`, and `by_hand.json` is generated. To confirm your config is self-contained, copy only those three files to a fresh folder and re-run the pipeline.

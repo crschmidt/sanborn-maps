@@ -1,4 +1,4 @@
 work/
 *.json
-cambridge/web/cog.mjs
+viewer/cog.mjs
 *.md

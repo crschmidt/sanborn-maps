@@ -30,8 +30,8 @@ ADDRESS = "https://sanborn-maps.crschmidt.net"
 REPOSITORY = "https://github.com/crschmidt/sanborn-maps"
 HERE = Path(__file__).resolve().parent
 SITE, FILES = HERE / "work" / "site", HERE / "work" / "files"
-APP_FOLDERS = "cambridge/web/js", "georeference/web", "website/static"
-APP_FILES = "cambridge/web/cog.mjs", "cambridge/web/style.css"
+APP_FOLDERS = "viewer/3d/js", "viewer/map", "website/static"
+APP_FILES = "viewer/cog.mjs", "viewer/3d/style.css"
 EXAMPLE_REACH = 100  # meters from the middle of the GDAL example to its edges
 
 

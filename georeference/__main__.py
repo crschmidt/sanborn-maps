@@ -24,7 +24,7 @@ def main() -> None:
         """Add a command. ``run`` gets the atlas, and then the command's other arguments."""
         command = commands.add_parser(name, help=summary, description=summary)
         command.add_argument(
-            "atlas", type=Atlas.load, help="the atlas's folder, like somerville/map"
+            "atlas", type=Atlas.load, help="the atlas map folder, like atlases/somerville/map"
         )
         command.set_defaults(run=run)
         return command

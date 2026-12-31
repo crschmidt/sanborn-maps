@@ -99,8 +99,8 @@ def test_the_home_page_leaves_out_what_is_not_built(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     ("template", "scripts"),
     [
-        ("map.html", ["georeference/web/viewer.js"]),
-        ("model.html", ["cambridge/web/js/app.js", "cambridge/web/js/layout.js"]),
+        ("map.html", ["viewer/map/viewer.js"]),
+        ("model.html", ["viewer/3d/js/app.js", "viewer/3d/js/layout.js"]),
     ],
 )
 def test_the_pages_have_what_their_scripts_look_for(template, scripts):

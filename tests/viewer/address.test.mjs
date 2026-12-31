@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatAddress, parseAddress } from "../../cambridge/web/js/address.js";
+import { formatAddress, parseAddress } from "../../viewer/3d/js/address.js";
 
 const place = { x: 3631.52, y: 2874.2, width: 260 };
 const angle = { tilt: 0.95, turn: -0.25 };

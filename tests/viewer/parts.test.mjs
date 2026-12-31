@@ -6,7 +6,7 @@ import {
   describeStories,
   PartIndex,
   unpackPart,
-} from "../../cambridge/web/js/parts.js";
+} from "../../viewer/3d/js/parts.js";
 
 // A 10 by 10 m brick building at (100, 100), with a 2 by 2 m courtyard in its middle.
 const row = [1, 0, "2.5B", 121, 0, [1000, 1000, 100, 0, 0, 100, -100, 0]];

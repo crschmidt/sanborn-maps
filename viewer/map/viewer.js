@@ -1,14 +1,14 @@
 // Shows a joined atlas with the outlines of its sheets and of today's buildings and parcels over it.
 //
-// `python -m georeference view somerville/map` writes the data and opens this page with
-// ?atlas=somerville/map. On the public site, the data is in the page's own folder instead.
-// The map pane and its parts are the ones that the Cambridge page uses.
+// `python -m georeference view atlases/somerville/map` writes the data and opens this page with
+// ?atlas=atlases/somerville/map. On the public site, the data is in the page's own folder instead.
+// The map pane and its parts are shared with the 3D viewer in viewer/3d/js/.
 
-import { MapPane } from "../../cambridge/web/js/map-pane.js";
-import { PartIndex, unpackRing } from "../../cambridge/web/js/parts.js";
-import { onceSettled } from "../../cambridge/web/js/redraw.js";
-import { MapTiles } from "../../cambridge/web/js/tiles.js";
-import { View } from "../../cambridge/web/js/view.js";
+import { MapPane } from "../3d/js/map-pane.js";
+import { PartIndex, unpackRing } from "../3d/js/parts.js";
+import { onceSettled } from "../3d/js/redraw.js";
+import { MapTiles } from "../3d/js/tiles.js";
+import { View } from "../3d/js/view.js";
 
 const OUTLINES_UP_TO_M = 2500; // farther out, the outlines would hide the map
 const PARCEL_COLOR = "#b3126f";

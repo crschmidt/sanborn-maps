@@ -1,6 +1,7 @@
 """The atlases on the site, and what each one says about itself.
 
-An atlas is on the site if its folder has a ``website/about.json``, like ``somerville/website``.
+An atlas is on the site if its folder under ``atlases/`` has a ``website/about.json``, like
+``atlases/somerville/website``.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 TOP = Path(__file__).resolve().parent.parent  # of the repository
+ATLASES = TOP / "atlases"
 
 
 @dataclass(frozen=True)
@@ -52,7 +54,7 @@ class SiteAtlas:
         return (self.texts / name).read_text(encoding="utf-8")
 
 
-def all_atlases(top: Path = TOP) -> list[SiteAtlas]:
+def all_atlases(top: Path = ATLASES) -> list[SiteAtlas]:
     """Every atlas on the site, by city and then by year."""
     folders = [path.parent.parent for path in top.glob("*/website/about.json")]
     atlases = [SiteAtlas.load(folder) for folder in folders]

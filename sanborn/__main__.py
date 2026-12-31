@@ -56,7 +56,9 @@ def _parse_arguments() -> argparse.Namespace:
 
     def add(name: str, summary: str) -> argparse.ArgumentParser:
         command = commands.add_parser(name, help=summary, description=summary)
-        command.add_argument("city", type=City.load, help="the city's folder, such as cambridge")
+        command.add_argument(
+            "city", type=City.load, help="the buildings folder, such as atlases/cambridge/buildings"
+        )
         return command
 
     add("build", "run steps 1 to 7, skipping any that are done")

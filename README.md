@@ -1,96 +1,110 @@
-# Sanborn maps to 3D buildings
+# Sanborn Maps to 3D Buildings
 
-Tools that turn a scanned Sanborn fire insurance atlas into building outlines with a material, a number of stories and an estimated height. So far they have been used on [Cambridge](cambridge/README.md) and [Somerville](somerville/README.md), Massachusetts, in 1900, and [Eau Claire](eau-claire/README.md), Wisconsin, in 1883.
+Tools and datasets for turning scanned [Sanborn fire insurance atlases](https://www.loc.gov/collections/sanborn-maps/about-this-collection/) into georeferenced mosaics and 3D building models with construction materials, story counts, and estimated heights.
 
-- **See it:** [all the finished maps](https://sanborn-maps.crschmidt.net/), including [Cambridge](https://open-cambridge.crschmidt.net/sanborn-1900-3d/), [Somerville](https://sanborn-maps.crschmidt.net/somerville-1900/3d/) and [Eau Claire](https://sanborn-maps.crschmidt.net/eau-claire-1883/3d/) in 3D
-- **Use the data:** about 35,000 building parts in [Cambridge](cambridge/buildings.geojson), 29,000 in [Somerville](somerville/buildings/buildings.geojson) and 4,500 in [Eau Claire](eau-claire/buildings/buildings.geojson)
+![Somerville 1900 3D model beside the original Sanborn map](atlases/somerville/website/model.jpg)
 
-## How it works
+Sanborn maps were drawn at street-level detail for fire insurance underwriters: buildings are color-coded by construction material (yellow for wood frame, pink for brick, blue for stone, tan for fireproof, green for special hazards) and labeled in a corner with their story count (such as `2½B` for 2.5 stories with a basement). This repository automates aligning those scanned sheets onto modern coordinates, tracing every building part, reading its story count with a small neural network, and publishing interactive 2D and 3D web viewers.
 
-Sanborn maps color each building by material and write the number of stories in a corner. The tools below need the sheets already joined into one georeferenced GeoTIFF. The [`georeference`](georeference/README.md) tools make one from the scans, and its README says how to do that for another atlas. [Somerville’s map](somerville/map/README.md) was made with them.
+**Live site:** [sanborn-maps.crschmidt.net](https://sanborn-maps.crschmidt.net/)
 
-The code is in [`sanborn/`](sanborn). Each step is one module, and `python -m sanborn build` runs them in order.
+## Published Atlases
 
-| Step | Module | What it does |
-| --- | --- | --- |
-| 1. `plan` | `plan.py` | Finds colored areas on a coarse copy and splits the map into windows that never cut a building. |
-| 2. `trace` | `trace.py` | Outlines every building part at full resolution. It uses the five modules below. |
-| 3. `measure` | `measure.py` | Measures how much of each outline is inked. Water tint and paper stains have little. |
-| 4. `figures` | `figures.py` | Cuts out every cluster of ink inside a building that might be a number. |
-| 5. `read` | `reader.py` | A small neural network (CNN) trained on the Cambridge and Eau Claire atlases says which number each cluster is, or that it isn’t one. |
-| 6. `assemble` | `assemble.py` | Removes stains and duplicates, applies readings and corrections made by eye, and works out heights. |
-| 7. `export` | `export.py` | Writes the GeoJSON, the totals by material and the data for the web page. |
+| Atlas | Joined Map | 3D Buildings | Parts | Interactive Viewers | Data & Notes |
+| --- | --- | --- | ---: | --- | --- |
+| **Cambridge, MA (1900)** | Hosted externally | Yes | 35,396 | [Map](https://open-cambridge.crschmidt.net/sanborn-1900/) · [3D](https://open-cambridge.crschmidt.net/sanborn-1900-3d/) | [GeoJSON](atlases/cambridge/buildings/buildings.geojson) · [Notes](atlases/cambridge/README.md) |
+| **Somerville, MA (1900)** | Yes (`georeference`) | Yes | 28,828 | [About](https://sanborn-maps.crschmidt.net/somerville-1900/) · [Map](https://sanborn-maps.crschmidt.net/somerville-1900/map/) · [3D](https://sanborn-maps.crschmidt.net/somerville-1900/3d/) | [GeoJSON](atlases/somerville/buildings/buildings.geojson) · [Notes](atlases/somerville/README.md) |
+| **Eau Claire, WI (1883)** | Yes (`georeference`) | Yes | 4,494 | [About](https://sanborn-maps.crschmidt.net/eau-claire-1883/) · [Map](https://sanborn-maps.crschmidt.net/eau-claire-1883/map/) · [3D](https://sanborn-maps.crschmidt.net/eau-claire-1883/3d/) | [GeoJSON](atlases/eau-claire/buildings/buildings.geojson) · [Notes](atlases/eau-claire/README.md) |
 
-Tracing works from color to walls:
+## How the Pipeline Works
 
-| Module | What it does |
-| --- | --- |
-| `colors.py` | Sorts pixels into ink, bare paper and the five building colors |
-| `footprints.py` | Decides which pixels belong to buildings |
-| `partitions.py` | Finds the walls inside buildings and closes gaps in broken wall lines |
-| `regions.py` | Splits the buildings along those walls and merges slivers |
-| `walls.py` | Turns pixel edges into straight walls and sharp corners |
+The workflow is split into three independent stages:
 
-The numbers that control a step are named at the top of its module. Most are in pixels of 5 cm.
+1. **Georeference and join (`georeference/`)** — Downloads scanned atlas sheets from the Library of Congress, aligns them against modern building footprints, streets, and parcels, corrects scan vignetting, and stitches them into a single 5 cm/pixel Cloud-Optimized GeoTIFF (`work/map.tif`). See the [georeference guide](georeference/README.md).
+2. **Trace buildings and read heights (`sanborn/`)** — Splits the joined GeoTIFF into building-safe windows, traces colored footprints and interior walls, reads story numbers with a shared convolutional neural network (`models/number_reader/`), applies manual corrections, and exports GeoJSON and web viewer data. See the [building extraction guide](sanborn/README.md).
+3. **Publish (`website/` and `viewer/`)** — Packages each atlas's joined map, 2D outline overlay, and 3D model into a static website with zero frontend build step. See the [website guide](website/README.md) and [viewer guide](viewer/README.md).
 
-## Rebuild Cambridge
+## Repository Layout
 
-This needs Python 3.13 and about 2 GB of disk space. It took about 20 minutes on a busy Mac laptop. It downloads the 259 MB map.
+```text
+sanborn-maps/
+├── georeference/          # Stage 1: align and mosaic scanned sheets into a GeoTIFF
+├── sanborn/               # Stage 2: trace footprints, read story numbers, export GeoJSON
+├── website/               # Stage 3: static site generator for sanborn-maps.crschmidt.net
+├── viewer/                # Shared browser code (COG reader, 2D map viewer, 3D Three.js viewer)
+├── models/
+│   └── number_reader/     # Shared PyTorch CNN weights and labeled story-number crops
+├── atlases/               # Per-city configs, hand corrections, outputs, and dataset notes
+│   ├── cambridge/
+│   ├── somerville/
+│   └── eau-claire/
+└── tests/                 # Unit tests organized by component (georeference, sanborn, website, viewer)
+```
+
+Each atlas folder under [`atlases/`](atlases/README.md) keeps small source configs and outputs in Git (`config.json`, `atlas.json`, `data/`, `generated/`, `buildings.geojson`) and writes large intermediate files and GeoTIFFs into gitignored `work/` directories.
+
+## Quickstart
+
+### Prerequisites
+
+- **Python 3.13+**
+- **Disk space:** ~2 GB for Cambridge, ~2–3 GB for Somerville, ~500 MB for Eau Claire (mostly gitignored scans and 5 cm GeoTIFFs in `work/`)
+- **Hardware:** Everything runs on CPU; PyTorch automatically uses Apple Silicon MPS when available.
+- **Optional:** Node.js (only needed to run JavaScript viewer tests and Prettier formatting); macOS Swift (only needed for optional `ocr.swift` height-note scanning).
+
+### Install
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m sanborn build cambridge
 ```
 
-`build` skips steps that are done. To redo one, run it by name, such as `python -m sanborn assemble cambridge`, and then the steps after it. To trace again after changing the tracing, delete `cambridge/work` except for `map.tif`.
+### Rebuild an atlas
 
-To look at the page, run `python -m http.server 8000 --bind 127.0.0.1 --directory cambridge/web` and open http://127.0.0.1:8000/.
+To rebuild Cambridge's 3D buildings from its hosted 259 MB GeoTIFF (~20 minutes on a laptop):
 
-## Check and correct
+```sh
+python -m sanborn build atlases/cambridge/buildings
+```
 
-Run `python -m sanborn COMMAND cambridge`, or add `--help` to see the options.
+To view Cambridge's 3D model locally:
 
-| Command | What it does |
-| --- | --- |
-| `review` | Draws numbered sheets of parts whose number is missing or doubtful |
-| `answer` | Saves what you read on a sheet. `answer cambridge 0 12=2.5B 13=none` is for crops 12 and 13 of sheet 0. |
-| `view` | Draws the outlines over part of the map |
-| `missed` | Lists areas of building color that nothing covers |
-| `crop-notes`, `collect-notes` | Find lettering such as “SPIRE 120'” or “30' TO EAVES”. Between the two, run [`ocr.swift`](sanborn/ocr.swift), which needs a Mac. |
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+# Open http://127.0.0.1:8000/atlases/cambridge/buildings/web/
+```
 
-## The number reader
+To join Somerville's or Eau Claire's map from the checked-in sheet placements and inspect it in the 2D viewer:
 
-The networks that read story numbers are shared by every city, in [`number_reader/`](number_reader/README.md) with the labels they learned from. `python -m sanborn train` trains them again, and `python -m sanborn test-training` measures how well training works.
+```sh
+python -m georeference download atlases/somerville/map
+python -m georeference join atlases/somerville/map
+python -m georeference view atlases/somerville/map
+```
 
-## Another city
+To build and preview the public website locally for an atlas whose map you have joined (omit the slug to build all atlases once every `map.tif` has been joined):
 
-1. Make a folder with a `config.json`. [Cambridge’s](cambridge/config.json) downloads its map. [Somerville’s](somerville/buildings/config.json) uses one that the `georeference` tools made on this computer: `map` is then a path that starts from the folder, and `sha256` is left out.
-2. Run `build`, then look at a few blocks with `view`, and at what `missed` lists. Check brick, stone and green buildings as well as wood.
-3. If buildings are missing or in pieces, the atlas’s colors are probably paler or darker than Cambridge’s. Set `colors` in `config.json`. `ColorLimits` in [`colors.py`](sanborn/colors.py) says what each limit means. If shops with a brick veneer come out as a thin brick frame around a wooden building, set `join_unwalled_parts` too, as [Eau Claire’s](eau-claire/buildings/config.json) does. Then delete `work/` and run `build` again.
-4. Read some numbers by eye, and compare them with the network’s. If the mapmaker’s handwriting is too different, train the [number reader](number_reader/README.md) on labels from the new atlas too. Somerville didn’t need that, but Eau Claire did.
-5. Read what the network missed with `review` and `answer`. Then run `assemble` and `export`.
-6. Add the city to the public site, as the [`website` README](website/README.md) says.
+```sh
+python -m website build somerville-1900
+python -m website serve
+```
 
-If the map itself changes, for example after `python -m georeference join`, delete the buildings’ `work/` folder and run `build` again. The corrections in `data/` are tied to places on the map, so they still work if the map’s corner hasn’t moved.
+See the [atlases guide](atlases/README.md) for how to add a new city end-to-end.
 
-## Change the code
+## Development and Testing
 
 ```sh
 pip install -r requirements-dev.txt
 python -m pytest
-ruff check . && ruff format .
-node --test tests/web/*.test.mjs
-npx prettier --write cambridge/web georeference/web website/templates website/static tests/web
+ruff check . && ruff format --check .
+node --test tests/viewer/*.test.mjs
+npx prettier --check viewer website/templates website/static tests/viewer
 ```
 
-The scripts of the web pages have no build step. `cambridge/web/js/app.js` starts the 3D page and connects the other modules. `georeference/web/viewer.js` starts the map with outlines.
+## License, Credits, and Transparency
 
-## License
-
-The code, labels and building data are under the [MIT license](LICENSE). The atlases are in the public domain in the United States. Please credit the Harvard Map Collection, Harvard University, for the scans of Cambridge, and the Library of Congress for the others.
-
-`cambridge/web/cog.mjs` comes from [Open Cambridge](https://github.com/burhanazeem/open-cambridge), copyright 2026 Cambridge parcel atlas contributors, also MIT.
-
-Most of the code and the readings by eye were made with Claude.
+- **Code, labels, and extracted building data:** [MIT License](LICENSE).
+- **COG reader:** `viewer/cog.mjs` comes from [Open Cambridge](https://github.com/burhanazeem/open-cambridge) (MIT).
+- **Historical atlases:** Public domain in the United States. Please credit the **Harvard Map Collection, Harvard University** for the Cambridge scans and the **Library of Congress** for the Somerville and Eau Claire scans. Modern reference data credits are listed in each atlas's README.
+- **AI assistance:** Most of the code, training labels, and "by eye" readings were produced with Claude. Each atlas's README documents accuracy measurements and which parts have been verified by a human.

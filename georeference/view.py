@@ -35,7 +35,7 @@ def view_atlas(atlas: Atlas, port: int, open_page: bool) -> None:
     write_page_data(atlas, folder_for_data, map_address, atlas.title)
 
     server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
-    server.page = f"/georeference/web/?atlas={folder.relative_to(TOP)}"
+    server.page = f"/viewer/map/?atlas={folder.relative_to(TOP)}"
     address = f"http://127.0.0.1:{port}{server.page}"
     print(f"look at {address}\npress Control-C to stop", flush=True)
     if open_page:
@@ -113,7 +113,7 @@ def _touches_map(ring: np.ndarray, bounds: tuple[float, float, float, float]) ->
 def pack_ring(ring: np.ndarray, west: float, north: float) -> list[int]:
     """A ring as whole steps from the map's top left corner: the first point, then each move.
 
-    ``unpackRing`` in cambridge/web/js/parts.js reads these.
+    ``unpackRing`` in viewer/3d/js/parts.js reads these.
     """
     points = np.round((ring - [west, north]) * [1, -1] / STEP).astype(int)
     if (points[0] == points[-1]).all():

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { View } from "../../cambridge/web/js/view.js";
+import { View } from "../../viewer/3d/js/view.js";
 
 const map = { width: 1000, height: 800 };
 

@@ -23,7 +23,7 @@ from .place import read_bend, read_placements
 from .reference import Reference
 from .sheets import read_scan
 
-TEMPLATE = Path(__file__).parent / "web" / "points.html"
+TEMPLATE = Path(__file__).resolve().parent.parent / "viewer" / "map" / "points.html"
 PICTURE = 420  # pixels, for each side of a small picture
 CROSSING_AROUND, POINT_AROUND, KEY_MAP_AROUND = 90, 45, 420  # meters from side to side
 KEY_MAP_MARGIN = 350  # scan pixels
