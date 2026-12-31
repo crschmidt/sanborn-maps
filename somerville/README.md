@@ -8,6 +8,8 @@ The catalog dates the atlas 1900, but the key map is stamped “Corrected” and
 
 ## How well the sheets fit
 
+A person looked over the whole joined map on 2026-12-31 and found no major problems in the fit. The files in `generated/` are from that map. These are the measurements:
+
 | Check | Typical error | 9 in 10 are within |
 | --- | --- | --- |
 | Groups of today's buildings, hidden from the fit | 0.9 m | 2.6 m |
