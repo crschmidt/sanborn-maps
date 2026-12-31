@@ -12,6 +12,7 @@ const SHEET_NAME_FONT = "700 15px system-ui, sans-serif";
 const SMALLEST_SHEET_NAME = 0.6; // of its usual size, when most of the map is showing
 const SHEET_NAMES_SHRINK_FROM_M = 2500;
 const GUESSED_DASHES = [0.6, 0.5]; // meters
+const STROKED_AT_ONCE = 50; // outlines
 const ZOOM_PER_SCROLL = 0.0018;
 const MAX_CLICK_MOVE = 6; // pixels a pointer may move and still count as a click
 
@@ -137,8 +138,7 @@ export class MapPane {
   #drawBackground(area, lineWidth) {
     this.#context.lineWidth = lineWidth;
     this.#context.strokeStyle = this.#background.color;
-    this.#tracePath([...this.#background.index.near(area)]);
-    this.#context.stroke();
+    this.#strokeParts([...this.#background.index.near(area)]);
   }
 
   // Solid lines where the number of stories was read, dashed ones where it is a guess.
@@ -147,11 +147,9 @@ export class MapPane {
     const parts = [...this.#index.near(area)];
     this.#context.lineWidth = lineWidth;
     this.#context.strokeStyle = OUTLINE;
-    this.#tracePath(parts.filter((part) => part.certainty !== GUESSED));
-    this.#context.stroke();
+    this.#strokeParts(parts.filter((part) => part.certainty !== GUESSED));
     this.#context.setLineDash(GUESSED_DASHES);
-    this.#tracePath(parts.filter((part) => part.certainty === GUESSED));
-    this.#context.stroke();
+    this.#strokeParts(parts.filter((part) => part.certainty === GUESSED));
     this.#context.setLineDash([]);
   }
 
@@ -196,6 +194,14 @@ export class MapPane {
       context.restore();
     }
     context.lineJoin = "miter";
+  }
+
+  // A few at a time, since browsers take far longer to draw one path with thousands of outlines.
+  #strokeParts(parts) {
+    for (let i = 0; i < parts.length; i += STROKED_AT_ONCE) {
+      this.#tracePath(parts.slice(i, i + STROKED_AT_ONCE));
+      this.#context.stroke();
+    }
   }
 
   #tracePath(parts) {

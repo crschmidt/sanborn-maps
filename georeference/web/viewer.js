@@ -31,9 +31,11 @@ function readAddress() {
   return [x, y, width].every(Number.isFinite) ? { x, y, width } : null;
 }
 
-// Turns the shapes in a file into an index that the map pane can draw.
+// Turns the shapes in a file into an index that the map pane can draw. Each ring is a part of its
+// own, since one parcel can be all the streets of a city, with a ring around every block. This way
+// the pane draws only the rings that are in view.
 const indexOf = (shapes) =>
-  new PartIndex(shapes.map((rings) => ({ rings: rings.map(unpackRing) })));
+  new PartIndex(shapes.flat().map((ring) => ({ rings: [unpackRing(ring)] })));
 
 const isOn = (button) => button.getAttribute("aria-pressed") === "true";
 
