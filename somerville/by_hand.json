@@ -1,0 +1,172 @@
+{
+  "corners": {
+    "20": [
+      {"streets": ["Cedar Street", "Morrison Avenue"], "scan": [5360, 6876]}
+    ],
+    "22": [
+      {"streets": ["Cedar Street", "Highland Avenue"], "scan": [5374, 6458]},
+      {"streets": ["Cherry Street", "Highland Avenue"], "scan": [2343, 6342]}
+    ],
+    "35": [
+      {"streets": ["Cedar Street", "Broadway"], "scan": [812, 1009]},
+      {"streets": ["Cedar Street", "Murdock Street"], "scan": [803, 6005]}
+    ],
+    "40": [
+      {"streets": ["Somerville Avenue", "Park Street"], "scan": [5108, 7005]},
+      {"streets": ["Somerville Avenue", "Central Street"], "scan": [5125, 6125]},
+      {"streets": ["Somerville Avenue", "Beech Street"], "scan": [5108, 4249]},
+      {"streets": ["Somerville Avenue", "Kent Street"], "scan": [4992, 1218]}
+    ],
+    "69b": [
+      {"ground": [233847, 905496], "scan": [1370, 150]},
+      {"ground": [233723, 905379], "scan": [1370, 3730]}
+    ],
+    "69c": [
+      {"ground": [231998.4, 905530.2], "scan": [1290, 6085]},
+      {"ground": [231958.7, 905449.5], "scan": [1290, 7903]}
+    ],
+    "84b": [
+      {"streets": ["Highland Avenue", "Walnut Street"], "scan": [1049, 2600]},
+      {"streets": ["Medford Street", "Walnut Street"], "scan": [1067, 1018]}
+    ],
+    "89": [
+      {"streets": ["Webster Avenue", "Tremont Street"], "scan": [4260, 467]},
+      {"streets": ["Webster Avenue", "Norfolk Street"], "scan": [2744, 1229]}
+    ],
+    "97": [
+      {"streets": ["Kensington Avenue", "Broadway"], "scan": [2267, 8133]},
+      {"streets": ["Garfield Avenue", "Broadway"], "scan": [3680, 8071]},
+      {"streets": ["Kensington Avenue", "Blakeley Avenue"], "scan": [2267, 4996]},
+      {"streets": ["Garfield Avenue", "Blakeley Avenue"], "scan": [3680, 4969]}
+    ],
+    "105": [
+      {"streets": ["Pearl Street", "Myrtle Street"], "scan": [2663, 396]},
+      {"streets": ["Washington Street", "Myrtle Street"], "scan": [3878, 6379]},
+      {"streets": ["Washington Street", "Florence Street"], "scan": [5071, 5598]}
+    ],
+    "105b": [],
+    "107": [
+      {"streets": ["South Street", "Horace Street"], "scan": [1745, 4044]},
+      {"streets": ["Ward Street", "Horace Street"], "scan": [3300, 4053]},
+      {"streets": ["South Street", "Harding Street"], "scan": [1745, 2933]},
+      {"streets": ["South Street", "Earle Street"], "scan": [1745, 1760]},
+      {"streets": ["Medford Street", "South Street"], "scan": [1736, 6622]},
+      {"streets": ["Medford Street", "Ward Street"], "scan": [3300, 5867]}
+    ],
+    "109": [
+      {"streets": ["Mansfield Street", "Washington Street"], "scan": [2640, 147]},
+      {"streets": ["Linwood Street", "Poplar Street"], "scan": [4693, 8031]}
+    ],
+    "110": [
+      {"streets": ["Joy Street", "Washington Street"], "scan": [2592, 787]},
+      {"streets": ["Chestnut Street", "Poplar Street"], "scan": [2059, 7853]},
+      {"streets": ["Linwood Street", "Poplar Street"], "scan": [574, 7853]}
+    ],
+    "110b": [
+      {"streets": ["Washington Street", "Mount Vernon Street"], "scan": [4130, 2120]},
+      {"streets": ["Washington Street", "Pinckney Street"], "scan": [4130, 2991]},
+      {"streets": ["Washington Street", "Florence Street"], "scan": [4130, 4236]},
+      {"streets": ["Washington Street", "Myrtle Street"], "scan": [4130, 5605]}
+    ],
+    "111": [],
+    "112": [
+      {"streets": ["Linwood Street", "Poplar Street"], "scan": [2592, 638]},
+      {"streets": ["Chestnut Street", "Poplar Street"], "scan": [4131, 677]},
+      {"streets": ["Linwood Street", "Fitchburg Street"], "scan": [2592, 6146]}
+    ],
+    "113": [
+      {"streets": ["Medford Street", "Warren Street"], "scan": [640, 6640]}
+    ],
+    "114": [
+      {"streets": ["Linwood Street", "Fitchburg Street"], "scan": [2038, 769]}
+    ],
+    "122": [
+      {"streets": ["North Street", "College Hill Road"], "scan": [3835, 3236]},
+      {"streets": ["North Street", "Conwell Avenue"], "scan": [3835, 4946]},
+      {"streets": ["North Street", "Raymond Avenue"], "scan": [3835, 6385]},
+      {"streets": ["North Street", "Powder House Boulevard"], "scan": [3835, 7819]}
+    ],
+    "122b": [
+      {"streets": ["North Street", "Fairfax Street"], "scan": [1009, 6795]},
+      {"streets": ["North Street", "Sterling Street"], "scan": [1009, 8039]}
+    ],
+    "124": [
+      {"streets": ["North Street", "Sterling Street"], "scan": [348, 8182]},
+      {"streets": ["North Street", "Fairfax Street"], "scan": [1572, 8090]},
+      {"streets": ["North Street", "Woods Avenue"], "scan": [2826, 7977]},
+      {"streets": ["North Street", "Gordon Street"], "scan": [4076, 7865]}
+    ]
+  },
+  "joins": [
+    {"sheets": ["20", "19"], "scans": [[533, 3124], [4689, 2329]]},
+    {"sheets": ["20", "19"], "scans": [[622, 7636], [4689, 6782]]},
+    {"sheets": ["111", "109"], "scans": [[2855, 380], [1422, 6903]]},
+    {"sheets": ["111", "107"], "scans": [[395, 6645], [1800, 6405]]},
+    {"sheets": ["111", "107"], "scans": [[850, 5175], [3180, 5770]]},
+    {"sheets": ["113", "111"], "scans": [[1753, 2894], [4378, 6980]]},
+    {"sheets": ["113", "111"], "scans": [[2336, 2258], [5214, 7194]]},
+    {"sheets": ["113", "111"], "scans": [[515, 6720], [465, 7690]]},
+    {"sheets": ["114", "112"], "scans": [[2131, 638], [2715, 6023]]},
+    {"sheets": ["114", "112"], "scans": [[4654, 631], [5184, 6038]]},
+    {"sheets": ["105b", "110b"], "scans": [[5230, 1185], [4325, 7690]]},
+    {"sheets": ["105b", "110b"], "scans": [[5345, 2355], [5490, 7540]]}
+  ],
+  "insets": {
+    "39b": [
+      [2110, 0],
+      [2110, 650],
+      [4305, 4310],
+      [5827, 4310],
+      [5827, 0]
+    ],
+    "69b": [
+      [0, 0],
+      [1750, 0],
+      [1750, 3735],
+      [0, 3735]
+    ],
+    "69c": [
+      [0, 5360],
+      [1700, 5360],
+      [1720, 8385],
+      [0, 8385]
+    ],
+    "73b": [
+      [0, 3985],
+      [1712, 3985],
+      [1975, 4730],
+      [2060, 8385],
+      [0, 8385]
+    ],
+    "84b": [
+      [0, 0],
+      [5827, 0],
+      [5827, 2905],
+      [0, 2905]
+    ],
+    "105b": [
+      [4195, 0],
+      [5827, 0],
+      [5827, 2560],
+      [4195, 2560]
+    ],
+    "110b": [
+      [3645, 0],
+      [5827, 0],
+      [5827, 8385],
+      [3645, 8385]
+    ],
+    "122b": [
+      [0, 6490],
+      [2260, 6495],
+      [2950, 8385],
+      [0, 8385]
+    ]
+  },
+  "scales": {
+    "4": 2
+  },
+  "newer": [
+    ["122", "4"]
+  ]
+}

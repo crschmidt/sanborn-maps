@@ -1,0 +1,23 @@
+{
+  "title": "Sanborn Fire Insurance Map from Somerville, Middlesex County, Massachusetts, 1900",
+  "library_item": "https://www.loc.gov/item/sanborn03849_001/",
+  "crs": "EPSG:26986",
+  "meters_per_scan_pixel": 0.0495,
+  "buildings": [
+    {
+      "url": "https://raw.githubusercontent.com/crschmidt/open-somerville/f10ec51d44f308d3f1446f69fbd654be03ae1f12/inputs/city-buildings.zip",
+      "sha256": "33aa16ebb5ebeeb6bc8cdfb48efd85e601d775a674d199544ec7c2c64d265837"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/crschmidt/open-cambridge/5c52524fcc7db4141c875f02dab4e01328401916/sources/BASEMAP_Buildings.shp.zip",
+      "sha256": "d79a6d197a657c5c5712a8131b430b26da6c5b4e03161162f187555a3acc3296"
+    }
+  ],
+  "streets": [
+    {
+      "url": "https://raw.githubusercontent.com/crschmidt/open-somerville/f10ec51d44f308d3f1446f69fbd654be03ae1f12/data/osm/streets.json.gz",
+      "sha256": "cd2aadc2d97fc2ca1f1401f988b170d960c473334a8d4a29ab4adf0747eb743b"
+    }
+  ],
+  "compare_with": "https://open-cambridge.crschmidt.net/cambridge-sanborn-1900-5cm.tif"
+}

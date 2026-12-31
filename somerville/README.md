@@ -1,0 +1,44 @@
+# Somerville, Massachusetts, 1900
+
+Every sheet of Somerville's atlas, placed on the ground and joined into one map with the [`georeference`](../georeference/README.md) tools.
+
+The atlas is the [Sanborn Fire Insurance Map from Somerville](https://www.loc.gov/item/sanborn03849_001/) at the Library of Congress. It has sheets 1 to 114, 122 and 124. Eight insets show other ground than the rest of their sheet, so they are placed on their own: 39b, 69b, 69c, 73b, 84b, 105b, 110b and 122b.
+
+The catalog dates the atlas 1900, but the key map is stamped “Corrected” and sheets 122 and 124 were added in December 1923. Not everything on it is from 1900.
+
+## How well the sheets fit
+
+| Check | Typical error | 9 in 10 are within |
+| --- | --- | --- |
+| Groups of today's buildings, hidden from the fit | 1.1 m | 3.0 m |
+| The same buildings on the [Cambridge map](../cambridge/README.md) of 1900 | 1.9 m | 4.4 m |
+
+The search placed 102 of the 124 sheets and insets by itself. The other 22 use street corners and other places read by eye, mostly because little on them still stands.
+
+These are less certain than the numbers above:
+
+- **Sheets 109 to 114, and insets 105b and 110b.** Almost everything on them is gone. Street corners and their neighbors hold them. Where 113 and 114 overlap the Cambridge map, they are about 7 m from it.
+- **Inset 69b**, a grease works on the Mystic River. Its street, its shore and its buildings are all gone, so it is only where the key map shows it. It could be tens of meters off.
+- **Inset 69c** and sheets **20, 22 and 35** have few or no buildings to check.
+
+## The joined map
+
+`python -m georeference join somerville` writes it to `work/map.tif`, with 5 cm pixels. It is too large to keep here.
+
+- **Paper.** The scans are about 40 levels (of 255) darker at their edges than in the middle. That is taken out, and all the paper has one color. The original scans aren't changed.
+- **Seams.** They run along streets, and were found without any lines drawn by hand. Some street names appear twice or are cut, because both sheets draw them.
+- **Left out.** About 1,000 m² of 1,363,000 m² of painted buildings differ from every sheet that is shown. Most of that is buildings that two sheets draw a few meters apart, so they aren't really missing.
+- **Two dates.** Sheet 122 was drawn over 20 years later than sheet 4. Where they overlap, the map shows 122.
+
+## Files
+
+| File | What it has |
+| --- | --- |
+| `pages.json` | The scans, from the library's catalog |
+| `key_map.json`, `by_hand.json` | Positions read by eye |
+| `rough.json` | About where each sheet goes, from the search |
+| `placements.json` | Each sheet's straight placement: `[east, north] = matrix × [x, y, 1]`, from scan pixels to meters in EPSG:26986 |
+| `matches.csv` | The matched points that the bend is worked out from |
+| `areas.tif` | Which sheet each half meter of the joined map comes from. The names are in its `SHEETS` tag, in order from 1. |
+
+Today's buildings come from the cities of [Somerville](https://github.com/crschmidt/open-somerville) and [Cambridge](https://github.com/burhanazeem/open-cambridge). The streets are © OpenStreetMap contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
