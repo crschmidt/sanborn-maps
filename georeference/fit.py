@@ -5,10 +5,10 @@ from __future__ import annotations
 import numpy as np
 
 from .ground import Placement
-from .matches import CORNER, JOIN, NEIGHBOR, Match
+from .matches import CROSSING, JOIN, NEIGHBOR, POINT, Match
 
 # How far off, in meters, a good match of each kind usually is.
-USUAL_ERROR = {NEIGHBOR: 0.5, CORNER: 2.0, JOIN: 1.0}
+USUAL_ERROR = {NEIGHBOR: 0.5, CROSSING: 2.0, POINT: 1.0, JOIN: 1.0}
 USUAL_BUILDING_ERROR = 1.0
 SCALE_SPREAD = 0.01  # sheets of one atlas differ in scale by about this share
 ROUNDS = 30

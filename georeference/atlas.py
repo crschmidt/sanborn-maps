@@ -31,23 +31,16 @@ class Source:
 
 
 @dataclass(frozen=True)
-class CornerPoint:
-    """A street corner seen on a scan. ``streets`` are today's names.
+class KnownPoint:
+    """A place on a scan that is also known on the ground.
 
-    Where the corner is gone, ``ground`` says where it was instead.
+    For the crossing of two streets, ``streets`` has their names today. For anything else, such as
+    the corner of a building or a lot, ``ground`` has its position.
     """
 
     scan: tuple[float, float]
     streets: tuple[str, str] | None = None
     ground: tuple[float, float] | None = None
-
-
-@dataclass(frozen=True)
-class BuildingPoint:
-    """A point on a building that still stands, such as a corner, on a scan and on the ground."""
-
-    scan: tuple[float, float]
-    ground: tuple[float, float]
 
 
 @dataclass(frozen=True)
@@ -177,11 +170,11 @@ class Atlas:
 
     def sheet_names(self) -> list[str]:
         """The sheets to place. Later additions to an atlas may be missing from its key map."""
-        return list(dict.fromkeys([*self._key_map["sheets"], *self._by_hand["corners"]]))
+        return list(dict.fromkeys([*self._key_map["sheets"], *self._by_hand["not_searched"]]))
 
-    def is_by_hand(self, sheet: str) -> bool:
-        """Whether a sheet has corners of its own, and so isn't searched for."""
-        return sheet in self._by_hand["corners"]
+    def is_searched(self, sheet: str) -> bool:
+        """Whether to search for a sheet's place, instead of using only what was read by hand."""
+        return sheet not in self._by_hand["not_searched"]
 
     def is_on_key_map(self, sheet: str) -> bool:
         return sheet in self._key_map["sheets"]
@@ -195,19 +188,12 @@ class Atlas:
         """The middle of a sheet's colored area on the key map, in scan pixels."""
         return np.array(self._key_map["sheets"][sheet], float)
 
-    def key_map_corners(self) -> list[CornerPoint]:
-        return _corner_points(self._key_map["corners"])
+    def key_map_corners(self) -> list[KnownPoint]:
+        return _known_points(self._key_map["corners"])
 
-    def sheet_corners(self, sheet: str) -> list[CornerPoint]:
-        """Street corners pointed out on a sheet that can't be placed without them."""
-        return _corner_points(self._by_hand["corners"].get(sheet, []))
-
-    def sheet_buildings(self, sheet: str) -> list[BuildingPoint]:
-        """Buildings pointed out on a sheet with too few left for the search to match."""
-        return [
-            BuildingPoint(tuple(point["scan"]), tuple(point["ground"]))
-            for point in self._by_hand["buildings"].get(sheet, [])
-        ]
+    def sheet_points(self, sheet: str) -> list[KnownPoint]:
+        """The points read by hand on a sheet."""
+        return _known_points(self._by_hand["points"].get(sheet, []))
 
     def joins(self) -> list[Join]:
         """Places pointed out on two sheets, where today's streets can't place them."""
@@ -248,7 +234,5 @@ def _read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _corner_points(corners: list[dict[str, Any]]) -> list[CornerPoint]:
-    return [
-        CornerPoint(**{key: tuple(value) for key, value in corner.items()}) for corner in corners
-    ]
+def _known_points(points: list[dict[str, Any]]) -> list[KnownPoint]:
+    return [KnownPoint(**{key: tuple(value) for key, value in point.items()}) for point in points]

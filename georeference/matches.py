@@ -18,10 +18,11 @@ from .sheets import Sheet
 
 PIXEL = 0.2  # meters
 
-BUILDING = "building"  # painted buildings on a sheet, and today's buildings, found or by hand
+BUILDING = "building"  # painted buildings on a sheet, and today's buildings
 LOT = "lot"  # the edges of blocks and lots on a sheet, and today's parcels. See lots.py.
 NEIGHBOR = "neighbor"  # the same ink on two sheets
-CORNER = "corner"  # a street corner pointed out by hand
+CROSSING = "crossing"  # of two streets, read by hand
+POINT = "point"  # anything else read by hand, such as the corner of a lot
 JOIN = "join"  # the same place on two sheets, pointed out by hand
 
 
@@ -176,16 +177,16 @@ def match_neighbors(
 
 
 def matches_by_hand(atlas: Atlas, reference: Reference) -> list[Match]:
-    """The street corners, buildings and joins pointed out by hand."""
-    corners = [
-        Match(CORNER, name, np.array(corner.scan), reference.corner_ground(corner))
+    """The points and joins read by hand."""
+    points = [
+        Match(
+            CROSSING if point.streets else POINT,
+            name,
+            np.array(point.scan),
+            reference.ground_of(point),
+        )
         for name in atlas.sheet_names()
-        for corner in atlas.sheet_corners(name)
-    ]
-    buildings = [
-        Match(BUILDING, name, np.array(point.scan), np.array(point.ground))
-        for name in atlas.sheet_names()
-        for point in atlas.sheet_buildings(name)
+        for point in atlas.sheet_points(name)
     ]
     joins = [
         Match(
@@ -197,7 +198,7 @@ def matches_by_hand(atlas: Atlas, reference: Reference) -> list[Match]:
         )
         for join in atlas.joins()
     ]
-    return corners + buildings + joins
+    return points + joins
 
 
 COLUMNS = ["kind", "sheet", "x", "y", "east", "north", "neighbor", "neighbor_x", "neighbor_y"]

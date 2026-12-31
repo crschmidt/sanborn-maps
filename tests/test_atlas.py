@@ -10,7 +10,7 @@ from georeference import place, search
 from georeference.atlas import Atlas, Page
 from georeference.fit import fit_placements
 from georeference.ground import Placement
-from georeference.matches import BUILDING, JOIN, distance, matches_by_hand
+from georeference.matches import CROSSING, JOIN, POINT, distance, matches_by_hand
 from georeference.reference import Reference
 from georeference.search import find_sheets
 from georeference.sheets import read_sheet, usable_page
@@ -36,8 +36,13 @@ def atlas(tmp_path):
     ]
     key_map = {"corners": [], "sheets": {"1": [0, 0], "1b": [0, 0]}}
     by_hand = {
-        "corners": {"1": [{"ground": [10, 20], "scan": [500, 2000]}], "2": []},
-        "buildings": {"1": [{"scan": [900, 2500], "ground": [10 + 400 * SCALE, 20 - 500 * SCALE]}]},
+        "not_searched": ["1", "2"],
+        "points": {
+            "1": [
+                {"streets": ["A Street", "B Street"], "scan": [500, 2000]},
+                {"ground": [10 + 400 * SCALE, 20 - 500 * SCALE], "scan": [900, 2500]},
+            ]
+        },
         "joins": [
             {"sheets": ["2", "1"], "scans": [[300, 500], [2700, 500]]},
             {"sheets": ["2", "1"], "scans": [[300, 1900], [2700, 3300]]},
@@ -52,6 +57,13 @@ def atlas(tmp_path):
     atlas = Atlas.load(tmp_path)
     atlas.save_pages([Page(**page) for page in pages])
     return atlas
+
+
+@pytest.fixture
+def reference():
+    """A Street and B Street cross at (10, 20)."""
+    streets = [("A Street", [[0, 20], [20, 20]]), ("B Street", [[10, 10], [10, 30]])]
+    return Reference([], [(name, np.array(line, float)) for name, line in streets])
 
 
 def test_a_sheet_that_the_key_map_lacks_is_still_placed(atlas):
@@ -83,15 +95,15 @@ def test_a_sheet_reads_the_same_from_its_saved_pictures(atlas):
     assert np.array_equal(again.ink, first["1"].ink)
 
 
-def test_a_building_pointed_out_counts_like_one_that_was_found(atlas):
-    matches = [m for m in matches_by_hand(atlas, Reference([], [])) if m.kind == BUILDING]
-    assert [match.sheet for match in matches] == ["1"]
-    assert matches[0].scan == pytest.approx([900, 2500])
-    assert matches[0].ground == pytest.approx([10 + 400 * SCALE, 20 - 500 * SCALE])
+def test_points_have_street_names_or_a_position(atlas, reference):
+    crossing, point = matches_by_hand(atlas, reference)[:2]
+    assert (crossing.kind, point.kind) == (CROSSING, POINT)
+    assert crossing.ground == pytest.approx([10, 20])
+    assert point.ground == pytest.approx([10 + 400 * SCALE, 20 - 500 * SCALE])
 
 
-def test_joins_place_a_sheet_drawn_at_another_scale(atlas):
-    matches = matches_by_hand(atlas, Reference([], []))
+def test_joins_place_a_sheet_drawn_at_another_scale(atlas, reference):
+    matches = matches_by_hand(atlas, reference)
     assert [match.kind for match in matches].count(JOIN) == 2
     middle = np.array([WIDTH, HEIGHT]) / 2
     start = {
@@ -103,7 +115,7 @@ def test_joins_place_a_sheet_drawn_at_another_scale(atlas):
     assert max(distance(match, found) for match in matches) < 0.1
 
 
-def test_a_sheet_joined_to_an_unclear_one_waits_for_it(atlas, monkeypatch):
+def test_a_sheet_joined_to_an_unclear_one_waits_for_it(atlas, monkeypatch, reference):
     middle = np.array([WIDTH, HEIGHT]) / 2
     there = Placement.from_middle(np.array([60, 20]), 0, SCALE, middle)
 
@@ -114,8 +126,8 @@ def test_a_sheet_joined_to_an_unclear_one_waits_for_it(atlas, monkeypatch):
 
     monkeypatch.setattr(search, "fit_key_map", lambda *_: {})
     monkeypatch.setattr(search._Finder, "find", find)
-    monkeypatch.setattr(Atlas, "is_by_hand", lambda _, name: name == "2")
-    found = find_sheets(atlas, Reference([], []), dict.fromkeys(["1", "2"]), {})
+    monkeypatch.setattr(Atlas, "is_searched", lambda _, name: name != "2")
+    found = find_sheets(atlas, reference, dict.fromkeys(["1", "2"]), {})
     joined = found["2"].to_ground(np.array([300, 500]))
     assert joined == pytest.approx(there.to_ground(np.array([2700, 500])), abs=0.01)
 

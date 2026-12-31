@@ -45,7 +45,7 @@ def fit_key_map(atlas: Atlas, reference: Reference) -> dict[str, np.ndarray]:
     """Each sheet's position on the ground according to the key map."""
     corners = atlas.key_map_corners()
     scan = np.array([[*corner.scan, 1] for corner in corners])
-    ground = np.array([reference.corner_ground(corner) for corner in corners])
+    ground = np.array([reference.ground_of(corner) for corner in corners])
     used = np.ones(len(corners), bool)
     for _ in range(5):
         # Key maps are drawn by hand, so let this one be stretched and slanted.
@@ -178,12 +178,9 @@ class _Finder:
         Joins only count once the other sheet is placed.
         """
         scan, ground = [], []
-        for corner in self.atlas.sheet_corners(name):
-            scan.append(corner.scan)
-            ground.append(self.reference.corner_ground(corner))
-        for point in self.atlas.sheet_buildings(name):
+        for point in self.atlas.sheet_points(name):
             scan.append(point.scan)
-            ground.append(np.array(point.ground))
+            ground.append(self.reference.ground_of(point))
         for join in self.atlas.joins():
             for here, there in ((0, 1), (1, 0)):
                 if join.sheets[here] == name and join.sheets[there] in self.placed:
@@ -213,12 +210,12 @@ def find_sheets(
     """
     finder = _Finder(atlas, reference, sheets, placed)
     waiting = [name for name in sheets if name not in finder.placed]
-    by_hand = [name for name in waiting if atlas.is_by_hand(name)]
+    by_hand = [name for name in waiting if not atlas.is_searched(name)]
     by_hand = _place_by_hand(finder, by_hand)
 
     unclear = {}
     for name in waiting:
-        if atlas.is_by_hand(name):
+        if not atlas.is_searched(name):
             continue
         margin = finder.find(name, avoid=False)
         if margin < SURE:

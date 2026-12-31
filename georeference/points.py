@@ -17,7 +17,7 @@ import cv2
 import numpy as np
 import rasterio
 
-from .atlas import Atlas, CornerPoint, Join
+from .atlas import Atlas, Join
 from .ground import Grid, Placement
 from .place import read_bend, read_placements
 from .reference import Reference
@@ -25,7 +25,7 @@ from .sheets import read_scan
 
 TEMPLATE = Path(__file__).parent / "web" / "points.html"
 PICTURE = 420  # pixels, for each side of a small picture
-CORNER_AROUND, HOUSE_AROUND, KEY_MAP_AROUND = 90, 45, 420  # meters from side to side
+CROSSING_AROUND, POINT_AROUND, KEY_MAP_AROUND = 90, 45, 420  # meters from side to side
 KEY_MAP_MARGIN = 350  # scan pixels
 KEY_MAP_PICTURE, INSET_PICTURE = 2400, 700  # pixels, the longer side
 AT_ONCE = 3  # whole scans are large
@@ -47,21 +47,23 @@ class Point:
 
 def draw_points(atlas: Atlas) -> None:
     reference = Reference.load(atlas)
-    corners, houses, joins = _corners(atlas, reference), _houses(atlas), atlas.joins()
+    points, joins = _points(atlas, reference), atlas.joins()
     placements = read_placements(
         atlas.placements_file if atlas.placements_file.exists() else atlas.rough_file
     )
-    sheets = {point.sheet for point in corners + houses}
+    sheets = {point.sheet for point in points}
     sheets |= {sheet for join in joins for sheet in join.sheets}
-    moved = _distances_on_map(atlas, corners + houses)
+    moved = _distances_on_map(atlas, points)
 
     # Read each scan once, and cut out all of its pictures.
     def cut(sheet: str) -> dict[tuple[str, tuple[float, float]], np.ndarray]:
         scan, turned = read_scan(atlas, sheet), placements[sheet]
-        around = {point.scan: point.around for point in corners + houses if point.sheet == sheet}
+        around = {point.scan: point.around for point in points if point.sheet == sheet}
         for join in joins:
             around |= {
-                spot: CORNER_AROUND for name, spot in zip(join.sheets, join.scans) if name == sheet
+                spot: CROSSING_AROUND
+                for name, spot in zip(join.sheets, join.scans)
+                if name == sheet
             }
         return {(sheet, spot): _cut_out(scan, spot, turned, size) for spot, size in around.items()}
 
@@ -86,8 +88,7 @@ def draw_points(atlas: Atlas) -> None:
         )
 
     sections = {
-        "corners": map(card, corners),
-        "houses": map(card, houses),
+        "points": map(card, points),
         "joins": map(join_card, joins),
         "key-map-corners": _key_map_cards(atlas, reference),
         "key-map": [_image(_draw_key_map(atlas), "The key map, with the middle of each sheet")],
@@ -101,29 +102,17 @@ def draw_points(atlas: Atlas) -> None:
     print(f"wrote {path}")
 
 
-def _corners(atlas: Atlas, reference: Reference) -> list[Point]:
+def _points(atlas: Atlas, reference: Reference) -> list[Point]:
     return [
         Point(
             sheet,
-            corner.scan,
-            reference.corner_ground(corner),
-            _says(corner),
-            CORNER_AROUND,
+            point.scan,
+            reference.ground_of(point),
+            " and ".join(point.streets) if point.streets else "A position given in meters",
+            CROSSING_AROUND if point.streets else POINT_AROUND,
         )
         for sheet in atlas.sheet_names()
-        for corner in atlas.sheet_corners(sheet)
-    ]
-
-
-def _says(corner: CornerPoint) -> str:
-    return " and ".join(corner.streets) if corner.streets else "A position given in meters"
-
-
-def _houses(atlas: Atlas) -> list[Point]:
-    return [
-        Point(sheet, point.scan, np.array(point.ground), "A house that still stands", HOUSE_AROUND)
-        for sheet in atlas.sheet_names()
-        for point in atlas.sheet_buildings(sheet)
+        for point in atlas.sheet_points(sheet)
     ]
 
 
@@ -225,14 +214,14 @@ def _read_key_map(atlas: Atlas) -> np.ndarray:
 
 def _key_map_cards(atlas: Atlas, reference: Reference) -> Iterator[str]:
     scan, corners = _read_key_map(atlas), atlas.key_map_corners()
-    ground = np.array([reference.corner_ground(corner) for corner in corners])
+    ground = np.array([reference.ground_of(corner) for corner in corners])
     placement = Placement.from_points(np.array([corner.scan for corner in corners]), ground)
     for corner, there in zip(corners, ground):
         pictures = [
             ("Key map", _cut_out(scan, corner.scan, placement, KEY_MAP_AROUND)),
             ("Today", _today(reference, there, KEY_MAP_AROUND, corner.streets)),
         ]
-        says = _says(corner)
+        says = " and ".join(corner.streets)
         yield _card("Key map", says, pictures)
 
 

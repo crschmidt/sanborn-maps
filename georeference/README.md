@@ -58,9 +58,9 @@ You need an atlas at the Library of Congress, and files of today's buildings and
 1. Make a folder with the three files below. [Somerville's](../somerville) are an example. In `by_hand.json`, start with only the insets and any sheets at another scale.
 2. Run `download`, and then `find`. It marks the sheets it isn't sure of with `CHECK THIS ONE`.
 3. Run `review` and look at every sheet. Some of the marked ones are right.
-4. For each sheet in the wrong place, draw it with `scan` and read off two or more street corners. Add them to `by_hand.json`, and run `find` again. Then run `points`, and check that every cross is on the same place in both pictures. For Somerville that was 22 of 124. Use corners of streets that haven't been moved since: a new highway ramp can shift a corner by 10 m.
+4. For each sheet in the wrong place, draw it with `scan` and read off two or more street corners. Add them to `by_hand.json` as `points`, list the sheet under `not_searched`, and run `find` again. Then run `points`, and check that every cross is on the same place in both pictures. For Somerville that was 22 of 124. Use corners of streets that haven't been moved since: a new highway ramp can shift a corner by 10 m.
 5. Run `fit`, `check` and `draw`. Look closely at the sheets with large errors, few tests, or a place in the lists of sheets that may have slid. Repeat step 4 for any that are wrong.
-6. Run `join`, and look over the map with `view`.
+6. Run `join`, and look over the map with `view`. Where only part of a sheet is off, add a few `points`, and run `fit` and `join` again.
 
 To trace the buildings on it as well, give the folder a `config.json` like [Cambridge's](../cambridge/config.json). The [main README](../README.md) says how to go on from there.
 
@@ -71,9 +71,9 @@ You write three files:
 - **`atlas.json`** names the library item, the coordinate system, and files of today's buildings (zipped shapefiles) and streets (in [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format). `parcels` is optional: a zipped shapefile of today's parcels. See below for when to use it. The file also gives the scale, in meters for each scan pixel.
 - **`key_map.json`** has positions read by eye from the page that shows how the sheets fit together. `page` is that page's name in `pages.json`. `corners` are a dozen or more street corners, with today's street names. `sheets` gives the middle of each sheet's colored area. All are in pixels of the full-size scan.
 - **`by_hand.json`** has the exceptions. It has six parts, and any of them can be empty:
-  - `corners` has street corners for sheets that the search can't place, usually because everything on them has been rebuilt. They need two or more. Where a street is gone, give the `ground` position instead of `streets`.
-  - `buildings` has points on buildings that still stand, such as a porch corner, for sheets where too few are left for `fit` to match. `ground` is the same point on today's outline, in the atlas's coordinate system. In a row of similar houses, compare the street numbers, because the whole row can fit almost as well one lot over.
-  - `joins` has places that two sheets both show, such as the corner of a factory. They count as corners once the other sheet is placed. A sheet that has only joins still needs an empty list in `corners`.
+  - `not_searched` lists the sheets that the search can't place, usually because everything on them has been rebuilt. They are placed only by what you read by hand, and need two or more `points` or `joins`.
+  - `points` has places on a sheet that are still there. For the crossing of two streets, give their names today as `streets`. For anything else, such as the corner of a lot or a porch, give its position today as `ground`, in the atlas's coordinate system. In a row of similar houses, compare the street numbers, because the whole row can fit almost as well one lot over. A sheet that the search did place can have points too, where one part of it is off. Look for that in `view`, where the parcels drift away from the printed lines. `fit` then bends that part into place.
+  - `joins` has places that two sheets both show, such as the corner of a factory. They count as `points` once the other sheet is placed.
   - `insets` outlines the parts of a page that show other ground. An inset on sheet 73 is called 73b, and is placed like a sheet.
   - `scales` has sheets drawn at another scale. 2 means that a pixel covers twice as many meters.
   - `newer` has pairs of sheets where the first is a later drawing of ground that the second also shows. The map shows the first.

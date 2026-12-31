@@ -20,7 +20,7 @@ from rasterio.warp import transform
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-from .atlas import Atlas, CornerPoint, Source
+from .atlas import Atlas, KnownPoint, Source
 from .ground import Grid
 
 STREET_WIDTH = 11.0  # meters that are nearly always free of buildings
@@ -165,10 +165,10 @@ class Reference:
                 pixels = _fine_pixels(line, grid)
                 cv2.polylines(picture, [pixels], False, (0, 150, 0), 1, cv2.LINE_AA, _FINE)
 
-    def corner_ground(self, corner: CornerPoint) -> np.ndarray:
-        if corner.streets:
-            return self.street_corner(*corner.streets)
-        return np.array(corner.ground)
+    def ground_of(self, point: KnownPoint) -> np.ndarray:
+        if point.streets:
+            return self.street_corner(*point.streets)
+        return np.array(point.ground)
 
     def street_corner(self, first: str, second: str) -> np.ndarray:
         """Where the center lines of two streets meet. They have to meet in one place."""

@@ -56,7 +56,7 @@ def find_atlas(atlas: Atlas, again: list[str]) -> None:
     placed = {
         name: place
         for name, place in placed.items()
-        if name in sheets and name not in again and not atlas.is_by_hand(name)
+        if name in sheets and name not in again and atlas.is_searched(name)
     }
     placements = find_sheets(atlas, Reference.load(atlas), sheets, placed)
     save_placements(atlas.rough_file, placements)
