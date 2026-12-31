@@ -1,37 +1,36 @@
 // Which panes to show, and hiding the buttons for screenshots.
-//
-// The address remembers the panes: #3d or #map, or nothing for both.
 
-const LAYOUTS = { "": "both", "#3d": "model", "#map": "map" };
 const HINT_MS = 2200;
 const DOUBLE_TAP_MS = 400;
 const DOUBLE_TAP_PX = 30;
 
-// `onChange` runs whenever the panes may have changed size.
-export function setUpLayout(onChange) {
-  const buttons = [...document.querySelectorAll("button[data-layout]")];
-
-  function show(layout) {
-    document.body.classList.remove("buttons-hidden");
-    document.body.dataset.layout = layout;
-    for (const button of buttons) {
-      button.setAttribute("aria-pressed", button.dataset.layout === layout);
-    }
-    scrollTo(0, 0);
-    onChange();
+// A layout is "both", "model" or "map".
+export function showLayout(layout) {
+  document.body.classList.remove("buttons-hidden");
+  document.body.dataset.layout = layout;
+  for (const button of layoutButtons()) {
+    button.setAttribute("aria-pressed", button.dataset.layout === layout);
   }
+  scrollTo(0, 0);
+}
 
-  const showFromAddress = () => show(LAYOUTS[location.hash] ?? "both");
-  for (const button of buttons) {
+export function currentLayout() {
+  return document.body.dataset.layout;
+}
+
+// `onChoose` runs after someone picks a layout.
+export function setUpLayoutButtons(onChoose) {
+  for (const button of layoutButtons()) {
     button.addEventListener("click", () => {
-      const hash = Object.keys(LAYOUTS).find((key) => LAYOUTS[key] === button.dataset.layout);
-      history.replaceState(null, "", hash || location.pathname);
-      showFromAddress();
+      showLayout(button.dataset.layout);
+      onChoose();
     });
   }
-  addEventListener("hashchange", showFromAddress);
   setUpHiding();
-  showFromAddress();
+}
+
+function layoutButtons() {
+  return document.querySelectorAll("button[data-layout]");
 }
 
 function setUpHiding() {

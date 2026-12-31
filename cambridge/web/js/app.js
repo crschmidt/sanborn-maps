@@ -3,17 +3,21 @@
 // Both panes show the same place, which `view` keeps. The app loads the small meta.json first,
 // so that the map appears while the building parts are still loading.
 
+import { formatAddress, parseAddress } from "./address.js";
 import { colorSwatch, fillInFacts, fillInTotals } from "./facts.js";
-import { setUpLayout } from "./layout.js";
+import { currentLayout, setUpLayoutButtons, showLayout } from "./layout.js";
 import { MapPane } from "./map-pane.js";
 import { ModelPane } from "./model-pane.js";
 import { COLOR_SCHEMES } from "./palette.js";
 import { describePart, loadParts, PartIndex } from "./parts.js";
+import { onceSettled } from "./redraw.js";
 import { MapTiles } from "./tiles.js";
 import { View } from "./view.js";
 
 const HELP =
-  "Click a building part in either pane. Drag to move, scroll to zoom, right-drag to turn the model.";
+  "Click a building part in either pane. Drag to move, scroll to zoom, right-drag to turn the model. " +
+  "Copy the page address to share this view.";
+const ADDRESS_DELAY_MS = 300; // browsers limit how often a page may change its address
 
 const byId = (id) => document.getElementById(id);
 
@@ -79,6 +83,23 @@ function setUpButtons() {
   byId("reset-tilt").addEventListener("click", () => modelPane.resetAngle());
 }
 
+function showAddress() {
+  const { layout, place, angle } = parseAddress(location.hash);
+  showLayout(layout);
+  if (place) view.move(place);
+  if (angle) modelPane.angle = angle;
+  requestDraw();
+}
+
+function updateAddress() {
+  const address = formatAddress({
+    layout: currentLayout(),
+    place: view,
+    angle: modelPane.angle,
+  });
+  history.replaceState(null, "", address);
+}
+
 async function loadBuildings() {
   const progress = byId("progress");
   const parts = await loadParts("parts.json", (megabytes) => {
@@ -93,7 +114,13 @@ async function loadBuildings() {
 }
 
 setUpButtons();
-setUpLayout(requestDraw);
+setUpLayoutButtons(() => {
+  updateAddress();
+  requestDraw();
+});
+showAddress();
+addEventListener("hashchange", showAddress); // someone edited the address or pasted a link
+view.onMove(onceSettled(updateAddress, ADDRESS_DELAY_MS)); // turning the model counts as a move
 colorBy("material");
 fillInFacts(meta);
 fillInTotals(meta.totals);

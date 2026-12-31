@@ -72,11 +72,32 @@ export class ModelPane {
   }
 
   lookFromAbove() {
-    this.#setAngle(FROM_ABOVE);
+    this.angle = FROM_ABOVE;
   }
 
   resetAngle() {
-    this.#setAngle(DEFAULT_ANGLE);
+    this.angle = DEFAULT_ANGLE;
+  }
+
+  get angle() {
+    return {
+      tilt: this.#controls.getPolarAngle(),
+      turn: this.#controls.getAzimuthalAngle(),
+    };
+  }
+
+  set angle({ tilt, turn }) {
+    const { x, y, width } = this.#view;
+    const distance = width * DISTANCE_PER_WIDTH;
+    const across = distance * Math.sin(Math.max(tilt, FROM_ABOVE.tilt));
+    this.#controls.target.set(x, 0, y);
+    this.#camera.position.set(
+      x + across * Math.sin(turn),
+      distance * Math.cos(tilt),
+      y + across * Math.cos(turn),
+    );
+    this.#controls.update();
+    this.requestDraw();
   }
 
   // ---- Setup ----
@@ -156,20 +177,6 @@ export class ModelPane {
   #moveView() {
     const { x, z } = this.#controls.target;
     this.#view.move({ x, y: z, width: this.#cameraDistance / DISTANCE_PER_WIDTH }, this);
-  }
-
-  #setAngle({ tilt, turn }) {
-    const { x, y, width } = this.#view;
-    const distance = width * DISTANCE_PER_WIDTH;
-    const across = distance * Math.sin(tilt);
-    this.#controls.target.set(x, 0, y);
-    this.#camera.position.set(
-      x + across * Math.sin(turn),
-      distance * Math.cos(tilt),
-      y + across * Math.cos(turn),
-    );
-    this.#controls.update();
-    this.requestDraw();
   }
 
   // ---- Drawing ----
