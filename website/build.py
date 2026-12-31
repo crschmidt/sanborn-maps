@@ -88,9 +88,10 @@ def _write_overview(atlas: SiteAtlas, source: Atlas, file: dict, folder: Path) -
         source.map_file, atlas.closeup, folder / "closeup.jpg"
     )
     east, north = (round(value) for value in to_ground(file["crs"], atlas.example))
-    model = ""
+    model = model_button = ""
     if atlas.buildings_folder:
         shutil.copyfile(atlas.texts / "model.jpg", folder / "model.jpg")
+        model_button = '<a class="get" href="3d/">Open in 3D</a>'
         outlines = (atlas.buildings_folder / "buildings.geojson").relative_to(TOP)
         model = _fill(
             "overview_model.html", city=atlas.city, outlines=f"{REPOSITORY}/blob/main/{outlines}"
@@ -127,6 +128,7 @@ def _write_overview(atlas: SiteAtlas, source: Atlas, file: dict, folder: Path) -
         sheets=f"{REPOSITORY}/blob/main/{source.outlines_file.resolve().relative_to(TOP)}",
         notes=f"{REPOSITORY}/tree/main/{atlas.map_folder.relative_to(TOP)}",
         model=model,
+        model_button=model_button,
         fit=atlas.text("fit.html"),
         source=atlas.text("source.html"),
     )

@@ -15,11 +15,13 @@
     <p class="soft"><a href="/">All the Sanborn maps</a></p>
     <h1>$city in $year: the Sanborn atlas as one map</h1>
     <p>$summary You can lay it over the city today.</p>
-    <p>
-      <a class="get" href="/files/$file_name" download>Download the map ($megabytes MB)</a><br />
-      <span class="soft"
-        >You may not need to: most mapping software can read it straight from this address.</span
-      >
+    <div class="actions">
+      <a class="get" href="/files/$file_name" download>Download the map ($megabytes MB)</a>
+      <a class="get" href="map/">Open in 2D</a>
+      $model_button
+    </div>
+    <p class="soft">
+      You may not need to download it: most mapping software can read it straight from its address.
     </p>
 
     <figure>
