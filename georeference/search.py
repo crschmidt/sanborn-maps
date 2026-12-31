@@ -173,7 +173,7 @@ class _Finder:
         return np.median(offsets, axis=0)
 
     def place_by_hand(self, name: str) -> bool:
-        """Place a sheet by corners and joins pointed out by hand, if it has enough of them.
+        """Place a sheet by the points given by hand, if it has enough of them.
 
         Joins only count once the other sheet is placed.
         """
@@ -181,6 +181,9 @@ class _Finder:
         for corner in self.atlas.sheet_corners(name):
             scan.append(corner.scan)
             ground.append(self.reference.corner_ground(corner))
+        for point in self.atlas.sheet_buildings(name):
+            scan.append(point.scan)
+            ground.append(np.array(point.ground))
         for join in self.atlas.joins():
             for here, there in ((0, 1), (1, 0)):
                 if join.sheets[here] == name and join.sheets[there] in self.placed:
@@ -231,12 +234,12 @@ def find_sheets(
 
     by_hand = _place_by_hand(finder, by_hand)
     if by_hand:
-        raise ValueError(f"These need two or more corners or joins: {', '.join(by_hand)}")
+        raise ValueError(f"These need two or more points by hand: {', '.join(by_hand)}")
     return {name: finder.placed[name] for name in sheets}
 
 
 def _place_by_hand(finder: _Finder, names: list[str]) -> list[str]:
-    """Place the sheets that have enough corners and joins by now. Returns the others."""
+    """Place the sheets that have enough points by now. Returns the others."""
     while placed_now := [name for name in names if finder.place_by_hand(name)]:
         print("placed by hand:", ", ".join(placed_now), flush=True)
         names = [name for name in names if name not in placed_now]

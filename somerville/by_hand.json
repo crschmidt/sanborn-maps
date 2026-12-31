@@ -53,12 +53,8 @@
       {"streets": ["Medford Street", "South Street"], "scan": [1736, 6622]},
       {"streets": ["Medford Street", "Ward Street"], "scan": [3300, 5867]}
     ],
-    "109": [
-      {"streets": ["Mansfield Street", "Washington Street"], "scan": [2640, 147]},
-      {"streets": ["Linwood Street", "Poplar Street"], "scan": [4693, 8031]}
-    ],
+    "109": [],
     "110": [
-      {"streets": ["Joy Street", "Washington Street"], "scan": [2592, 787]},
       {"streets": ["Chestnut Street", "Poplar Street"], "scan": [2059, 7853]},
       {"streets": ["Linwood Street", "Poplar Street"], "scan": [574, 7853]}
     ],
@@ -95,6 +91,20 @@
       {"streets": ["North Street", "Fairfax Street"], "scan": [1572, 8090]},
       {"streets": ["North Street", "Woods Avenue"], "scan": [2826, 7977]},
       {"streets": ["North Street", "Gordon Street"], "scan": [4076, 7865]}
+    ]
+  },
+  "buildings": {
+    "109": [
+      {"scan": [2605, 1059], "ground": [233727.7, 903298.1]},
+      {"scan": [2521, 1293], "ground": [233730.8, 903285.3]},
+      {"scan": [2407, 1501], "ground": [233731.9, 903274.9]},
+      {"scan": [2314, 1725], "ground": [233733.8, 903263.2]},
+      {"scan": [3428, 1410], "ground": [233772.1, 903308.2]},
+      {"scan": [3327, 1643], "ground": [233774.7, 903295.0]},
+      {"scan": [3330, 1726], "ground": [233776.2, 903292.2]},
+      {"scan": [3034, 2406], "ground": [233782.8, 903255.0]},
+      {"scan": [2945, 2616], "ground": [233785.5, 903244.1]},
+      {"scan": [2804, 2942], "ground": [233788.7, 903225.9]}
     ]
   },
   "joins": [

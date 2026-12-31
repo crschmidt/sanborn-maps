@@ -43,6 +43,14 @@ class CornerPoint:
 
 
 @dataclass(frozen=True)
+class BuildingPoint:
+    """A point on a building that still stands, such as a corner, on a scan and on the ground."""
+
+    scan: tuple[float, float]
+    ground: tuple[float, float]
+
+
+@dataclass(frozen=True)
 class Join:
     """One thing that two sheets both show, seen on each scan."""
 
@@ -175,6 +183,13 @@ class Atlas:
     def sheet_corners(self, sheet: str) -> list[CornerPoint]:
         """Street corners pointed out on a sheet that can't be placed without them."""
         return _corner_points(self._by_hand["corners"].get(sheet, []))
+
+    def sheet_buildings(self, sheet: str) -> list[BuildingPoint]:
+        """Buildings pointed out on a sheet with too few left for the search to match."""
+        return [
+            BuildingPoint(tuple(point["scan"]), tuple(point["ground"]))
+            for point in self._by_hand["buildings"].get(sheet, [])
+        ]
 
     def joins(self) -> list[Join]:
         """Places pointed out on two sheets, where today's streets can't place them."""

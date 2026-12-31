@@ -20,7 +20,7 @@ from .sheets import WORKERS, Sheet
 
 PIXEL = 0.2  # meters
 
-BUILDING = "building"  # painted buildings on a sheet, and today's buildings
+BUILDING = "building"  # painted buildings on a sheet, and today's buildings, found or by hand
 NEIGHBOR = "neighbor"  # the same ink on two sheets
 CORNER = "corner"  # a street corner pointed out by hand
 JOIN = "join"  # the same place on two sheets, pointed out by hand
@@ -177,11 +177,16 @@ def match_neighbors(
 
 
 def matches_by_hand(atlas: Atlas, reference: Reference) -> list[Match]:
-    """The street corners and joins pointed out by hand."""
+    """The street corners, buildings and joins pointed out by hand."""
     corners = [
         Match(CORNER, name, np.array(corner.scan), reference.corner_ground(corner))
         for name in atlas.sheet_names()
         for corner in atlas.sheet_corners(name)
+    ]
+    buildings = [
+        Match(BUILDING, name, np.array(point.scan), np.array(point.ground))
+        for name in atlas.sheet_names()
+        for point in atlas.sheet_buildings(name)
     ]
     joins = [
         Match(
@@ -193,7 +198,7 @@ def matches_by_hand(atlas: Atlas, reference: Reference) -> list[Match]:
         )
         for join in atlas.joins()
     ]
-    return corners + joins
+    return corners + buildings + joins
 
 
 def match_all(

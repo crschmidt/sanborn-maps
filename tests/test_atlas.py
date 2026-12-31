@@ -10,7 +10,7 @@ from georeference import search
 from georeference.atlas import Atlas
 from georeference.fit import fit_placements
 from georeference.ground import Placement
-from georeference.matches import JOIN, distance, matches_by_hand
+from georeference.matches import BUILDING, JOIN, distance, matches_by_hand
 from georeference.reference import Reference
 from georeference.search import find_sheets
 from georeference.sheets import read_sheet, usable_page
@@ -37,6 +37,7 @@ def atlas(tmp_path):
     key_map = {"corners": [], "sheets": {"1": [0, 0], "1b": [0, 0]}}
     by_hand = {
         "corners": {"1": [{"ground": [10, 20], "scan": [500, 2000]}], "2": []},
+        "buildings": {"1": [{"scan": [900, 2500], "ground": [10 + 400 * SCALE, 20 - 500 * SCALE]}]},
         "joins": [
             {"sheets": ["2", "1"], "scans": [[300, 500], [2700, 500]]},
             {"sheets": ["2", "1"], "scans": [[300, 1900], [2700, 3300]]},
@@ -78,6 +79,13 @@ def test_a_sheet_reads_the_same_from_its_saved_pictures(atlas):
     again = read_sheet(atlas, "1")
     assert np.array_equal(again.paint, first["1"].paint)
     assert np.array_equal(again.ink, first["1"].ink)
+
+
+def test_a_building_pointed_out_counts_like_one_that_was_found(atlas):
+    matches = [m for m in matches_by_hand(atlas, Reference([], [])) if m.kind == BUILDING]
+    assert [match.sheet for match in matches] == ["1"]
+    assert matches[0].scan == pytest.approx([900, 2500])
+    assert matches[0].ground == pytest.approx([10 + 400 * SCALE, 20 - 500 * SCALE])
 
 
 def test_joins_place_a_sheet_drawn_at_another_scale(atlas):
