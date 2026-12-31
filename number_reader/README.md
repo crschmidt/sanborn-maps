@@ -11,7 +11,7 @@ The code is in [`sanborn/reader.py`](../sanborn/reader.py).
 
 ## Labels
 
-Each label is a small picture of ink cut from a map, with the right answer: a story number, or `none` for lettering, wall ticks and other marks. `labels/cambridge-1900.npz` has 3,029 of them. Claude read them from the map, and no person has checked them.
+Each label is a small picture of ink cut from a map, with the right answer: a story number, or `none` for lettering, wall ticks and other marks. `labels/cambridge-1900.npz` has 3,029 of them. Claude read them from the map. A person reviewed a random 100 from the crops alone and questioned four. All four were right when checked against the map. The rest have not been checked by a person.
 
 A file holds NumPy arrays with one entry per label:
 
