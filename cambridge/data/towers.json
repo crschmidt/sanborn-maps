@@ -1,0 +1,22 @@
+[
+{"name": "Engine House No. 4, bell tower", "wall_ft": 75, "top_ft": 75, "material": "brick", "corners": [[55922.3, 28403.1], [55969.5, 28359.4], [56022.7, 28403.1], [55973.1, 28458.6]]},
+{"name": "North Avenue Universalist Church", "wall_ft": 56, "top_ft": 125, "material": "brick", "corners": [[58551.0, 32406.0], [58663.3, 32364.6], [58701.1, 32447.4], [58588.8, 32491.1]]},
+{"name": "North Avenue Congregational Church", "wall_ft": 56, "top_ft": 125, "material": "wood", "corners": [[60966.5, 38086.0], [61076.5, 38089.5], [61072.9, 38210.1], [60960.6, 38206.5]]},
+{"name": "Tower 60 ft, spire 80 ft", "wall_ft": 60, "top_ft": 80, "material": "brick", "corners": [[42938.0, 49607.2], [43043.2, 49704.1], [42958.1, 49803.4], [42857.6, 49711.2]]},
+{"name": "Shepard Congregational Church", "wall_ft": 68, "top_ft": 150, "material": "stone", "corners": [[54772.6, 60348.6], [54902.6, 60282.5], [54947.5, 60416.0], [54823.5, 60472.7]]},
+{"name": "St. John's Memorial Chapel", "wall_ft": 36, "top_ft": 80, "material": "stone", "corners": [[51306.1, 61155.4], [51434.9, 61153.0], [51423.1, 61271.2], [51302.5, 61260.5]]},
+{"name": "Memorial Hall", "wall_ft": 90, "top_ft": 200, "material": "brick", "corners": [[67516.0, 61853.2], [67724.7, 61867.5], [67689.9, 62068.0], [67485.4, 62033.2]]},
+{"name": "Second Baptist Church", "wall_ft": 60, "top_ft": 60, "material": "brick", "corners": [[122886.9, 71760.8], [123001.5, 71780.9], [122977.9, 71897.9], [122863.3, 71876.6]]},
+{"name": "Church of the Sacred Heart", "wall_ft": 81, "top_ft": 180, "material": "stone", "corners": [[116560.5, 72796.8], [116678.6, 72816.9], [116660.9, 72928.0], [116542.7, 72912.6]]},
+{"name": "Harvard M.E. Church", "wall_ft": 45, "top_ft": 100, "material": "brick", "corners": [[91074.1, 79251.3], [91182.8, 79303.3], [91132.0, 79404.9], [91023.3, 79355.3]]},
+{"name": "Wood Memorial Church", "wall_ft": 54, "top_ft": 120, "material": "wood", "corners": [[92935.9, 87460.6], [93022.2, 87494.9], [92991.5, 87568.2], [92906.4, 87535.1]]},
+{"name": "Spire 150 ft", "wall_ft": 68, "top_ft": 150, "material": "wood", "corners": [[80997.2, 90003.5], [81062.2, 89935.0], [81143.7, 90003.5], [81081.1, 90088.6]]},
+{"name": "St. Paul's R.C. Church", "wall_ft": 70, "top_ft": 70, "material": "wood", "corners": [[61243.0, 70244.6], [61337.1, 70281.5], [61297.5, 70397.4], [61191.2, 70356.5]]},
+{"name": "Church of the Ascension", "wall_ft": 36, "top_ft": 100, "material": "wood", "corners": [[124590.9, 75172.5], [124654.7, 75180.8], [124644.1, 75265.9], [124577.9, 75254.1]]},
+{"name": "First Universalist Church", "wall_ft": 56, "top_ft": 125, "material": "wood", "corners": [[83802.2, 81881.3], [83865.6, 81938.5], [83812.5, 81991.7], [83753.1, 81934.5]]},
+{"name": "Grace M.E. Church", "wall_ft": 36, "top_ft": 80, "material": "wood", "corners": [[80043.3, 92083.3], [80113.0, 92138.8], [80065.7, 92207.4], [79992.5, 92156.5]]},
+{"name": "Church being built, west tower", "wall_ft": 60, "top_ft": 60, "material": "brick", "corners": [[96148.7, 92512.4], [96228.5, 92518.5], [96222.4, 92594.2], [96138.5, 92590.1]]},
+{"name": "Church being built, east tower", "wall_ft": 60, "top_ft": 60, "material": "brick", "corners": [[96357.4, 92522.6], [96439.2, 92528.7], [96435.1, 92606.5], [96347.1, 92602.4]]},
+{"name": "Erecting shop, raised round part", "wall_ft": 50, "top_ft": 50, "material": "brick", "corners": [[145216.0, 71355.0], [145207.4, 71398.2], [145182.9, 71434.9], [145146.2, 71459.4], [145103.0, 71468.0], [145059.8, 71459.4], [145023.1, 71434.9], [144998.6, 71398.2], [144990.0, 71355.0], [144998.6, 71311.8], [145023.1, 71275.1], [145059.8, 71250.6], [145103.0, 71242.0], [145146.2, 71250.6], [145182.9, 71275.1], [145207.4, 71311.8]]},
+{"name": "Metropolitan Storage Warehouse, corner office (6B; height worked out from its stories)", "stories": "6B", "wall_ft": 71, "top_ft": 71, "material": "fireproof", "corners": [[99947.9, 96848.9], [100036.3, 96786.2], [100086.1, 96755.7], [100171.4, 96889.1], [100036.3, 96979.2], [100000.9, 96924.5]]}
+]

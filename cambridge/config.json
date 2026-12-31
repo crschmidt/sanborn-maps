@@ -1,0 +1,15 @@
+{
+ "name": "Cambridge, Massachusetts, 1900",
+ "map": "https://open-cambridge.crschmidt.net/cambridge-sanborn-1900-5cm.tif",
+ "sha256": "b199c3f86c7f4cdea3c6b1dc920bb8175adbf071e768409be6ccb7e0d73e6c0e",
+ "crs": "EPSG:26986",
+ "origin_x": 228340, "origin_y": 905990, "pixel_m": 0.05,
+ "places": [
+  ["Central Square", -71.1035, 42.3653, 260],
+  ["Harvard Square", -71.1190, 42.3735, 420],
+  ["Harvard Yard", -71.1167, 42.3746, 420],
+  ["Porter Square", -71.1191, 42.3884, 420],
+  ["Kendall Square", -71.0865, 42.3625, 480],
+  ["East Cambridge", -71.0810, 42.3712, 420]
+ ]
+}

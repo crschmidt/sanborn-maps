@@ -1,0 +1,90 @@
+{
+ "W": 7460.0,
+ "H": 5730.0,
+ "tif": "https://open-cambridge.crschmidt.net/cambridge-sanborn-1900-5cm.tif",
+ "mb": 2.4,
+ "parts": 35396,
+ "guessed": 6800,
+ "noted": 115,
+ "totals": [
+  {
+   "name": "Wood frame",
+   "parts": 32337,
+   "ground": 17727131,
+   "floor": 35097242,
+   "color": "#f7d95f"
+  },
+  {
+   "name": "Brick",
+   "parts": 2687,
+   "ground": 3188663,
+   "floor": 8421098,
+   "color": "#ee95a2"
+  },
+  {
+   "name": "Fireproof (tan on the map)",
+   "parts": 76,
+   "ground": 162031,
+   "floor": 431828,
+   "color": "#d9a56c"
+  },
+  {
+   "name": "Stone",
+   "parts": 88,
+   "ground": 158583,
+   "floor": 268828,
+   "color": "#7fbfd0"
+  },
+  {
+   "name": "Special (green on the map)",
+   "parts": 208,
+   "ground": 152338,
+   "floor": 267902,
+   "color": "#5fae7f"
+  },
+  {
+   "name": "Total",
+   "parts": 35396,
+   "ground": 21388746,
+   "floor": 44486897
+  }
+ ],
+ "places": [
+  [
+   "Central Square",
+   4321,
+   4270,
+   260
+  ],
+  [
+   "Harvard Square",
+   3040,
+   3365,
+   420
+  ],
+  [
+   "Harvard Yard",
+   3229,
+   3242,
+   420
+  ],
+  [
+   "Porter Square",
+   3024,
+   1710,
+   420
+  ],
+  [
+   "Kendall Square",
+   5722,
+   4574,
+   480
+  ],
+  [
+   "East Cambridge",
+   6171,
+   3606,
+   420
+  ]
+ ]
+}
