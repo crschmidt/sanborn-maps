@@ -1,6 +1,6 @@
 # The number reader
 
-Two small neural networks that read the story numbers on Sanborn maps, such as 2, 2½ or 3B. Every city in this repository uses them. So far they have only been trained and tried on Cambridge’s 1900 atlas.
+Two small neural networks that read the story numbers on Sanborn maps, such as 2, 2½ or 3B. Every city in this repository uses them. They were trained only on Cambridge’s 1900 atlas. On [Somerville’s](../somerville/buildings/README.md), drawn the same year, they do as well on the numbers they find, but miss more of those that a line runs through.
 
 | Path | What it is |
 | --- | --- |

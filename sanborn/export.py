@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 
@@ -139,7 +140,7 @@ def _write_web_meta(
     meta = {
         "width": width,  # of the map, in meters
         "height": height,
-        "map": city.map_url,
+        "map": city.map if city.downloads_map else os.path.relpath(city.map_path, city.web),
         "partsMegabytes": round(parts_size / 1e6, 1),
         "parts": len(parts),
         "guessed": round(sum(part.source == Source.GUESS for part in parts), -2),

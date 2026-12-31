@@ -105,15 +105,18 @@ def test_corrections_by_position(city):
         {"fix": "remove", "x": 50, "y": 50},
         {"fix": "set_wood", "x": 250, "y": 50},
         {"fix": "set_one_story", "x": 250, "y": 50},
+        {"fix": "set_fireproof", "x": 450, "y": 50},
     ]
     write_data(city, "fixes.json", fixes)
     parts = [
         make_part(box(0, 0, 100, 100), "2"),
         make_part(box(200, 0, 300, 100), "3", Material.FIREPROOF),
+        make_part(box(400, 0, 500, 100), "4"),
     ]
     assert assemble._apply_fixes(city, parts, PartFinder(parts)) == {0}
     assert parts[1].material == Material.WOOD
     assert parts[1].stories == Stories(1)
+    assert parts[2].material == Material.FIREPROOF
 
 
 def test_written_heights_win_over_story_counts(city):

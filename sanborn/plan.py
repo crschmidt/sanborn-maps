@@ -21,7 +21,7 @@ NO_CHUNK = -1  # owner of a patch that is too small to be a building
 
 # Colors, on a scale of 0 to 255.
 DARKEST_PAPER = 100  # anything whose brightest channel is below this is ink
-MIN_SATURATION = 0.17  # share by which the channels differ in the yellows, pinks and tans
+LOOSER_SATURATION = 0.85  # share of the limit in `ColorLimits`, so that nothing is missed
 MIN_GREEN_OVER_RED = 14  # pale greens and blues fail the test above but pass this one
 
 MIN_PATCH_PX = 2500  # full-size pixels, about 6 square meters
@@ -62,10 +62,10 @@ def _grow_window(windows: dict[int, Box], chunk: int, patch: Box) -> None:
     windows[chunk] = windows[chunk].union(patch) if chunk in windows else patch
 
 
-def _plan_warm_patches(image: np.ndarray) -> Plan:
+def _plan_warm_patches(image: np.ndarray, min_saturation: float) -> Plan:
     """Patches of yellow, pink and tan, and of the stronger greens and blues."""
     brightest, darkest = image.max(axis=2), image.min(axis=2)
-    colored = (brightest - darkest > MIN_SATURATION * np.maximum(brightest, 1)) & (
+    colored = (brightest - darkest > min_saturation * np.maximum(brightest, 1)) & (
         brightest > DARKEST_PAPER
     )
     colored = cv2.morphologyEx(colored.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
@@ -118,6 +118,7 @@ def _add_cool_patches(plan: Plan, image: np.ndarray, pixel_m: float) -> Plan:
 
 def plan_city(city: City) -> None:
     image = city.read_small_map(SHRINK).astype(np.int16)
-    plan = _add_cool_patches(_plan_warm_patches(image), image, city.pixel_m)
+    plan = _plan_warm_patches(image, LOOSER_SATURATION * city.colors.min_saturation)
+    plan = _add_cool_patches(plan, image, city.pixel_m)
     plan.save(city)
     print(f"planned {len(plan.windows)} windows")

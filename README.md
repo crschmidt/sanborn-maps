@@ -1,13 +1,13 @@
 # Sanborn maps to 3D buildings
 
-Tools that turn a scanned Sanborn fire insurance atlas into building outlines with a material, a number of stories and an estimated height. The first city is [Cambridge, Massachusetts, in 1900](cambridge/README.md).
+Tools that turn a scanned Sanborn fire insurance atlas into building outlines with a material, a number of stories and an estimated height. So far they have been used on [Cambridge](cambridge/README.md) and [Somerville](somerville/README.md), Massachusetts, in 1900.
 
 - **See it:** [Cambridge 1900 in 3D](https://open-cambridge.crschmidt.net/sanborn-1900-3d/)
-- **Use the data:** [buildings.geojson](cambridge/buildings.geojson), about 35,000 building parts
+- **Use the data:** about 35,000 building parts in [Cambridge](cambridge/buildings.geojson) and 29,000 in [Somerville](somerville/buildings/buildings.geojson)
 
 ## How it works
 
-Sanborn maps color each building by material and write the number of stories in a corner. The tools below need the sheets already joined into one georeferenced GeoTIFF. The [`georeference`](georeference/README.md) tools make one from the scans, and its README says how to do that for another atlas. So far that has been done for [Somerville](somerville/map/README.md).
+Sanborn maps color each building by material and write the number of stories in a corner. The tools below need the sheets already joined into one georeferenced GeoTIFF. The [`georeference`](georeference/README.md) tools make one from the scans, and its README says how to do that for another atlas. [Somerville’s map](somerville/map/README.md) was made with them.
 
 The code is in [`sanborn/`](sanborn). Each step is one module, and `python -m sanborn build` runs them in order.
 
@@ -66,9 +66,14 @@ The networks that read story numbers are shared by every city, in [`number_reade
 
 ## Another city
 
-Make a folder beside `cambridge` with a `config.json` like [Cambridge’s](cambridge/config.json). Copy the web page too, if you want one. Then run `build`, and correct what it gets wrong with `review` and `answer`.
+1. Make a folder with a `config.json`. [Cambridge’s](cambridge/config.json) downloads its map. [Somerville’s](somerville/buildings/config.json) uses one that the `georeference` tools made on this computer: `map` is then a path that starts from the folder, and `sha256` is left out.
+2. Copy the web page too, if you want one. [Somerville’s page](somerville/buildings/web/index.html) uses Cambridge’s scripts and has only its own text.
+3. Run `build`, then look at a few blocks with `view`, and at what `missed` lists. Check brick, stone and green buildings as well as wood.
+4. If buildings are missing or in pieces, the atlas’s colors are probably paler or darker than Cambridge’s. Set `colors` in `config.json`. `ColorLimits` in [`colors.py`](sanborn/colors.py) says what each limit means. Then delete `work/` and run `build` again.
+5. Read some numbers by eye, and compare them with the network’s. If the mapmaker’s handwriting is too different, train the [number reader](number_reader/README.md) on labels from the new atlas too. Somerville didn’t need that.
+6. Read what the network missed with `review` and `answer`. Then run `assemble` and `export`.
 
-This has only been tried on Cambridge. Colors, lettering and scan resolution vary, so expect to adjust the color limits in `colors.py` and to train the [number reader](number_reader/README.md) on labels from the new atlas too.
+If the map itself changes, for example after `python -m georeference join`, delete the buildings’ `work/` folder and run `build` again. The corrections in `data/` are tied to places on the map, so they still work if the map’s corner hasn’t moved.
 
 ## Change the code
 
@@ -77,7 +82,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ruff check . && ruff format .
 node --test tests/web/*.test.mjs
-npx prettier --write cambridge/web georeference/web tests/web
+npx prettier --write cambridge/web georeference/web somerville/buildings/web tests/web
 ```
 
 The web page has no build step. `cambridge/web/js/app.js` starts it and connects the other modules.

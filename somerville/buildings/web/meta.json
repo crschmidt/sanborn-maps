@@ -1,0 +1,91 @@
+{
+ "width": 4967.0,
+ "height": 4658.5,
+ "map": "../../map/work/map.tif",
+ "partsMegabytes": 2.1,
+ "parts": 28828,
+ "guessed": 7400,
+ "noted": 0,
+ "totals": [
+  {
+   "name": "Wood frame",
+   "parts": 27603,
+   "ground": 12840005,
+   "floor": 26023599,
+   "material": "wood"
+  },
+  {
+   "name": "Brick",
+   "parts": 950,
+   "ground": 1169519,
+   "floor": 3246533,
+   "material": "brick"
+  },
+  {
+   "name": "Special (green on the map)",
+   "parts": 157,
+   "ground": 99530,
+   "floor": 148718,
+   "material": "special"
+  },
+  {
+   "name": "Stone",
+   "parts": 112,
+   "ground": 51273,
+   "floor": 65776,
+   "material": "stone"
+  },
+  {
+   "name": "Fireproof (tan on the map)",
+   "parts": 6,
+   "ground": 3117,
+   "floor": 16155,
+   "material": "fireproof"
+  },
+  {
+   "name": "Total",
+   "parts": 28828,
+   "ground": 14163444,
+   "floor": 29500780,
+   "material": null
+  }
+ ],
+ "places": [
+  {
+   "name": "Davis Square",
+   "x": 1144,
+   "y": 1959,
+   "width": 420
+  },
+  {
+   "name": "Union Square",
+   "x": 3409,
+   "y": 3815,
+   "width": 420
+  },
+  {
+   "name": "Magoun Square",
+   "x": 2626,
+   "y": 1853,
+   "width": 420
+  },
+  {
+   "name": "Winter Hill",
+   "x": 3204,
+   "y": 2139,
+   "width": 420
+  },
+  {
+   "name": "Spring Hill",
+   "x": 2574,
+   "y": 3119,
+   "width": 420
+  },
+  {
+   "name": "Meat packing plants",
+   "x": 4129,
+   "y": 4489,
+   "width": 480
+  }
+ ]
+}

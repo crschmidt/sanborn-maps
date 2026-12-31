@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 from shapely.geometry import box
 
+from sanborn.colors import ColorLimits
 from sanborn.materials import Material
 from sanborn.trace import trace_image
 
@@ -11,6 +12,9 @@ PAPER = (240, 232, 214)
 YELLOW = (244, 214, 96)
 PINK = (236, 160, 166)
 INK = (50, 45, 42)
+# Colors from the Somerville atlas
+DARK_GREEN = (102, 143, 103)
+PALE_PINK = (222, 180, 188)
 
 
 def everything_is_ours(patches, count):
@@ -34,3 +38,26 @@ def test_a_house_beside_a_brick_shop_with_a_wall_through_it():
 
 def test_blank_paper_has_no_buildings():
     assert trace_image(np.full((300, 300, 3), PAPER, np.uint8), everything_is_ours) == []
+
+
+def test_a_green_as_dark_as_ink_needs_its_citys_setting():
+    image = np.full((400, 400, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (300, 250), DARK_GREEN, -1)
+    cv2.rectangle(image, (100, 100), (300, 250), INK, 4)
+
+    assert trace_image(image, everything_is_ours) == []
+    (shop,) = trace_image(image, everything_is_ours, limits=ColorLimits(green_lift=25))
+    assert shop.material == Material.SPECIAL
+    drawn = box(100, 100, 300, 250)
+    assert shop.outline.symmetric_difference(drawn).area < 0.07 * drawn.area
+
+
+def test_pale_pink_needs_its_citys_settings():
+    image = np.full((400, 400, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (300, 250), PALE_PINK, -1)
+    cv2.rectangle(image, (100, 100), (300, 250), INK, 4)
+
+    limits = ColorLimits(min_saturation=0.14, min_pink=28)
+    (shop,) = trace_image(image, everything_is_ours, limits=limits)
+    assert shop.material == Material.BRICK
+    assert Material.BRICK not in [p.material for p in trace_image(image, everything_is_ours)]

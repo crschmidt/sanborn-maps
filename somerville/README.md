@@ -3,5 +3,6 @@
 | Folder | What it has |
 | --- | --- |
 | [`map/`](map/README.md) | The atlas's sheets, placed on the ground and joined into one map with the [`georeference`](../georeference/README.md) tools |
+| [`buildings/`](buildings/README.md) | The buildings traced from that map, with their materials, stories and estimated heights, and a 3D page |
 
-The buildings haven't been traced from the map yet. They will go in a folder of their own beside this one, because each set of tools has its own settings and `work/` folder.
+Make the map first. The buildings are traced from `map/work/map.tif`.

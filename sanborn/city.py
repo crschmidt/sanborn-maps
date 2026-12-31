@@ -16,6 +16,8 @@ import numpy as np
 import rasterio
 from rasterio.windows import Window
 
+from .colors import CAMBRIDGE, ColorLimits
+
 
 class Box(NamedTuple):
     """A rectangle in map pixels. Right and bottom are just outside it."""
@@ -67,13 +69,14 @@ class City:
 
     folder: Path
     name: str
-    map_url: str
-    map_sha256: str
+    map: str  # an address to download it from, or a file, starting from the city's folder
+    map_sha256: str | None  # of a map to download
     crs: str
     origin_x: float  # of the map's top left corner, in the units of `crs` (meters)
     origin_y: float
     pixel_m: float  # width of a pixel in meters
     places: tuple[dict[str, Any], ...]  # shortcuts shown on the web page
+    colors: ColorLimits = CAMBRIDGE
 
     @classmethod
     def load(cls, folder: str | Path) -> City:
@@ -82,13 +85,14 @@ class City:
         return cls(
             folder=folder,
             name=config["name"],
-            map_url=config["map"],
-            map_sha256=config["sha256"],
+            map=config["map"],
+            map_sha256=config.get("sha256"),
             crs=config["crs"],
             origin_x=config["origin_x"],
             origin_y=config["origin_y"],
             pixel_m=config["pixel_m"],
             places=tuple(config["places"]),
+            colors=ColorLimits(**config.get("colors", {})),
         )
 
     @property
@@ -106,8 +110,12 @@ class City:
         return self.folder / "web"
 
     @property
+    def downloads_map(self) -> bool:
+        return "://" in self.map
+
+    @property
     def map_path(self) -> Path:
-        return self.work / "map.tif"
+        return self.work / "map.tif" if self.downloads_map else self.folder / self.map
 
     def square_meters(self, square_pixels: float) -> float:
         return square_pixels * self.pixel_m * self.pixel_m
@@ -137,13 +145,17 @@ class City:
     def download_map(self) -> None:
         """Fetch the map unless it is already here, and check that it arrived whole."""
         self.work.mkdir(exist_ok=True)
+        if not self.downloads_map:
+            if not self.map_path.exists():
+                raise SystemExit(f"there is no map at {self.map_path} yet")
+            return
         checked = self.work / "map.checked"
         if checked.exists():
             return
         if not self.map_path.exists():
-            print("downloading", self.map_url)
+            print("downloading", self.map)
             unfinished = self.map_path.with_suffix(".part")
-            with urllib.request.urlopen(self.map_url) as reply, open(unfinished, "wb") as file:
+            with urllib.request.urlopen(self.map) as reply, open(unfinished, "wb") as file:
                 shutil.copyfileobj(reply, file)
             unfinished.rename(self.map_path)
         with open(self.map_path, "rb") as file:
@@ -172,4 +184,5 @@ def load_pickle(path: Path) -> Any:
 def save_json_rows(rows: list, path: Path) -> None:
     """Write a list as JSON with one item per line, so git shows which items changed."""
     lines = ",\n".join(json.dumps(row, ensure_ascii=False) for row in rows)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f"[\n{lines}\n]\n")

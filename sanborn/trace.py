@@ -26,7 +26,7 @@ from scipy import ndimage as ndi
 from shapely.geometry import Polygon, shape
 
 from .city import Box, City, load_pickle, save_pickle
-from .colors import sort_colors, spread_material
+from .colors import CAMBRIDGE, ColorLimits, sort_colors, spread_material
 from .footprints import find_footprints
 from .materials import Material
 from .partitions import find_partitions
@@ -62,9 +62,10 @@ def trace_image(
     image: np.ndarray,
     is_ours: Callable[[np.ndarray, int], np.ndarray],
     extra_walls: Sequence[Sequence[Sequence[int]]] = (),
+    limits: ColorLimits = CAMBRIDGE,
 ) -> list[TracedPart]:
     """Trace the buildings in an RGB image. Outlines are in pixels of that image."""
-    colors = sort_colors(image)
+    colors = sort_colors(image, limits)
     buildings = find_footprints(colors, is_ours)
     if not buildings.any():
         return []
@@ -132,7 +133,8 @@ def trace_chunk(city: City, chunk: int) -> int:
     box = plan.windows[chunk].grown(WINDOW_MARGIN_PX)
     corner = (box.left, box.top)
     extra_walls = [np.subtract(wall, corner) for wall in city.read_data("extra_walls.json", [])]
-    found = trace_image(city.read_map(box), _patch_owner_test(plan, chunk, box), extra_walls)
+    is_ours = _patch_owner_test(plan, chunk, box)
+    found = trace_image(city.read_map(box), is_ours, extra_walls, city.colors)
     parts = [
         TracedPart(part.material, shapely.affinity.translate(part.outline, *corner))
         for part in found

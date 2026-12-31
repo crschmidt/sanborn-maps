@@ -14,6 +14,7 @@ import numpy as np
 from shapely.geometry import Polygon
 
 from .city import Box, City, load_pickle, save_pickle
+from .colors import green_lift
 from .images import as_bytes, square
 from .trace import load_traced_parts, traced_chunks
 
@@ -71,7 +72,8 @@ def _measure_chunk(city: City, chunk: int) -> dict[tuple[int, int], Appearance]:
     box = Box.around([part.outline for part in parts], WINDOW_MARGIN_PX)
     corner = (box.left, box.top)
     image = city.read_map(box)
-    ink = cv2.dilate(as_bytes(image.mean(axis=2) < INK_DARKNESS), square(INK_REACH_PX))
+    brightness = image.mean(axis=2) + green_lift(image, city.colors)
+    ink = cv2.dilate(as_bytes(brightness < INK_DARKNESS), square(INK_REACH_PX))
     return {
         (chunk, index): Appearance(
             _inked_share(part.outline, ink, corner), _typical_red(part.outline, image, corner)

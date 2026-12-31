@@ -26,7 +26,6 @@ from .trace import load_traced_parts, traced_chunks
 MIN_PART_AREA = 250
 
 MIN_INKED_SHARE = 0.3  # an outline with less ink than this is water or a stain
-MAX_STONE_RED = 178  # a blue with more red in it than this is too pale to be stone
 
 MIN_DUPLICATE_OVERLAP = 0.5  # of the smaller part
 SIMILAR_SIZE = 1.02
@@ -93,7 +92,7 @@ def _without_stains(city: City, parts: list[BuildingPart]) -> list[BuildingPart]
 
     def is_building(part: BuildingPart) -> bool:
         look = appearances[part.traced_as]
-        too_pale = part.material == Material.STONE and look.red > MAX_STONE_RED
+        too_pale = part.material == Material.STONE and look.red > city.colors.max_stone_red
         return look.inked_share >= MIN_INKED_SHARE and not too_pale
 
     return [part for part in parts if is_building(part)]
@@ -250,6 +249,8 @@ def _apply_fixes(city: City, parts: list[BuildingPart], finder: PartFinder) -> s
                     remove.add(index)
                 case "set_wood":
                     part.material = Material.WOOD
+                case "set_fireproof":
+                    part.material = Material.FIREPROOF
                 case "set_one_story":
                     part.stories, part.source = ONE_STORY, Source.GUESS
                 case "trim":  # cut off a thin stain that got traced with the building

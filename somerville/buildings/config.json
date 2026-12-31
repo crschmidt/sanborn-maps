@@ -1,0 +1,22 @@
+{
+  "name": "Somerville, Massachusetts, 1900",
+  "map": "../map/work/map.tif",
+  "crs": "EPSG:26986",
+  "origin_x": 229944,
+  "origin_y": 907138,
+  "pixel_m": 0.05,
+  "colors": {
+    "min_saturation": 0.14,
+    "min_pink": 28,
+    "max_stone_red": 195,
+    "green_lift": 25
+  },
+  "places": [
+    {"name": "Davis Square", "longitude": -71.1224, "latitude": 42.3965, "width_m": 420},
+    {"name": "Union Square", "longitude": -71.095, "latitude": 42.3797, "width_m": 420},
+    {"name": "Magoun Square", "longitude": -71.1044, "latitude": 42.3974, "width_m": 420},
+    {"name": "Winter Hill", "longitude": -71.0974, "latitude": 42.3948, "width_m": 420},
+    {"name": "Spring Hill", "longitude": -71.1051, "latitude": 42.386, "width_m": 420},
+    {"name": "Meat packing plants", "longitude": -71.0863, "latitude": 42.3736, "width_m": 480}
+  ]
+}

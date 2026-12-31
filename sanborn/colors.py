@@ -1,7 +1,8 @@
 """Sort the map's pixels into ink, paper and building materials.
 
 The limits below were found by trial on the 1900 Cambridge atlas. Another atlas, or another scan,
-will probably need different ones. Channels run from 0 to 255.
+may need different ones. A city can set the ones in `ColorLimits` in its ``config.json``. Channels
+run from 0 to 255.
 """
 
 from __future__ import annotations
@@ -16,7 +17,21 @@ from .materials import Material
 
 INK_DARKNESS = 125  # an average below this is ink
 MIN_BRIGHTNESS = 100
+MIN_GREEN = 25  # how much more green than red there is in green paint
 PAPER_GRAIN_BLUR_PX = 1.5  # smooths out the texture of the paper before judging its color
+
+
+@dataclass(frozen=True)
+class ColorLimits:
+    """Limits that depend on how strong an atlas's colors are."""
+
+    min_saturation: float = 0.2  # share by which the channels differ in yellow, pink and tan
+    min_pink: int = 45  # how much more red than green there is in brick pink
+    max_stone_red: int = 178  # a blue with more red in it than this is water, not stone
+    green_lift: int = 0  # added to the brightness of green paint that is as dark as ink
+
+
+CAMBRIDGE = ColorLimits()
 
 
 @dataclass
@@ -30,16 +45,27 @@ class ColorLayers:
         return ~self.ink & (self.material == 0)
 
 
-def sort_colors(image: np.ndarray) -> ColorLayers:
+def green_lift(image: np.ndarray, limits: ColorLimits) -> np.ndarray | int:
+    """What to add to each pixel's brightness before looking for ink.
+
+    Some atlases have a green so dark that whole buildings would pass for ink.
+    """
+    if not limits.green_lift:
+        return 0
+    smooth = cv2.GaussianBlur(image, (0, 0), PAPER_GRAIN_BLUR_PX).astype(np.int16)
+    return np.where(smooth[..., 1] - smooth[..., 0] > MIN_GREEN, limits.green_lift, 0)
+
+
+def sort_colors(image: np.ndarray, limits: ColorLimits = CAMBRIDGE) -> ColorLayers:
     average = cv2.transform(image, np.full((1, 3), 1 / 3, np.float32))
-    ink = average < INK_DARKNESS
+    ink = average + green_lift(image, limits) < INK_DARKNESS
 
     smooth = cv2.GaussianBlur(image, (0, 0), PAPER_GRAIN_BLUR_PX).astype(np.int16)
     red, green, blue = smooth[..., 0], smooth[..., 1], smooth[..., 2]
     brightest = np.maximum(np.maximum(red, green), blue)
     darkest = np.minimum(np.minimum(red, green), blue)
     bright = (brightest > MIN_BRIGHTNESS) & ~ink
-    vivid = bright & ((brightest - darkest) * 5 > brightest)
+    vivid = bright & (brightest - darkest > limits.min_saturation * brightest)
 
     # Later rules win over earlier ones.
     material = np.zeros(ink.shape, np.uint8)
@@ -48,7 +74,7 @@ def sort_colors(image: np.ndarray) -> ColorLayers:
     # Tan leans further toward red than any stained yellow does.
     leans_red = (red - green) * 20 > (red - blue) * 7
     material[vivid & (green - blue > 22) & (red - green > 22) & leans_red] = Material.FIREPROOF
-    material[vivid & (red - green > 45) & (blue > green - 25)] = Material.BRICK
+    material[vivid & (red - green > limits.min_pink) & (blue > green - 25)] = Material.BRICK
     # Green and blue inks are often too pale to count as vivid.
     cool = bright & (green - red > 14)
     material[cool & (blue - green <= -12)] = Material.SPECIAL

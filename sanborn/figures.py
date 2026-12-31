@@ -16,6 +16,7 @@ from scipy import ndimage as ndi
 from shapely.geometry import Polygon
 
 from .city import Box, City
+from .colors import green_lift
 from .images import as_bytes, disk, distance_to_edge, square
 from .shapes import ring_points
 from .trace import load_traced_parts, traced_chunks
@@ -64,24 +65,25 @@ class _Figure:
     crop: np.ndarray
 
 
-def _find_figures(image: np.ndarray, corner: tuple[int, int], outline: Polygon) -> list[_Figure]:
-    """Find the clusters of ink inside one part. `corner` is where the image lies on the map."""
+def _find_figures(
+    brightness: np.ndarray, corner: tuple[int, int], outline: Polygon
+) -> list[_Figure]:
+    """Find the clusters of ink inside one part. `corner` is where the picture lies on the map."""
     rings = [points - corner for points in ring_points(outline)]
     left, top = np.maximum(np.floor(rings[0].min(axis=0)).astype(int) - 2, 0)
     right, bottom = np.ceil(rings[0].max(axis=0)).astype(int) + 3
-    view = image[top:bottom, left:right]
-    if min(view.shape[:2]) < 8:
+    view = brightness[top:bottom, left:right]
+    if min(view.shape) < 8:
         return []
-    inside = np.zeros(view.shape[:2], np.uint8)
+    inside = np.zeros(view.shape, np.uint8)
     cv2.fillPoly(inside, [np.round(ring - (left, top)).astype(np.int32) for ring in rings], 1)
     # A border of zeros makes the image's own edge count as a wall.
     padded = np.pad(inside, 1)
     clear_of_wall = cv2.erode(padded, square(3), iterations=WALL_CLEARANCE_PX)[1:-1, 1:-1] > 0
     wall_distance = distance_to_edge(padded)[1:-1, 1:-1]
 
-    brightness = view.astype(np.float32).mean(axis=2)
-    marks = _small_marks((brightness < INK_DARKNESS) & clear_of_wall)
-    darkness = np.where(marks, np.clip((165 - brightness) / 110, 0, 1), 0).astype(np.float32)
+    marks = _small_marks((view < INK_DARKNESS) & clear_of_wall)
+    darkness = np.where(marks, np.clip((165 - view) / 110, 0, 1), 0).astype(np.float32)
     clusters, count = ndi.label(cv2.dilate(as_bytes(marks), disk(JOIN_REACH_PX)), np.ones((3, 3)))
     clusters = np.where(marks, clusters, 0)
 
@@ -134,8 +136,9 @@ def _find_chunk_figures(city: City, chunk: int) -> int:
     if outlines:
         box = Box.around(outlines, WINDOW_MARGIN_PX)
         image = city.read_map(box)
+        brightness = image.astype(np.float32).mean(axis=2) + green_lift(image, city.colors)
         for part, outline in enumerate(outlines):
-            for figure in _find_figures(image, (box.left, box.top), outline):
+            for figure in _find_figures(brightness, (box.left, box.top), outline):
                 found.append((part, figure))
     figures = [figure for _, figure in found]
     crops = [(figure.crop * STORED_SCALE).astype(np.uint8) for figure in figures]
