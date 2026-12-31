@@ -1,4 +1,4 @@
-// Shows a joined atlas with the outlines of today's buildings and parcels over it.
+// Shows a joined atlas with the outlines of its sheets and of today's buildings and parcels over it.
 //
 // `python -m georeference view somerville` writes the data and opens this page with
 // ?atlas=somerville. The map pane and its parts are the ones that the Cambridge page uses.
@@ -78,9 +78,10 @@ async function start() {
   };
   view.onMove(onceSettled(updateAddress, ADDRESS_DELAY_MS));
 
-  const [buildings, parcels] = await Promise.all([
+  const [buildings, parcels, sheets] = await Promise.all([
     loadJson("buildings.json"),
     loadJson("parcels.json"),
+    loadJson("sheets.json"),
     tiles.open(),
   ]);
   pane.index = indexOf(buildings);
@@ -94,6 +95,11 @@ async function start() {
     listenToSwitch(byId("parcels"), showParcels);
     showParcels(true);
   }
+  const areas = sheets.map((sheet) => ({ ...sheet, rings: sheet.rings.map(unpackRing) }));
+  pane.sheets = areas;
+  listenToSwitch(byId("sheets"), (shows) => {
+    pane.sheets = shows ? areas : null;
+  });
   view.onMove(showNote);
   showNote();
 }

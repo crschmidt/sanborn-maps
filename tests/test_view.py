@@ -6,6 +6,7 @@ from http.server import ThreadingHTTPServer
 
 import numpy as np
 import pytest
+from shapely.geometry import box
 
 from georeference import view
 
@@ -19,6 +20,13 @@ def test_shapes_that_cross_the_edge_of_the_map_are_kept():
     square = np.array([[0, 0], [10, 0], [10, 10], [0, 10]])
     assert view._touches_map(square, (5, 5, 50, 50))
     assert not view._touches_map(square, (11, 0, 50, 50))
+
+
+def test_a_piece_of_a_sheet_is_named_in_its_middle():
+    piece = view.pack_piece("69b", box(1000, 1900, 1100, 2000), west=1000, north=2000)
+    assert piece["name"] == "69b" and len(piece["rings"]) == 1
+    assert piece["middle"] == pytest.approx([50, 50], abs=5)
+    assert view.pack_piece("69b", box(0, 0, 5, 5), west=0, north=0)["middle"] is None
 
 
 @pytest.fixture

@@ -24,8 +24,8 @@ python -m georeference view somerville
 | `points` | Makes a page, `work/points.html`, that shows every position in `key_map.json` and `by_hand.json` on its scan, next to today's map of the same place. | 1 minute |
 | `fit` | Fits and bends all the sheets together. Writes `placements.json` and `matches.csv`. | 5 minutes |
 | `check` | Measures how far off the sheets are, with buildings that were hidden from the fit, and compares lot lines with today's parcels. Lists sheets that may have slid. | 5 to 15 minutes |
-| `join` | Evens out the paper color, cuts the sheets along the streets, and writes one map, `work/map.tif`, with 5 cm pixels. Writes `areas.tif`, which says which sheet each point comes from. | 6 minutes |
-| `view` | Opens the joined map in your browser with today's buildings and parcels outlined over it. Drag to move and scroll to zoom. It uses the first file of buildings in `atlas.json`. | |
+| `join` | Evens out the paper color, cuts the sheets along the streets, and writes one map, `work/map.tif`, with 5 cm pixels. Writes `sheets.geojson`, the outline of each sheet's part of the map, which any map program can open. | 6 minutes |
+| `view` | Opens the joined map in your browser with the sheets and today's buildings and parcels outlined over it. The green lines show where one sheet's part of the map ends, and the green numbers are the sheets. Drag to move and scroll to zoom. It uses the first file of buildings in `atlas.json`. | |
 
 These draw pictures in `work/pictures`, for the parts that need a person:
 

@@ -63,6 +63,6 @@ The commands made these, in `generated/`. They are kept here because making them
 | `rough.json` | `find` | About where each sheet goes |
 | `placements.json` | `fit` | Each sheet's straight placement: `[east, north] = matrix × [x, y, 1]`, from scan pixels to meters in EPSG:26986 |
 | `matches.csv` | `fit` | The matched points that the bend is worked out from. The bend makes the straight placement more exact. |
-| `areas.tif` | `join` | Which sheet each half meter of the joined map comes from. The names are in its `SHEETS` tag, in order from 1. |
+| `sheets.geojson` | `join` | The outline of each sheet's part of the joined map |
 
 Today's buildings come from the cities of [Somerville](https://github.com/crschmidt/open-somerville) and [Cambridge](https://github.com/burhanazeem/open-cambridge). The parcels are from [MassGIS](https://www.mass.gov/info-details/massgis-data-property-tax-parcels), through Open Somerville. The streets are © OpenStreetMap contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).

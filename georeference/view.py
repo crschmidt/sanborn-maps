@@ -1,4 +1,4 @@
-"""Look at the joined map in a browser, with today's buildings and parcels outlined over it."""
+"""Look at the joined map in a browser, with its sheets and today's buildings outlined over it."""
 
 from __future__ import annotations
 
@@ -12,12 +12,16 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
+from shapely.geometry import Polygon
+from shapely.ops import polylabel
 
 from .atlas import Atlas
+from .outlines import read_outlines
 from .reference import read_parcels, read_town_buildings
 
 TOP = Path(__file__).resolve().parent.parent  # of the repository
 STEP = 0.1  # meters. Outlines are rounded to this.
+LEAST_NAMED = 1000  # square meters. Smaller pieces are outlined without the sheet's name.
 
 
 def view_atlas(atlas: Atlas, port: int, open_page: bool) -> None:
@@ -60,10 +64,31 @@ def _write_page_data(atlas: Atlas) -> None:
         ]
 
     buildings, parcels = pack(read_town_buildings(atlas)), pack(read_parcels(atlas))
-    for name, content in (("meta", meta), ("buildings", buildings), ("parcels", parcels)):
+    outlines = read_outlines(atlas.outlines_file, atlas.crs)
+    sheets = [
+        pack_piece(name, piece, west, north)
+        for name, outline in outlines.items()
+        for piece in outline.geoms
+    ]
+    contents = {"meta": meta, "buildings": buildings, "parcels": parcels, "sheets": sheets}
+    for name, content in contents.items():
         text = json.dumps(content, separators=(",", ":"))
         (folder / f"{name}.json").write_text(text, encoding="utf-8")
     print(f"{len(buildings)} of today's buildings and {len(parcels)} parcels")
+
+
+def pack_piece(name: str, piece: Polygon, west: float, north: float) -> dict:
+    """One piece of a sheet. ``middle`` is where the page writes the sheet's name."""
+    middle = None
+    if piece.area >= LEAST_NAMED:
+        point = polylabel(piece, tolerance=5)  # the point that is farthest from the edges
+        middle = [round(point.x - west, 1), round(north - point.y, 1)]
+    rings = [np.array(ring.coords) for ring in (piece.exterior, *piece.interiors)]
+    return {
+        "name": name,
+        "middle": middle,
+        "rings": [pack_ring(ring, west, north) for ring in rings],
+    }
 
 
 def _touches_map(ring: np.ndarray, bounds: tuple[float, float, float, float]) -> bool:

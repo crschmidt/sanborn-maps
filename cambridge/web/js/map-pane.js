@@ -7,6 +7,10 @@ const PAPER = "#ece8dd";
 const OUTLINE = "#1236c9";
 const SELECTED_FILL = "#1236c94d";
 const OUTLINES_UP_TO_M = 900; // farther out, the traced outlines would hide the map
+const SHEET_LINE = "#0b7a3b";
+const SHEET_NAME_FONT = "700 15px system-ui, sans-serif";
+const SMALLEST_SHEET_NAME = 0.6; // of its usual size, when most of the map is showing
+const SHEET_NAMES_SHRINK_FROM_M = 2500;
 const GUESSED_DASHES = [0.6, 0.5]; // meters
 const ZOOM_PER_SCROLL = 0.0018;
 const MAX_CLICK_MOVE = 6; // pixels a pointer may move and still count as a click
@@ -19,6 +23,7 @@ export class MapPane {
   #onPick;
   #index = null;
   #background = null;
+  #sheets = null;
   #selected = null;
   #showsOutlines = true;
   #outlinesUpTo;
@@ -46,6 +51,12 @@ export class MapPane {
   // Other outlines to draw under the main ones, as { index, color }, or null.
   set background(background) {
     this.#background = background;
+    this.requestDraw();
+  }
+
+  // The areas that came from each sheet, as a list of { name, middle, rings }, or null.
+  set sheets(sheets) {
+    this.#sheets = sheets;
     this.requestDraw();
   }
 
@@ -97,6 +108,7 @@ export class MapPane {
       if (this.#showsOutlines) this.#drawOutlines(area, 1.3 * linePixel);
     }
     if (this.#selected) this.#drawSelected(3 * linePixel);
+    if (this.#sheets) this.#drawSheets(linePixel);
   }
 
   // Draw from coarse to sharp, so that coarse tiles show where sharp ones haven't arrived.
@@ -150,6 +162,40 @@ export class MapPane {
     this.#context.lineWidth = lineWidth;
     this.#context.strokeStyle = OUTLINE;
     this.#context.stroke();
+  }
+
+  // These show at every zoom. A white edge keeps them apart from the ink on the map.
+  #drawSheets(linePixel) {
+    const context = this.#context;
+    const outline = (width) => {
+      context.lineWidth = width * linePixel;
+      context.stroke();
+    };
+    const shrink = SHEET_NAMES_SHRINK_FROM_M / this.#view.width;
+    const nameScale = linePixel * Math.min(1, Math.max(SMALLEST_SHEET_NAME, shrink));
+    this.#tracePath(this.#sheets);
+    context.lineJoin = "round";
+    context.strokeStyle = "#fff";
+    outline(5);
+    context.strokeStyle = SHEET_LINE;
+    outline(2.5);
+
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.font = SHEET_NAME_FONT;
+    for (const { name, middle } of this.#sheets) {
+      if (!middle) continue; // too small a piece for a name
+      context.save();
+      context.translate(...middle);
+      context.scale(nameScale, nameScale);
+      const width = context.measureText(name).width + 12;
+      context.fillStyle = SHEET_LINE;
+      context.fillRect(-width / 2, -12, width, 24);
+      context.fillStyle = "#fff";
+      context.fillText(name, 0, 1);
+      context.restore();
+    }
+    context.lineJoin = "miter";
   }
 
   #tracePath(parts) {

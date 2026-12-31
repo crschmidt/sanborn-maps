@@ -16,6 +16,7 @@ from rasterio.windows import Window
 from .atlas import Atlas
 from .bend import BentSheet
 from .ground import Grid
+from .outlines import outline_sheets, save_outlines
 from .place import read_bend
 from .seams import PIXEL as AREA_PIXEL
 from .seams import choose_sheets, hide_below, lay_sheet, lost_paint
@@ -43,21 +44,10 @@ def join_atlas(atlas: Atlas) -> None:
     areas = choose_sheets(laid, (everything.height, everything.width))
     lost, total = lost_paint(areas, laid)
     print(f"seams: {lost:.0f} of {total:.0f} square meters of buildings are left out", flush=True)
-    _save_areas(atlas, names, areas, everything)
+    corner = from_origin(everything.west, everything.north, everything.pixel, everything.pixel)
+    save_outlines(atlas.outlines_file, outline_sheets(areas, names, corner), atlas.crs)
     del laid, sheets
     _draw_map(atlas, positions, areas, everything)
-
-
-def _save_areas(atlas: Atlas, names: list[str], areas: np.ndarray, grid: Grid) -> None:
-    """Save which sheet each point of the map comes from."""
-    settings = dict(
-        driver="GTiff", dtype="uint8", count=1, width=grid.width, height=grid.height, nodata=0
-    )
-    settings |= dict(compress="deflate", zlevel=9, tiled=True, crs=atlas.crs)
-    settings["transform"] = from_origin(grid.west, grid.north, grid.pixel, grid.pixel)
-    with rasterio.open(atlas.areas_file, "w", **settings) as file:
-        file.write(areas, 1)
-        file.update_tags(SHEETS=" ".join(names))
 
 
 def _draw_map(

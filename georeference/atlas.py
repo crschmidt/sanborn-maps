@@ -73,7 +73,7 @@ class Atlas:
     - ``pages.json`` lists the scans. The ``download`` command writes it.
     - ``rough.json`` says about where each sheet goes. The ``find`` command writes it.
     - ``placements.json`` and ``matches.csv`` say exactly where. The ``fit`` command writes them.
-    - ``areas.tif`` says which sheet each point of the joined map comes from. The ``join`` command
+    - ``sheets.geojson`` outlines each sheet's part of the joined map. The ``join`` command
       writes it, and the map itself, ``work/map.tif``.
     """
 
@@ -130,8 +130,8 @@ class Atlas:
         return self.generated / "matches.csv"
 
     @property
-    def areas_file(self) -> Path:
-        return self.generated / "areas.tif"
+    def outlines_file(self) -> Path:
+        return self.generated / "sheets.geojson"
 
     @property
     def map_file(self) -> Path:
