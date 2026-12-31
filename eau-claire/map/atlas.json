@@ -1,0 +1,23 @@
+{
+  "title": "Sanborn Fire Insurance Map from Eau Claire, Eau Claire County, Wisconsin, 1883",
+  "library_item": "https://www.loc.gov/item/sanborn09538_001/",
+  "crs": "EPSG:26915",
+  "meters_per_scan_pixel": 0.0515,
+  "paint_color": 8,
+  "buildings": [
+    {
+      "url": "https://gis.eauclairecounty.gov/agsserver/rest/services/BaseLayers/Building_Footprints/FeatureServer/0/buildings.zip",
+      "sha256": "6cf69b72e8dc561c848713fdcb81907562633b473ca9f71d174d550cf01965a9"
+    }
+  ],
+  "streets": [
+    {
+      "url": "https://gis.eauclairecounty.gov/agsserver/rest/services/BaseLayers/Road_Centerline/FeatureServer/0/streets.json.gz",
+      "sha256": "d0911d172be9d46978bc67e38abc17bd124474ed1341cc52eca7e1930764b54c"
+    }
+  ],
+  "parcels": {
+    "url": "https://services.arcgis.com/KGqoLspjDtQs0VXD/arcgis/rest/services/EauClaire_Parcels/FeatureServer/0/parcels.zip",
+    "sha256": "cc982faa793d25695e59b645498b8890cf5273a4e350c1585e4f0faa4bd48318"
+  }
+}

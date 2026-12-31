@@ -91,7 +91,12 @@ def usable_corners(page: np.ndarray) -> np.ndarray:
     return np.array([[left, top], [right, top], [right, bottom], [left, bottom]])
 
 
-def find_paint(picture: np.ndarray, blur: float = 2, ink_gap: int = 15) -> np.ndarray:
+def find_paint(
+    picture: np.ndarray,
+    blur: float = 2,
+    ink_gap: int = 15,
+    paint_color: float = PAINT_COLOR,
+) -> np.ndarray:
     """255 where a building is painted, whatever its color. The defaults suit a full-size scan."""
     blurred = cv2.GaussianBlur(picture, (0, 0), blur)
     lab = cv2.cvtColor(blurred, cv2.COLOR_RGB2LAB).astype(np.float32)
@@ -100,7 +105,7 @@ def find_paint(picture: np.ndarray, blur: float = 2, ink_gap: int = 15) -> np.nd
     center = lab[height // 8 : -height // 8 : 20, width // 6 : -width // 6 : 20, 1:]
     paper = np.median(center.reshape(-1, 2), axis=0)
     color = np.hypot(lab[..., 1] - paper[0], lab[..., 2] - paper[1])
-    paint = np.where(color > PAINT_COLOR, 255, 0).astype(np.uint8)
+    paint = np.where(color > paint_color, 255, 0).astype(np.uint8)
     # Close the gaps that ink leaves in the paint.
     return cv2.morphologyEx(paint, cv2.MORPH_CLOSE, np.ones((ink_gap, ink_gap), np.uint8))
 
@@ -119,14 +124,15 @@ def _shrink(picture: np.ndarray) -> np.ndarray:
 
 def _read_pictures(atlas: Atlas, name: str) -> tuple[np.ndarray, np.ndarray]:
     """The paint and ink on a whole page. Kept in a file, because finding them is slow."""
-    settings = np.array([SHRUNK, PAINT_COLOR, PICTURES_VERSION])
+    settings = np.array([SHRUNK, atlas.paint_color, PICTURES_VERSION], dtype=float)
     file = atlas.work / "sheets" / f"{atlas.page(name).name}.npz"
     if file.exists():
         with np.load(file) as saved:
             if np.array_equal(saved["settings"], settings):
                 return saved["paint"], saved["ink"]
     scan = read_scan(atlas, name)
-    paint, ink = _shrink(find_paint(scan)), _shrink(find_ink(scan))
+    paint = _shrink(find_paint(scan, paint_color=atlas.paint_color))
+    ink = _shrink(find_ink(scan))
     file.parent.mkdir(parents=True, exist_ok=True)
     # An inset's page is also read for the main sheet, maybe at the same moment, so the file only
     # gets its real name once it is whole.

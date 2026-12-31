@@ -1,0 +1,98 @@
+{
+  "not_searched": [
+    "1b", "1c", "2b", "5", "5b", "6", "7", "7b", "8", "8b", "11", "12", "12b", "13", "13b", "14", "15", "16"
+  ],
+  "points": {
+    "1b": [
+      {"streets": ["Broadway Street", "9th Avenue"], "scan": [3340, 400]},
+      {"streets": ["Niagara Street", "9th Avenue"], "scan": [3180, 2460]}
+    ],
+    "1c": [
+      {"streets": ["Fulton Street", "5th Avenue"], "scan": [5000, 550]},
+      {"ground": [617835.0, 4962891.0], "scan": [5000, 2500]}
+    ],
+    "2b": [
+      {"streets": ["South Dewey Street", "Eau Claire Street"], "scan": [4745, 6780]},
+      {"ground": [618707.4, 4963318.9], "scan": [3300, 6350]}
+    ],
+    "5": [
+      {"streets": ["Forest Street", "East Madison Street"], "scan": [4000, 210]},
+      {"streets": ["Hobart Street", "East Madison Street"], "scan": [5925, 210]},
+      {"streets": ["Hobart Street", "Wisconsin Street"], "scan": [5925, 2225]},
+      {"streets": ["Hobart Street", "Galloway Street"], "scan": [5925, 4240]}
+    ],
+    "5b": [
+      {"streets": ["Hobart Street", "William Street"], "scan": [215, 4725]},
+      {"streets": ["North Barstow Street", "William Street"], "scan": [2195, 4725]},
+      {"streets": ["North Farwell Street", "William Street"], "scan": [4195, 4725]},
+      {"streets": ["North Barstow Street", "East Madison Street"], "scan": [2195, 7380]},
+      {"streets": ["North Farwell Street", "East Madison Street"], "scan": [4195, 7380]}
+    ],
+    "6": [
+      {"streets": ["Putnam Street", "Wisconsin Street"], "scan": [1375, 4050]},
+      {"streets": ["Putnam Street", "Galloway Street"], "scan": [1375, 6310]}
+    ],
+    "8": [
+      {"streets": ["Oxford Avenue", "West Grand Avenue"], "scan": [1555, 1465]},
+      {"streets": ["2nd Avenue", "West Grand Avenue"], "scan": [3195, 1465]},
+      {"streets": ["1st Avenue", "West Grand Avenue"], "scan": [5120, 1465]},
+      {"ground": [618326.7, 4962678.7], "scan": [2835, 4470]}
+    ],
+    "8b": [
+      {"streets": ["North Dewey Street", "Galloway Street"], "scan": [260, 5490]},
+      {"ground": [618773.5, 4963478.1], "scan": [2200, 5490]}
+    ],
+    "11": [
+      {"streets": ["Water Street", "9th Avenue"], "scan": [5195, 1085]},
+      {"streets": ["Menomonie Street", "9th Avenue"], "scan": [5195, 3150]}
+    ],
+    "12": [
+      {"ground": [616890.0, 4961903.0], "scan": [5400, 1950]},
+      {"ground": [616675.0, 4961849.0], "scan": [1120, 2320]}
+    ],
+    "13": [
+      {"streets": ["North Michigan Street", "Menomonie Street"], "scan": [955, 3695]},
+      {"streets": ["Menomonie Street", "Race Street"], "scan": [2970, 3475]}
+    ],
+    "14": [
+      {"streets": ["North Dewey Street", "Wisconsin Street"], "scan": [4480, 6500]},
+      {"ground": [618666.6, 4963688.5], "scan": [4480, 4560]}
+    ],
+    "15": [
+      {"ground": [617200.0, 4963607.7], "scan": [1000, 3830]},
+      {"ground": [617431.8, 4963619.5], "scan": [5500, 3830]}
+    ],
+    "16": [
+      {"ground": [617816.7, 4963896.6], "scan": [1500, 1500]},
+      {"ground": [617833.8, 4963691.3], "scan": [1500, 5500]}
+    ]
+  },
+  "joins": [
+    {"sheets": ["6", "7"], "scans": [[6250, 4240], [150, 4300]]},
+    {"sheets": ["6", "7"], "scans": [[6250, 6100], [150, 6220]]},
+    {"sheets": ["7", "7b"], "scans": [[6080, 5580], [160, 550]]},
+    {"sheets": ["7", "7b"], "scans": [[6080, 6240], [160, 1210]]},
+    {"sheets": ["12", "12b"], "scans": [[400, 4440], [3200, 560]]},
+    {"sheets": ["12", "12b"], "scans": [[590, 3550], [2350, 210]]},
+    {"sheets": ["13", "13b"], "scans": [[540, 5020], [5880, 5780]]},
+    {"sheets": ["13", "13b"], "scans": [[800, 5880], [6060, 6660]]}
+  ],
+  "insets": {
+    "1b": [[2300, 0], [4920, 0], [4920, 2650], [2300, 2100]],
+    "1c": [[4920, 0], [6372, 0], [6372, 2650], [4920, 2650]],
+    "2b": [[4750, 3250], [6372, 2700], [6372, 7548], [3200, 7548], [3350, 6300], [4100, 5400]],
+    "5b": [[0, 4560], [6372, 4560], [6372, 7548], [0, 7548]],
+    "5c": [[0, 0], [2200, 0], [2500, 1400], [2250, 4560], [0, 4560]],
+    "6b": [[1800, 0], [6372, 0], [6372, 2150], [2300, 2150], [1800, 1450]],
+    "7b": [[0, 0], [6372, 0], [6372, 4800], [3600, 3200], [0, 2900]],
+    "8b": [[0, 4600], [4700, 5050], [4850, 7548], [0, 7548]],
+    "12b": [[0, 0], [4500, 0], [3500, 1800], [1400, 2100], [0, 3400]],
+    "13b": [[4500, 4350], [6372, 4350], [6372, 7548], [2950, 7548], [3750, 5500]],
+    "14b": [[3900, 0], [6372, 0], [6372, 3750], [4700, 4050], [3900, 2000]],
+    "14c": [[0, 0], [3900, 0], [4700, 4050], [4050, 4450], [4050, 7548], [0, 7548]],
+    "15b": [[0, 0], [2950, 0], [2950, 2900], [0, 2900]],
+    "16b": [[3000, 0], [6372, 0], [6372, 7548], [3000, 7548]]
+  },
+  "scales": {},
+  "newer": []
+}

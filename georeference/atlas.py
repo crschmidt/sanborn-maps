@@ -79,6 +79,7 @@ class Atlas:
     streets: tuple[Source, ...]
     parcels: Source | None
     compare_with: str | None  # a finished map, used only to check the results
+    paint_color: float = 14  # how far from the paper's color paint is, in Lab units
 
     @classmethod
     def load(cls, folder: str) -> Atlas:
@@ -94,6 +95,7 @@ class Atlas:
             streets=tuple(Source(**source) for source in settings["streets"]),
             parcels=Source(**settings["parcels"]) if "parcels" in settings else None,
             compare_with=settings.get("compare_with"),
+            paint_color=settings.get("paint_color", 14),
         )
 
     @property
