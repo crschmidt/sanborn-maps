@@ -17,7 +17,6 @@ import certifi
 import numpy as np
 import shapefile
 from rasterio.crs import CRS
-from rasterio.warp import transform
 
 ATLAS_CRS = "EPSG:26915"
 # Covers the entire City of Eau Claire (with margin around 1883 Sanborn extent)

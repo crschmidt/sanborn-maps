@@ -118,12 +118,11 @@ def _merge_parts(parts: np.ndarray, walls: np.ndarray) -> np.ndarray:
 
     for part in np.argsort(area[1:]) + 1:
         neighbors = border_length[part]
-        # Only long strips. Small square boxes, such as porches, are real parts.
-        if radius[part] < STRIP_RADIUS and area[part] > STRIP_STRETCH * radius[part] ** 2:
-            for neighbor in neighbors:
-                pair = (min(part, neighbor), max(part, neighbor))
-                if wall_share[pair] < MIN_WALL_SHARE:
-                    merged.join(part, into=neighbor)
+        # Borders with no ink wall (such as brick-veneered rims around a wood core) are one part.
+        for neighbor in neighbors:
+            pair = (min(part, neighbor), max(part, neighbor))
+            if wall_share[pair] < MIN_WALL_SHARE:
+                merged.join(part, into=neighbor)
         too_small = area[part] < MIN_PART_AREA or radius[part] < MIN_PART_RADIUS
         if too_small and merged.find(part) == part and neighbors:
             merged.join(part, into=max(neighbors, key=neighbors.get))

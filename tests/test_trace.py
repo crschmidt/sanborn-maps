@@ -61,3 +61,16 @@ def test_pale_pink_needs_its_citys_settings():
     (shop,) = trace_image(image, everything_is_ours, limits=limits)
     assert shop.material == Material.BRICK
     assert Material.BRICK not in [p.material for p in trace_image(image, everything_is_ours)]
+
+
+def test_brick_veneered_frame_stays_one_part():
+    """A pink veneer rim around a yellow frame core with no ink wall between them is one part."""
+    image = np.full((500, 500, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (400, 380), PINK, -1)
+    cv2.rectangle(image, (135, 135), (365, 345), YELLOW, -1)
+    cv2.rectangle(image, (100, 100), (400, 380), INK, 4)
+
+    (building,) = trace_image(image, everything_is_ours)
+    assert building.material == Material.WOOD
+    drawn = box(100, 100, 400, 380)
+    assert building.outline.symmetric_difference(drawn).area < 0.06 * drawn.area

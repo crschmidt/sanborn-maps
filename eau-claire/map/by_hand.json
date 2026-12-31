@@ -11,18 +11,24 @@
       {"streets": ["Fulton Street", "5th Avenue"], "scan": [5000, 550]},
       {"ground": [617835.0, 4962891.0], "scan": [5000, 2500]}
     ],
-    "2b": [
-      {"streets": ["South Dewey Street", "Eau Claire Street"], "scan": [4745, 6780]},
-      {"ground": [618707.4, 4963318.9], "scan": [3300, 6350]}
+    "2": [
+      {"ground": [618713.3, 4962939.7], "scan": [2212, 260]},
+      {"ground": [618729.8, 4962951.2], "scan": [2602, 265]}
+    ],
+    "4": [
+      {"streets": ["North Barstow Street", "East Madison Street"], "scan": [2130, 505]},
+      {"streets": ["North Farwell Street", "East Madison Street"], "scan": [4165, 505]},
+      {"streets": ["North Barstow Street", "Galloway Street"], "scan": [2130, 4565]},
+      {"streets": ["North Farwell Street", "Wisconsin Street"], "scan": [4165, 2530]}
     ],
     "5": [
       {"streets": ["Forest Street", "East Madison Street"], "scan": [4000, 210]},
-      {"streets": ["Hobart Street", "East Madison Street"], "scan": [5925, 210]},
-      {"streets": ["Hobart Street", "Wisconsin Street"], "scan": [5925, 2225]},
+      {"ground": [618358.4, 4963533.2], "scan": [5842, 1955]},
+      {"ground": [618363.2, 4963509.3], "scan": [5838, 2436]},
       {"streets": ["Hobart Street", "Galloway Street"], "scan": [5925, 4240]}
     ],
     "5b": [
-      {"streets": ["Hobart Street", "William Street"], "scan": [215, 4725]},
+      {"ground": [618333.4, 4963759.3], "scan": [324, 4888]},
       {"streets": ["North Barstow Street", "William Street"], "scan": [2195, 4725]},
       {"streets": ["North Farwell Street", "William Street"], "scan": [4195, 4725]},
       {"streets": ["North Barstow Street", "East Madison Street"], "scan": [2195, 7380]},
@@ -38,17 +44,9 @@
       {"streets": ["1st Avenue", "West Grand Avenue"], "scan": [5120, 1465]},
       {"ground": [618326.7, 4962678.7], "scan": [2835, 4470]}
     ],
-    "8b": [
-      {"streets": ["North Dewey Street", "Galloway Street"], "scan": [260, 5490]},
-      {"ground": [618773.5, 4963478.1], "scan": [2200, 5490]}
-    ],
     "11": [
       {"streets": ["Water Street", "9th Avenue"], "scan": [5195, 1085]},
       {"streets": ["Menomonie Street", "9th Avenue"], "scan": [5195, 3150]}
-    ],
-    "12": [
-      {"ground": [616890.0, 4961903.0], "scan": [5400, 1950]},
-      {"ground": [616675.0, 4961849.0], "scan": [1120, 2320]}
     ],
     "13": [
       {"streets": ["North Michigan Street", "Menomonie Street"], "scan": [955, 3695]},
@@ -68,14 +66,26 @@
     ]
   },
   "joins": [
+    {"sheets": ["3", "2b"], "scans": [[5952, 1938], [4082, 7146]]},
+    {"sheets": ["3", "2b"], "scans": [[5840, 2368], [4502, 7254]]},
+    {"sheets": ["3", "2b"], "scans": [[6255, 2480], [4620, 6835]]},
+    {"sheets": ["3", "2b"], "scans": [[6365, 2050], [4202, 6732]]},
+    {"sheets": ["4", "8b"], "scans": [[5868, 4912], [565, 6035]]},
+    {"sheets": ["4", "8b"], "scans": [[6240, 5025], [965, 6038]]},
     {"sheets": ["6", "7"], "scans": [[6250, 4240], [150, 4300]]},
     {"sheets": ["6", "7"], "scans": [[6250, 6100], [150, 6220]]},
     {"sheets": ["7", "7b"], "scans": [[6080, 5580], [160, 550]]},
     {"sheets": ["7", "7b"], "scans": [[6080, 6240], [160, 1210]]},
-    {"sheets": ["12", "12b"], "scans": [[400, 4440], [3200, 560]]},
-    {"sheets": ["12", "12b"], "scans": [[590, 3550], [2350, 210]]},
-    {"sheets": ["13", "13b"], "scans": [[540, 5020], [5880, 5780]]},
-    {"sheets": ["13", "13b"], "scans": [[800, 5880], [6060, 6660]]}
+    {"sheets": ["11", "12"], "scans": [[150, 4560], [6250, 2660]]},
+    {"sheets": ["11", "12"], "scans": [[150, 6320], [6250, 4440]]},
+    {"sheets": ["11", "12"], "scans": [[150, 6955], [6250, 5075]]},
+    {"sheets": ["12", "12b"], "scans": [[277, 3606], [2174, 418]]},
+    {"sheets": ["12", "12b"], "scans": [[424, 4170], [2742, 247]]},
+    {"sheets": ["12", "12b"], "scans": [[343, 4496], [3042, 415]]},
+    {"sheets": ["12", "12b"], "scans": [[382, 4742], [3286, 365]]},
+    {"sheets": ["13", "13b"], "scans": [[524, 4968], [5762, 5744]]},
+    {"sheets": ["13", "13b"], "scans": [[758, 5274], [6004, 6034]]},
+    {"sheets": ["13", "13b"], "scans": [[772, 5708], [6046, 6468]]}
   ],
   "insets": {
     "1b": [[2300, 0], [4920, 0], [4920, 2650], [2300, 2100]],
