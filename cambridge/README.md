@@ -7,7 +7,7 @@ Buildings traced from *Insurance Maps of Cambridge, Mass.*, Sanborn-Perris Map C
 | `buildings.geojson` | One feature per building part, in longitude and latitude |
 | `totals.csv` | Square feet by type of construction |
 | `web/` | The [web page](https://open-cambridge.crschmidt.net/sanborn-1900-3d/). It reads the map from the hosted GeoTIFF. |
-| `data/` | Inputs made by hand or by training (below) |
+| `data/` | Corrections made by hand (below) |
 
 ## Fields in buildings.geojson
 
@@ -80,12 +80,10 @@ Corrections are tied to a point, in map pixels from the top left, and not to a p
 
 | File | Contents |
 | --- | --- |
-| `labels.npz` | 3,029 crops of ink with what each one is, used to train the reader. Claude read them from the map. |
-| `reader1.pt`, `reader2.pt` | The trained networks. Their scores are averaged. |
 | `stories_by_eye.json` | Stories read by eye. These win over the network. `null` means there is no number. |
 | `height_notes.json` | Heights written on the map: `wall_ft`, or `spire_ft` to the tip. “1=2” is `"stories": "1", "as_tall_as": "2"`. |
 | `towers.json` | Corners of towers and spires, with the heights of the walls and the tip in feet |
 | `fixes.json` | Single corrections: parts to remove, trim, recolor or set to one story |
 | `extra_walls.json` | Walls the tracing missed, added by hand |
 
-`python -m sanborn test-training cambridge` trains without a fifth of the labeled building parts, then reads those. In our run it got 363 of 381 numbers right (95%). `python -m sanborn train cambridge` replaces the two networks. A new pair will give slightly different results.
+The networks that read the story numbers, and their training labels, are in [`number_reader/`](../number_reader/README.md).

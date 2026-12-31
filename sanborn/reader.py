@@ -6,6 +6,8 @@ turned to follow each building, among many other marks.
 
 Two networks are trained from different random starts. Their scores are averaged, which is
 steadier than either alone.
+
+The networks and their training labels are shared by every city, in the `number_reader` folder.
 """
 
 from __future__ import annotations
@@ -23,6 +25,9 @@ from torch.nn import functional
 from .city import City
 from .figures import STORED_SCALE, Figures
 from .trace import traced_chunks
+
+SHARED_FOLDER = Path(__file__).parents[1] / "number_reader"
+LABELS_FOLDER = SHARED_FOLDER / "labels"
 
 NOT_A_NUMBER = "none"
 # The order matters: the trained networks give their scores in it.
@@ -143,13 +148,25 @@ class Labels:
     parts: np.ndarray  # the building part each came from
 
     @classmethod
-    def load(cls, city: City) -> Labels:
-        with np.load(city.data / "labels.npz") as file:
+    def load(cls) -> Labels:
+        """Every label from every atlas. The labels folder has one file for each."""
+        atlases = [cls._load_atlas(path) for path in sorted(LABELS_FOLDER.glob("*.npz"))]
+        return cls(
+            torch.cat([labels.crops for labels in atlases]),
+            torch.cat([labels.places for labels in atlases]),
+            torch.cat([labels.answers for labels in atlases]),
+            np.concatenate([labels.parts for labels in atlases]),
+        )
+
+    @classmethod
+    def _load_atlas(cls, path: Path) -> Labels:
+        with np.load(path) as file:
             return cls(
                 prepare_crops(file["crops"]),
                 prepare_places(file["wall_distance"], file["part_area"]),
                 torch.tensor([CLASSES.index(label) for label in file["label"]]),
-                file["part"],
+                # Two atlases may use the same names for their parts.
+                np.array([f"{path.stem} {part}" for part in file["part"]]),
             )
 
     def __len__(self) -> int:
@@ -187,22 +204,22 @@ def _train_network(labels: Labels, seed: int) -> NumberReader:
     return network
 
 
-def _network_path(city: City, seed: int) -> Path:
-    return city.data / f"reader{seed}.pt"
+def _network_path(seed: int) -> Path:
+    return SHARED_FOLDER / f"network{seed}.pt"
 
 
-def train_readers(city: City) -> None:
-    """Train the networks on every label and save them in the city's data folder."""
-    labels = Labels.load(city)
+def train_readers() -> None:
+    """Train the networks on every label, and replace the saved ones."""
+    labels = Labels.load()
     for seed in SEEDS:
         network = _train_network(labels, seed)
-        torch.save(network.state_dict(), _network_path(city, seed))
+        torch.save(network.state_dict(), _network_path(seed))
         print(f"trained network {seed} of {len(SEEDS)}")
 
 
-def test_training(city: City) -> None:
+def test_training() -> None:
     """Train without a fifth of the labeled parts, then report how many of those it reads right."""
-    labels = Labels.load(city)
+    labels = Labels.load()
     parts = sorted(set(labels.parts))
     random.Random(7).shuffle(parts)
     held_out = np.isin(labels.parts, parts[: len(parts) // 5])
@@ -248,10 +265,9 @@ def read_city(city: City) -> None:
     scores = np.zeros((len(crops), len(CLASSES)), np.float32)
     for seed in SEEDS:
         network = NumberReader().to(DEVICE)
-        network.load_state_dict(torch.load(_network_path(city, seed), map_location=DEVICE))
-        for start in range(
-            0, len(crops), 8192
-        ):  # preparing all of them at once takes too much memory
+        network.load_state_dict(torch.load(_network_path(seed), map_location=DEVICE))
+        # Preparing all of the crops at once would take too much memory.
+        for start in range(0, len(crops), 8192):
             some = slice(start, start + 8192)
             scores[some] += score(network, prepare_crops(crops[some]), places[some]).numpy()
     np.savez(

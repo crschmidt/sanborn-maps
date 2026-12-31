@@ -17,7 +17,7 @@ The code is in [`sanborn/`](sanborn). Each step is one module, and `python -m sa
 | 2. `trace` | `trace.py` | Outlines every building part at full resolution. It uses the five modules below. |
 | 3. `measure` | `measure.py` | Measures how much of each outline is inked. Water tint and paper stains have little. |
 | 4. `figures` | `figures.py` | Cuts out every cluster of ink inside a building that might be a number. |
-| 5. `read` | `reader.py` | A small neural network (CNN) trained on this atlas says which number each cluster is, or that it isn’t one. |
+| 5. `read` | `reader.py` | A small neural network (CNN) trained on the Cambridge atlas says which number each cluster is, or that it isn’t one. |
 | 6. `assemble` | `assemble.py` | Removes stains and duplicates, applies readings and corrections made by eye, and works out heights. |
 | 7. `export` | `export.py` | Writes the GeoJSON, the totals by material and the data for the web page. |
 
@@ -59,13 +59,16 @@ Run `python -m sanborn COMMAND cambridge`, or add `--help` to see the options.
 | `view` | Draws the outlines over part of the map |
 | `missed` | Lists areas of building color that nothing covers |
 | `crop-notes`, `collect-notes` | Find lettering such as “SPIRE 120'” or “30' TO EAVES”. Between the two, run [`ocr.swift`](sanborn/ocr.swift), which needs a Mac. |
-| `train`, `test-training` | Train the number reader, or measure how well training works |
+
+## The number reader
+
+The networks that read story numbers are shared by every city, in [`number_reader/`](number_reader/README.md) with the labels they learned from. `python -m sanborn train` trains them again, and `python -m sanborn test-training` measures how well training works.
 
 ## Another city
 
-Make a folder beside `cambridge` with a `config.json` like [Cambridge’s](cambridge/config.json), and copy `reader1.pt` and `reader2.pt` into its `data` folder. Copy the web page too, if you want one. Then run `build`, and correct what it gets wrong with `review` and `answer`.
+Make a folder beside `cambridge` with a `config.json` like [Cambridge’s](cambridge/config.json). Copy the web page too, if you want one. Then run `build`, and correct what it gets wrong with `review` and `answer`.
 
-This has only been tried on Cambridge. Colors, lettering and scan resolution vary, so expect to adjust the color limits in `colors.py` and to train the reader on labels from the new atlas.
+This has only been tried on Cambridge. Colors, lettering and scan resolution vary, so expect to adjust the color limits in `colors.py` and to train the [number reader](number_reader/README.md) on labels from the new atlas too.
 
 ## Change the code
 

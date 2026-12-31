@@ -1,4 +1,4 @@
-"""The command line: ``python -m sanborn COMMAND CITY``."""
+"""The command line: ``python -m sanborn COMMAND CITY``. Training doesn't need a city."""
 
 from __future__ import annotations
 
@@ -26,11 +26,13 @@ STEPS: dict[str, tuple[Callable[[City], None], str]] = {
     "export": (export_city, "7. write the GeoJSON, totals and web data"),
 }
 OTHER_COMMANDS: dict[str, tuple[Callable[[City], None], str]] = {
-    "train": (train_readers, "train the number reader on data/labels.npz"),
-    "test-training": (test_training, "train on part of the labels and test on the rest"),
     "crop-notes": (crop_buildings, "cut out large buildings, to search for written heights"),
     "collect-notes": (collect_notes, "list the written heights that ocr.swift found"),
     "missed": (list_missed, "list areas of building color that nothing covers"),
+}
+TRAINING_COMMANDS: dict[str, tuple[Callable[[], None], str]] = {
+    "train": (train_readers, "train the number reader that every city shares"),
+    "test-training": (test_training, "train on part of the labels and test on the rest"),
 }
 # The file or folder each step leaves behind. `build` skips the steps that are already done.
 FINISHED_FILES = {"plan": "plan.pkl", "measure": "appearance.pkl", "read": "readings.npz"}
@@ -60,6 +62,8 @@ def _parse_arguments() -> argparse.Namespace:
     add("build", "run steps 1 to 7, skipping any that are done")
     for name, (_, summary) in (STEPS | OTHER_COMMANDS).items():
         add(name, summary)
+    for name, (_, summary) in TRAINING_COMMANDS.items():
+        commands.add_parser(name, help=summary, description=summary)
     review = add("review", "draw sheets of parts whose number is missing or doubtful")
     review.add_argument("--min-area", type=float, default=14, metavar="M2", help="default: 14")
     answer = add("answer", "save story numbers read from a review sheet")
@@ -73,6 +77,10 @@ def _parse_arguments() -> argparse.Namespace:
 
 def main() -> None:
     arguments = _parse_arguments()
+    if arguments.command in TRAINING_COMMANDS:
+        train, _ = TRAINING_COMMANDS[arguments.command]
+        train()
+        return
     city: City = arguments.city
     match arguments.command:
         case "build":

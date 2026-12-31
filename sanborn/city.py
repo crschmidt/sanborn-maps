@@ -93,7 +93,7 @@ class City:
 
     @property
     def data(self) -> Path:
-        """Inputs made by hand or by training. These are kept in git."""
+        """Corrections made by hand. These are kept in git."""
         return self.folder / "data"
 
     @property
