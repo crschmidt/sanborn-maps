@@ -7,7 +7,7 @@ Tools that turn a scanned Sanborn fire insurance atlas into building outlines wi
 
 ## How it works
 
-Sanborn maps color each building by material and write the number of stories in a corner. The tools below need the sheets already joined into one georeferenced GeoTIFF. The [`georeference`](georeference/README.md) tools make one from the scans, and its README says how to do that for another atlas. So far that has been done for [Somerville](somerville/README.md).
+Sanborn maps color each building by material and write the number of stories in a corner. The tools below need the sheets already joined into one georeferenced GeoTIFF. The [`georeference`](georeference/README.md) tools make one from the scans, and its README says how to do that for another atlas. So far that has been done for [Somerville](somerville/map/README.md).
 
 The code is in [`sanborn/`](sanborn). Each step is one module, and `python -m sanborn build` runs them in order.
 

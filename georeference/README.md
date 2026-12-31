@@ -2,25 +2,25 @@
 
 These tools find where each scanned sheet of a Sanborn atlas belongs on the ground, and then join the sheets into one map. They match the buildings painted on the sheets to buildings that still stand, and the lots to today's parcels if you have them, so they don't need an older map that is already georeferenced.
 
-They have been used on [Somerville, Massachusetts](../somerville/README.md). The map they make is the kind of GeoTIFF that the [`sanborn`](../sanborn) package turns into 3D buildings.
+They have been used on [Somerville, Massachusetts](../somerville/map/README.md). The map they make is the kind of GeoTIFF that the [`sanborn`](../sanborn) package turns into 3D buildings.
 
 ## Use them
 
 Install the packages as the [main README](../README.md#rebuild-cambridge) says. Then run these from the top folder of the repository:
 
 ```sh
-python -m georeference download somerville
-python -m georeference find somerville
-python -m georeference fit somerville
-python -m georeference check somerville
-python -m georeference join somerville
-python -m georeference view somerville
+python -m georeference download somerville/map
+python -m georeference find somerville/map
+python -m georeference fit somerville/map
+python -m georeference check somerville/map
+python -m georeference join somerville/map
+python -m georeference view somerville/map
 ```
 
 | Command | What it does | Time for Somerville |
 | --- | --- | --- |
 | `download` | Downloads the scans from the Library of Congress: 119 pages, 961 MB | |
-| `find` | Finds about where each sheet goes, and writes `rough.json`. It keeps sheets that it found before, but always does the ones in `by_hand.json` again. To find others again, name them: `find somerville 20 105b`. | 5 minutes |
+| `find` | Finds about where each sheet goes, and writes `rough.json`. It keeps sheets that it found before, but always does the ones under `not_searched` again. To find others again, name them: `find somerville/map 20 105b`. | 5 minutes |
 | `points` | Makes a page, `work/points.html`, that shows every position in `key_map.json` and `by_hand.json` on its scan, next to today's map of the same place. | 1 minute |
 | `fit` | Fits and bends all the sheets together. Writes `placements.json` and `matches.csv`. | 5 minutes |
 | `check` | Measures how far off the sheets are, with buildings that were hidden from the fit, and compares lot lines with today's parcels. Lists sheets that may have slid. | 5 to 15 minutes |
@@ -31,10 +31,10 @@ These draw pictures in `work/pictures`, for the parts that need a person:
 
 | Command | What it draws |
 | --- | --- |
-| `scan somerville 113` | A scan with rulers, to read positions from. Add `300 6200 1300 7200` (left, top, right, bottom) to zoom in. |
-| `review somerville` | Every sheet where `find` put it, over today's buildings and streets |
-| `draw somerville` | Each fitted sheet under today's buildings, and `overlaps.jpg`, all of them on top of each other |
-| `close somerville 89 3000 3500` | All the fitted sheets that reach one spot. Lines that show double are where sheets disagree. |
+| `scan somerville/map 113` | A scan with rulers, to read positions from. Add `300 6200 1300 7200` (left, top, right, bottom) to zoom in. |
+| `review somerville/map` | Every sheet where `find` put it, over today's buildings and streets |
+| `draw somerville/map` | Each fitted sheet under today's buildings, and `overlaps.jpg`, all of them on top of each other |
+| `close somerville/map 89 3000 3500` | All the fitted sheets that reach one spot. Lines that show double are where sheets disagree. |
 
 ## How it works
 
@@ -55,7 +55,7 @@ These draw pictures in `work/pictures`, for the parts that need a person:
 
 You need an atlas at the Library of Congress, and files of today's buildings and streets for its town. Today's parcels help too, if you can get them and they pass the check described below.
 
-1. Make a folder with the three files below. [Somerville's](../somerville) are an example. In `by_hand.json`, start with only the insets and any sheets at another scale.
+1. Make a folder with the three files below. [Somerville's](../somerville/map) are an example. In `by_hand.json`, start with only the insets and any sheets at another scale.
 2. Run `download`, and then `find`. It marks the sheets it isn't sure of with `CHECK THIS ONE`.
 3. Run `review` and look at every sheet. Some of the marked ones are right.
 4. For each sheet in the wrong place, draw it with `scan` and read off two or more street corners. Add them to `by_hand.json` as `points`, list the sheet under `not_searched`, and run `find` again. Then run `points`, and check that every cross is on the same place in both pictures. For Somerville that was 22 of 124. Use corners of streets that haven't been moved since: a new highway ramp can shift a corner by 10 m.
