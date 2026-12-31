@@ -1,6 +1,6 @@
 # Place and join the sheets of an atlas
 
-These tools find where each scanned sheet of a Sanborn atlas belongs on the ground, and then join the sheets into one map. They match the buildings painted on the sheets to buildings that still stand, so they don't need an older map that is already georeferenced.
+These tools find where each scanned sheet of a Sanborn atlas belongs on the ground, and then join the sheets into one map. They match the buildings painted on the sheets to buildings that still stand, and the lots to today's parcels if you have them, so they don't need an older map that is already georeferenced.
 
 They have been used on [Somerville, Massachusetts](../somerville/README.md). The map they make is the kind of GeoTIFF that the [`sanborn`](../sanborn) package turns into 3D buildings.
 
@@ -21,8 +21,8 @@ python -m georeference view somerville
 | --- | --- | --- |
 | `download` | Downloads the scans from the Library of Congress: 119 pages, 961 MB | |
 | `find` | Finds about where each sheet goes, and writes `rough.json`. It keeps sheets that it found before. To find some again, name them: `find somerville 20 105b`. | 5 minutes |
-| `fit` | Fits and bends all the sheets together. Writes `placements.json` and `matches.csv`. | 1 to 2 minutes |
-| `check` | Measures how far off the sheets are, with buildings that were hidden from the fit. Lists sheets that may have slid. | 3 minutes |
+| `fit` | Fits and bends all the sheets together. Writes `placements.json` and `matches.csv`. | 5 minutes |
+| `check` | Measures how far off the sheets are, with buildings that were hidden from the fit, and compares lot lines with today's parcels. Lists sheets that may have slid. | 5 to 15 minutes |
 | `join` | Evens out the paper color, cuts the sheets along the streets, and writes one map, `work/map.tif`, with 5 cm pixels. Writes `areas.tif`, which says which sheet each point comes from. | 6 minutes |
 | `view` | Opens the joined map in your browser with today's buildings and parcels outlined over it. Drag to move and scroll to zoom. It uses the first file of buildings in `atlas.json`. | |
 
@@ -42,16 +42,17 @@ These draw pictures in `work/pictures`, for the parts that need a person:
 | 1 | `sheets.py` | Finds the painted buildings and the ink on each scan. |
 | 2 | `search.py` | Starts from the key map's position and tries every turn. The best place covers today's buildings and avoids today's streets. |
 | 3 | `matches.py` | Finds groups of buildings that match today's outlines, and ink that two neighboring sheets share. |
-| 4 | `fit.py` | Turns, scales and shifts all the sheets together to fit those matches. |
-| 5 | `bend.py` | Bends each sheet gently, because some were drawn slanted or stretched. Drops matches that the others contradict. |
-| 6 | `tone.py` | Gives all the sheets the same paper color. The scans are darker toward their edges, so it works out the lighting all over each page. |
-| 7 | `seams.py` | Decides which sheet to show where. It keeps buildings whole and in the sheet that draws them, which puts the seams in the streets. |
+| 4 | `lots.py` | Finds where the edges of blocks and lots line up with today's parcels. This helps most where the houses are gone. |
+| 5 | `fit.py` | Turns, scales and shifts all the sheets together to fit those matches. |
+| 6 | `bend.py` | Bends each sheet gently, because some were drawn slanted or stretched. Drops matches that the others contradict. |
+| 7 | `tone.py` | Gives all the sheets the same paper color. The scans are darker toward their edges, so it works out the lighting all over each page. |
+| 8 | `seams.py` | Decides which sheet to show where. It keeps buildings whole and in the sheet that draws them, which puts the seams in the streets. |
 
-`place.py` runs steps 1 to 5, and `join.py` runs the rest. `ground.py` has the arithmetic for positions, and `reference.py` reads today's buildings and streets. The page that `view` opens is in `web/`. It shares its map code with the [Cambridge page](../cambridge/web).
+`place.py` runs steps 1 to 6, and `join.py` runs the rest. `ground.py` has the arithmetic for positions, and `reference.py` reads today's buildings, streets and parcels. The page that `view` opens is in `web/`. It shares its map code with the [Cambridge page](../cambridge/web).
 
 ## Do another atlas
 
-You need an atlas at the Library of Congress, and files of today's buildings and streets for its town.
+You need an atlas at the Library of Congress, and files of today's buildings and streets for its town. Today's parcels help too, if you can get them and they pass the check described below.
 
 1. Make a folder with the three files below. [Somerville's](../somerville) are an example. In `by_hand.json`, start with only the insets and any sheets at another scale.
 2. Run `download`, and then `find`. It marks the sheets it isn't sure of with `CHECK THIS ONE`.
@@ -64,7 +65,7 @@ To trace the buildings on it as well, give the folder a `config.json` like [Camb
 
 ### The files
 
-- **`atlas.json`** names the library item, the coordinate system, and files of today's buildings (zipped shapefiles) and streets (in [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format). `parcels` is optional: a zipped shapefile of today's parcels, which only `view` uses. The file also gives the scale, in meters for each scan pixel.
+- **`atlas.json`** names the library item, the coordinate system, and files of today's buildings (zipped shapefiles) and streets (in [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format). `parcels` is optional: a zipped shapefile of today's parcels. See below for when to use it. The file also gives the scale, in meters for each scan pixel.
 - **`key_map.json`** has positions read by eye from the page that shows how the sheets fit together. `corners` are a dozen or more street corners, with today's street names. `sheets` gives the middle of each sheet's colored area. All are in pixels of the full-size scan.
 - **`by_hand.json`** has the exceptions. It has six parts, and any of them can be empty:
   - `corners` has street corners for sheets that the search can't place, usually because everything on them has been rebuilt. They need two or more. Where a street is gone, give the `ground` position instead of `streets`.
@@ -73,5 +74,16 @@ To trace the buildings on it as well, give the folder a `config.json` like [Camb
   - `insets` outlines the parts of a page that show other ground. An inset on sheet 73 is called 73b, and is placed like a sheet.
   - `scales` has sheets drawn at another scale. 2 means that a pixel covers twice as many meters.
   - `newer` has pairs of sheets where the first is a later drawing of ground that the second also shows. The map shows the first.
+
+**Parcels help, but you can do without them.** They place sheets where few houses still stand, because lots change less than houses do. Massachusetts publishes them for every town, but other places may not. Without them, everything still runs, and sheets like those need more points by hand.
+
+Even where you can get them, they may not end where Sanborn's lot lines do. Some places draw parcels to the middle of the street, for example, so the edges of blocks are missing. So check them once:
+
+1. Run `fit` and then `check`. `check` fits the sheets again without parcels, and measures how far their lot lines are from the parcels.
+2. Look at its lines “near old houses” and “the parcels lean”. There, the houses hold the sheets in place, so any difference comes from the parcels. In Somerville it is 0.9 m, and they don't lean.
+3. If it is several meters, or they lean, take the parcels out of `atlas.json` and run `fit` again. They would pull the other sheets off too.
+4. If they are good, turn them on in `view` and compare them with the printed lot lines. This shows sheets that are off even where no house is left.
+
+`find` doesn't use parcels, because streets and lots repeat. In a test on Somerville, it was sure of 9 wrong places when it only used parcels, and of none when it only used buildings.
 
 **Don't trust the printed scale bar.** Somerville's says 0.0517 meters for each pixel, but its buildings fit at about 0.0498. A scale that is wrong by 3% makes the search much less sure. If several sheets are marked `CHECK THIS ONE`, try other scales.

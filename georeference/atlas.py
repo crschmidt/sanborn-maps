@@ -79,7 +79,7 @@ class Atlas:
     scale: float  # about how many meters a scan pixel covers
     buildings: tuple[Source, ...]
     streets: tuple[Source, ...]
-    parcels: Source | None  # only drawn by the viewer
+    parcels: Source | None
     compare_with: str | None  # a finished map, used only to check the results
 
     @classmethod

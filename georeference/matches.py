@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import csv
 from collections.abc import Mapping
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from itertools import combinations
 from pathlib import Path
 from typing import NamedTuple, Protocol
 
@@ -16,11 +14,12 @@ import numpy as np
 from .atlas import Atlas
 from .ground import Grid, Placement
 from .reference import Reference
-from .sheets import WORKERS, Sheet
+from .sheets import Sheet
 
 PIXEL = 0.2  # meters
 
 BUILDING = "building"  # painted buildings on a sheet, and today's buildings, found or by hand
+LOT = "lot"  # the edges of blocks and lots on a sheet, and today's parcels. See lots.py.
 NEIGHBOR = "neighbor"  # the same ink on two sheets
 CORNER = "corner"  # a street corner pointed out by hand
 JOIN = "join"  # the same place on two sheets, pointed out by hand
@@ -199,30 +198,6 @@ def matches_by_hand(atlas: Atlas, reference: Reference) -> list[Match]:
         for join in atlas.joins()
     ]
     return corners + buildings + joins
-
-
-def match_all(
-    sheets: dict[str, Sheet],
-    placements: dict[str, Placement],
-    reference: Reference,
-    radius: float,
-    neighbor_radius: float,
-) -> list[Match]:
-    """Every match to today's buildings and between neighboring sheets."""
-
-    def to_buildings(name: str) -> list[Match]:
-        return match_buildings(sheets[name], placements[name], reference, radius)
-
-    def to_neighbor(pair: tuple[str, str]) -> list[Match]:
-        first, second = pair
-        return match_neighbors(
-            sheets[first], sheets[second], placements[first], placements[second], neighbor_radius
-        )
-
-    with ThreadPoolExecutor(WORKERS) as workers:
-        found = [*workers.map(to_buildings, sheets)]
-        found += workers.map(to_neighbor, combinations(sheets, 2))
-    return [match for matches in found for match in matches]
 
 
 COLUMNS = ["kind", "sheet", "x", "y", "east", "north", "neighbor", "neighbor_x", "neighbor_y"]

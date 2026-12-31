@@ -14,12 +14,14 @@ import numpy as np
 
 from .fit import usual_error
 from .ground import Grid, Placement
-from .matches import CORNER, JOIN, NEIGHBOR, Match
+from .matches import CORNER, JOIN, LOT, NEIGHBOR, Match
 
-STRENGTH = 4.0  # meters that a sheet usually bends
-REACH = 300.0  # meters over which the movement changes
+STRENGTH = 6.0  # meters that a sheet usually bends
+REACH = 150.0  # meters over which the movement changes
 # Matches that the others contradict by more meters than this are dropped.
-MOST_ERROR = {NEIGHBOR: 1.5, CORNER: 7.0, JOIN: 7.0}
+# Lot lines and shared ink are rarely wrong, and some sheets really do change by this much within
+# a block.
+MOST_ERROR = {NEIGHBOR: 5.0, LOT: 6.0, CORNER: 7.0, JOIN: 7.0}
 MOST_BUILDING_ERROR = 3.0
 NODES = 32  # work out the bend at every 32nd pixel of a grid, and fill in between
 

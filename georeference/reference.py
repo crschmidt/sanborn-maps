@@ -1,4 +1,4 @@
-"""Today's buildings and streets, which the sheets are matched to."""
+"""Today's buildings, streets and parcels, which the sheets are matched to."""
 
 from __future__ import annotations
 
@@ -9,20 +9,24 @@ import json
 import shutil
 import urllib.request
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 import cv2
 import numpy as np
 import shapefile
 from rasterio.warp import transform
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 from .atlas import Atlas, CornerPoint, Source
 from .ground import Grid
 
 STREET_WIDTH = 11.0  # meters that are nearly always free of buildings
+LOT_GAP = 0.15  # meters that may lie between parcels of one block
+LARGEST_LOT = 40_000  # square meters; larger parcels, and narrow ones, are mostly railroads
+NARROWEST_LOT = 1.5  # square meters of area for each meter around the edge
 DRIVABLE = {"trunk", "primary", "secondary", "tertiary", "residential", "unclassified"}
 _FINE = 4  # extra binary digits for corner positions in OpenCV's drawing functions
 
@@ -94,10 +98,29 @@ def read_parcels(atlas: Atlas) -> list[list[np.ndarray]]:
     return _read_shapes(_download(atlas.parcels, atlas.work / "reference"), atlas.crs)
 
 
+def _block_edges(parcels: list[list[np.ndarray]]) -> list[np.ndarray]:
+    """The outlines of the blocks that parcels make up together, which are the street lines."""
+    lots = [Polygon(parcel[0]).buffer(LOT_GAP) for parcel in parcels]
+    lots = [lot for lot in lots if lot.area < LARGEST_LOT and lot.area > NARROWEST_LOT * lot.length]
+    blocks = unary_union(lots).buffer(-LOT_GAP).simplify(0.2)
+    return [
+        np.array(ring.coords)
+        for block in getattr(blocks, "geoms", [blocks])
+        if not block.is_empty
+        for ring in (block.exterior, *block.interiors)
+    ]
+
+
 @dataclass(frozen=True)
 class Reference:
     buildings: list[list[np.ndarray]]
     streets: list[tuple[str, np.ndarray]]
+    parcels: list[list[np.ndarray]] = field(default_factory=list)
+
+    @cached_property
+    def blocks(self) -> list[np.ndarray]:
+        """The edges of the blocks that the parcels make up."""
+        return _block_edges(self.parcels)
 
     @classmethod
     def load(cls, atlas: Atlas) -> Reference:
@@ -112,7 +135,7 @@ class Reference:
             for source in atlas.streets
             for street in _read_streets(_download(source, folder), atlas.crs)
         ]
-        return cls(buildings, streets)
+        return cls(buildings, streets, read_parcels(atlas))
 
     def draw_buildings(self, grid: Grid) -> np.ndarray:
         """1 inside today's buildings and 0 outside."""

@@ -1,7 +1,8 @@
 """Measure how far off the placed sheets are.
 
-Neither measurement uses its own answers: the first hides some buildings from the fit, and the
-second uses a map that the fit never sees. The last check looks for sheets that slid.
+No measurement uses its own answers: the first hides some buildings from the fit, the second
+leaves out the parcels, and the third uses a map that the fit never sees. The last check looks for
+sheets that slid.
 """
 
 from __future__ import annotations
@@ -19,8 +20,10 @@ from .atlas import Atlas
 from .bend import Bend
 from .fit import fit_placements
 from .ground import Grid
+from .lots import match_lots
 from .matches import (
     BUILDING,
+    LOT,
     PIXEL,
     Match,
     Position,
@@ -36,6 +39,8 @@ from .slid import find_slid_sheets
 SEARCH_RADIUS = 10  # meters; wider than the fit's, so that bad errors aren't hidden
 BLOCK = 120  # meters; buildings are hidden by whole blocks, because neighbors err alike
 FOLDS = 6
+NEAR = 50  # meters; lot lines this close to several buildings are held in place by them
+SEVERAL = 4
 
 
 def describe(errors: list[float]) -> str:
@@ -99,6 +104,39 @@ def _check_hidden_buildings(
     return straight, bent
 
 
+def _check_lots(atlas: Atlas, bend: Bend, sheets: dict[str, Sheet], reference: Reference) -> None:
+    """Fit the sheets without any parcels, and see how far their lot lines are from the parcels."""
+    kept = [match for match in bend.matches if match.kind != LOT]
+    placements = fit_placements(bend.placements, kept, atlas.relative_scales)
+    positions = Bend(placements, kept).positions()
+
+    def match_sheet(name: str) -> list[Match]:
+        return match_lots(sheets[name], bend.placements[name], reference, SEARCH_RADIUS)
+
+    _ = reference.blocks  # work these out once, before the workers all ask for them
+    with ThreadPoolExecutor(WORKERS) as workers:
+        lots = [match for matches in workers.map(match_sheet, sheets) for match in matches]
+    _print_errors(
+        "Lot lines and today's parcels, fitted without the parcels",
+        _errors(lots, placements),
+        _errors(lots, positions),
+    )
+
+    def is_held(lot: Match) -> bool:
+        buildings = [m.ground for m in kept if m.kind == BUILDING and m.sheet == lot.sheet]
+        if not buildings:
+            return False
+        distances = np.hypot(*(np.array(buildings) - lot.ground).T)
+        return np.count_nonzero(distances < NEAR) >= SEVERAL
+
+    held = [lot for lot in lots if is_held(lot)]
+    if held:
+        moves = [lot.ground - positions[lot.sheet].to_ground(lot.scan) for lot in held]
+        east, north = np.median(moves, axis=0)
+        print(f"near old houses: {describe([distance(lot, positions) for lot in held])}")
+        print(f"there, the parcels lean {east:+.1f} m east, {north:+.1f} m north")
+
+
 def _match_to_map(bend: Bend, sheets: dict[str, Sheet], url: str) -> list[Match]:
     """Match the sheets to the buildings that a finished map also draws."""
 
@@ -132,6 +170,8 @@ def check_atlas(atlas: Atlas) -> None:
     print(f"meters for each scan pixel: {scales}")
     errors = _check_hidden_buildings(atlas, bend, sheets, reference)
     _print_errors("Today's buildings, hidden from the fit", *errors)
+    if reference.parcels:
+        _check_lots(atlas, bend, sheets, reference)
     if atlas.compare_with:
         matches = _match_to_map(bend, sheets, atlas.compare_with)
         errors = _errors(matches, bend.placements), _errors(matches, bend.positions())
