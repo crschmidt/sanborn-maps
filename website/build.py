@@ -135,7 +135,8 @@ def _write_overview(atlas: SiteAtlas, source: Atlas, file: dict, folder: Path) -
 
 def _write_map_page(atlas: SiteAtlas, source: Atlas, map_address: str, folder: Path) -> None:
     title = f"{atlas.title}: the map with its outlines"
-    write_page_data(source, folder, map_address, title)
+    start = to_ground(source.crs, atlas.start) if atlas.start else None
+    write_page_data(source, folder, map_address, title, start)
     model_link = '<a href="../3d/">3D</a>' if atlas.buildings_folder else ""
     page = _fill("map.html", **_basics(atlas), model_link=model_link)
     (folder / "index.html").write_text(page, encoding="utf-8")

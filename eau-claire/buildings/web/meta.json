@@ -1,0 +1,91 @@
+{
+ "width": 3964.0,
+ "height": 2459.5,
+ "map": "../../map/work/map.tif",
+ "partsMegabytes": 0.4,
+ "parts": 4494,
+ "guessed": 1400,
+ "noted": 0,
+ "totals": [
+  {
+   "name": "Wood frame",
+   "parts": 4031,
+   "ground": 1499539,
+   "floor": 2250505,
+   "material": "wood"
+  },
+  {
+   "name": "Brick",
+   "parts": 316,
+   "ground": 157047,
+   "floor": 262755,
+   "material": "brick"
+  },
+  {
+   "name": "Special (green on the map)",
+   "parts": 86,
+   "ground": 34728,
+   "floor": 50669,
+   "material": "special"
+  },
+  {
+   "name": "Stone",
+   "parts": 61,
+   "ground": 33738,
+   "floor": 39871,
+   "material": "stone"
+  },
+  {
+   "name": "Fireproof (tan on the map)",
+   "parts": 0,
+   "ground": 0,
+   "floor": 0,
+   "material": "fireproof"
+  },
+  {
+   "name": "Total",
+   "parts": 4494,
+   "ground": 1725053,
+   "floor": 2603800,
+   "material": null
+  }
+ ],
+ "places": [
+  {
+   "name": "Downtown (Barstow Street)",
+   "x": 2751,
+   "y": 902,
+   "width": 320
+  },
+  {
+   "name": "North Side",
+   "x": 2648,
+   "y": 460,
+   "width": 360
+  },
+  {
+   "name": "West Side (Court House)",
+   "x": 2432,
+   "y": 1175,
+   "width": 320
+  },
+  {
+   "name": "Water Street",
+   "x": 2058,
+   "y": 1915,
+   "width": 320
+  },
+  {
+   "name": "Sherman Lumber (Half Moon Lake)",
+   "x": 1485,
+   "y": 470,
+   "width": 320
+  },
+  {
+   "name": "Daniel Shaw Lumber",
+   "x": 231,
+   "y": 2382,
+   "width": 320
+  }
+ ]
+}

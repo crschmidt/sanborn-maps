@@ -2,7 +2,7 @@
 
 These tools find where each scanned sheet of a Sanborn atlas belongs on the ground, and then join the sheets into one map. They match the buildings painted on the sheets to buildings that still stand, and the lots to today's parcels if you have them, so they don't need an older map that is already georeferenced.
 
-They have been used on [Somerville, Massachusetts](../somerville/map/README.md). The map they make is the kind of GeoTIFF that the [`sanborn`](../sanborn) package turns into 3D buildings.
+They have been used on [Somerville, Massachusetts](../somerville/map/README.md) and [Eau Claire, Wisconsin](../eau-claire/map/README.md). The map they make is the kind of GeoTIFF that the [`sanborn`](../sanborn) package turns into 3D buildings.
 
 ## Use them
 

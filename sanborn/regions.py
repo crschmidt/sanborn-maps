@@ -26,10 +26,16 @@ MIN_TRIANGLE_FILL = 0.8  # share of its smallest surrounding triangle that a tri
 Border = tuple[np.ndarray, np.ndarray]  # rows and columns of the pixels on one side of it
 
 
-def split_into_parts(buildings: np.ndarray, material: np.ndarray, walls: np.ndarray) -> np.ndarray:
-    """An image with a number for each building part, and 0 outside the buildings."""
+def split_into_parts(
+    buildings: np.ndarray, material: np.ndarray, walls: np.ndarray, join_unwalled: bool = False
+) -> np.ndarray:
+    """An image with a number for each building part, and 0 outside the buildings.
+
+    Pieces with no wall between them are joined if one is a thin strip, or always if
+    `join_unwalled` is set.
+    """
     parts = _grow_from_seeds(buildings, _open_areas(buildings, material, walls))
-    return _merge_parts(parts, walls)
+    return _merge_parts(parts, walls, join_unwalled)
 
 
 def _open_areas(buildings: np.ndarray, material: np.ndarray, walls: np.ndarray) -> np.ndarray:
@@ -90,7 +96,7 @@ def _find_triangles(parts: np.ndarray, area: np.ndarray) -> set[int]:
     return triangles
 
 
-def _merge_parts(parts: np.ndarray, walls: np.ndarray) -> np.ndarray:
+def _merge_parts(parts: np.ndarray, walls: np.ndarray, join_unwalled: bool) -> np.ndarray:
     """Join up pieces that the map doesn't mean as separate parts."""
     count = parts.max() + 1
     area = np.bincount(parts.ravel(), minlength=count)
@@ -118,11 +124,13 @@ def _merge_parts(parts: np.ndarray, walls: np.ndarray) -> np.ndarray:
 
     for part in np.argsort(area[1:]) + 1:
         neighbors = border_length[part]
-        # Borders with no ink wall (such as brick-veneered rims around a wood core) are one part.
-        for neighbor in neighbors:
-            pair = (min(part, neighbor), max(part, neighbor))
-            if wall_share[pair] < MIN_WALL_SHARE:
-                merged.join(part, into=neighbor)
+        # Only long strips. Small square boxes, such as porches, are real parts.
+        is_strip = radius[part] < STRIP_RADIUS and area[part] > STRIP_STRETCH * radius[part] ** 2
+        if join_unwalled or is_strip:
+            for neighbor in neighbors:
+                pair = (min(part, neighbor), max(part, neighbor))
+                if wall_share[pair] < MIN_WALL_SHARE:
+                    merged.join(part, into=neighbor)
         too_small = area[part] < MIN_PART_AREA or radius[part] < MIN_PART_RADIUS
         if too_small and merged.find(part) == part and neighbors:
             merged.join(part, into=max(neighbors, key=neighbors.get))

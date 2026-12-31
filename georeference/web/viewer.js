@@ -52,7 +52,7 @@ async function start() {
   const meta = await loadJson("meta.json");
   document.title = meta.title;
   const middle = { x: meta.width / 2, y: meta.height / 2 };
-  const view = new View(meta, { ...middle, width: FIRST_WIDTH_M });
+  const view = new View(meta, { ...(meta.start ?? middle), width: FIRST_WIDTH_M });
   const tiles = new MapTiles(folder + meta.map, meta.width, () => pane.requestDraw());
   const pane = new MapPane(byId("map"), view, tiles, () => {}, OUTLINES_UP_TO_M);
 

@@ -1,0 +1,54 @@
+{
+  "name": "Eau Claire, Wisconsin, 1883",
+  "map": "../map/work/map.tif",
+  "crs": "EPSG:26915",
+  "origin_x": 615875.5,
+  "origin_y": 4963974.5,
+  "pixel_m": 0.05,
+  "colors": {
+    "min_saturation": 0.12,
+    "min_pink": 25,
+    "max_stone_red": 190,
+    "min_green_over_blue": 3,
+    "pale_ink": 32
+  },
+  "join_unwalled_parts": true,
+  "places": [
+    {
+      "name": "Downtown (Barstow Street)",
+      "longitude": -91.4998,
+      "latitude": 44.8112,
+      "width_m": 320
+    },
+    {
+      "name": "North Side",
+      "longitude": -91.501,
+      "latitude": 44.8152,
+      "width_m": 360
+    },
+    {
+      "name": "West Side (Court House)",
+      "longitude": -91.5039,
+      "latitude": 44.8088,
+      "width_m": 320
+    },
+    {
+      "name": "Water Street",
+      "longitude": -91.5088,
+      "latitude": 44.8022,
+      "width_m": 320
+    },
+    {
+      "name": "Sherman Lumber (Half Moon Lake)",
+      "longitude": -91.5157,
+      "latitude": 44.8153,
+      "width_m": 320
+    },
+    {
+      "name": "Daniel Shaw Lumber",
+      "longitude": -91.532,
+      "latitude": 44.7983,
+      "width_m": 320
+    }
+  ]
+}

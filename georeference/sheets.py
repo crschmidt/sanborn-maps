@@ -124,15 +124,14 @@ def _shrink(picture: np.ndarray) -> np.ndarray:
 
 def _read_pictures(atlas: Atlas, name: str) -> tuple[np.ndarray, np.ndarray]:
     """The paint and ink on a whole page. Kept in a file, because finding them is slow."""
-    paint_color = getattr(atlas, "paint_color", PAINT_COLOR)
-    settings = np.array([SHRUNK, paint_color, PICTURES_VERSION], dtype=float)
+    settings = np.array([SHRUNK, atlas.paint_color, PICTURES_VERSION], dtype=float)
     file = atlas.work / "sheets" / f"{atlas.page(name).name}.npz"
     if file.exists():
         with np.load(file) as saved:
             if np.array_equal(saved["settings"], settings):
                 return saved["paint"], saved["ink"]
     scan = read_scan(atlas, name)
-    paint = _shrink(find_paint(scan, paint_color=paint_color))
+    paint = _shrink(find_paint(scan, paint_color=atlas.paint_color))
     ink = _shrink(find_ink(scan))
     file.parent.mkdir(parents=True, exist_ok=True)
     # An inset's page is also read for the main sheet, maybe at the same moment, so the file only

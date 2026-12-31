@@ -46,8 +46,17 @@ def view_atlas(atlas: Atlas, port: int, open_page: bool) -> None:
         pass
 
 
-def write_page_data(atlas: Atlas, folder: Path, map_address: str, title: str) -> None:
-    """Write what the page loads: a few facts, and the outlines to draw over the map."""
+def write_page_data(
+    atlas: Atlas,
+    folder: Path,
+    map_address: str,
+    title: str,
+    start: tuple[float, float] | None = None,
+) -> None:
+    """Write what the page loads: a few facts, and the outlines to draw over the map.
+
+    The page opens at ``start``, in the map's coordinates, or else in the middle of the map.
+    """
     folder.mkdir(parents=True, exist_ok=True)
     with rasterio.open(atlas.map_file) as file:
         west, south, east, north = file.bounds
@@ -57,6 +66,8 @@ def write_page_data(atlas: Atlas, folder: Path, map_address: str, title: str) ->
         "height": north - south,
         "map": map_address,
     }
+    if start:
+        meta["start"] = {"x": round(start[0] - west, 1), "y": round(north - start[1], 1)}
 
     def pack(shapes: list[list[np.ndarray]]) -> list[list[list[int]]]:
         return [

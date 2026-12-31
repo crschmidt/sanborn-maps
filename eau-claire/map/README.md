@@ -14,12 +14,13 @@ From `python -m georeference check eau-claire/map`:
 
 | Check | Typical error | 9 in 10 are within |
 | --- | --- | --- |
-| Groups of today's buildings, hidden from the fit | 1.4 m | 5.9 m |
-| Lot lines and today's parcels, fitted without the parcels | 1.8 m | 5.7 m |
-| Lot lines near old houses (parcel check) | 1.2 m | 1.4 m |
+| Groups of today's buildings, hidden from the fit (54 buildings) | 1.7 m | 4.7 m |
+| Lot lines and today's parcels, fitted without the parcels (40) | 1.5 m | 5.7 m |
+| Lot lines near old houses (3) | 0.9 m | 1.4 m |
 
+- **Not every sheet could be tested.** The hidden buildings are on sheets 2, 3, 4, 5b, 6, 9, 10 and 11 only. Little or nothing on the others is still standing, above all the lumber mills on 7, 7b, 12, 12b, 13, 13b, 15 and 16. For eight sheets (1c, 2b, 6, 7b, 12, 12b, 13, 13b) `check` finds another place nearby that matches today's buildings a little better, but none of those matches is good, so they stay where the street corners and neighbors put them.
 - Five sheets (`2`, `3`, `4`, `9`, `10`) were placed automatically by `find`; the other 18 sheets and insets use street corners, ground positions, or joins in `by_hand.json`.
-- **Seams.** `join` writes `work/map.tif` (`79470 × 49300` pixels at 5 cm/pixel in `EPSG:26915`, ~32 MB Cloud-Optimized GeoTIFF) and `generated/sheets.geojson`. Only 578 of 186,189 m² (0.3%) of painted buildings are left out across sheet seams.
+- **Seams.** `join` writes `work/map.tif` (`79,280 × 49,190` pixels at 5 cm/pixel in `EPSG:26915`, about 34 MB Cloud-Optimized GeoTIFF) and `generated/sheets.geojson`. Only 129 of 184,820 m² of painted buildings (under 0.1%) differ from every sheet that is shown.
 
 ## Rebuild or view
 
@@ -35,7 +36,7 @@ python -m georeference view eau-claire/map
 
 ## Reference data
 
-`fetch_reference.py` downloads and packages today's reference layers from Eau Claire County GIS into `work/reference/`:
+The county's services can't be downloaded as files, so the addresses in `atlas.json` only name the layers. Run `fetch_reference.py` first. It asks the services for each layer and packages it in `work/reference/`. If the county has changed a layer since, it prints a new checksum to put in `atlas.json`.
 
 - **Buildings:** `BaseLayers/Building_Footprints` (`28,474` polygons)
 - **Streets:** `BaseLayers/Road_Centerline` (`3,349` drivable segments converted to Open Somerville's `streets.json.gz` format)

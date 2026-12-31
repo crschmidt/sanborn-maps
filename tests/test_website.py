@@ -9,7 +9,10 @@ import numpy as np
 import pytest
 import rasterio
 from rasterio.transform import from_origin
+from shapely.geometry import Point
 
+from georeference.atlas import Atlas
+from georeference.outlines import read_outlines
 from website import build, map_file
 from website.atlases import TOP, SiteAtlas, all_atlases
 
@@ -55,6 +58,17 @@ def test_every_atlas_has_its_texts():
         needed += ["model.html", "model.jpg"] if atlas.buildings else []
         for name in needed:
             assert (atlas.texts / name).exists(), f"{atlas.slug} needs {name}"
+
+
+def test_an_atlas_opens_on_its_map():
+    """``start`` is for maps with gaps, so it has to be on one of the sheets."""
+    for atlas in all_atlases():
+        if not atlas.start:
+            continue
+        source = Atlas.load(atlas.map_folder)
+        start = Point(map_file.to_ground(source.crs, atlas.start))
+        outlines = read_outlines(source.outlines_file, source.crs)
+        assert any(outline.contains(start) for outline in outlines.values()), atlas.slug
 
 
 def test_two_atlases_cannot_share_a_slug(tmp_path):

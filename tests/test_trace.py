@@ -15,6 +15,9 @@ INK = (50, 45, 42)
 # Colors from the Somerville atlas
 DARK_GREEN = (102, 143, 103)
 PALE_PINK = (222, 180, 188)
+# From the Eau Claire atlas
+TEAL = (168, 192, 185)
+PALE_INK = (150, 145, 142)
 
 
 def everything_is_ours(patches, count):
@@ -63,14 +66,43 @@ def test_pale_pink_needs_its_citys_settings():
     assert Material.BRICK not in [p.material for p in trace_image(image, everything_is_ours)]
 
 
-def test_brick_veneered_frame_stays_one_part():
-    """A pink veneer rim around a yellow frame core with no ink wall between them is one part."""
+def test_brick_veneer_is_one_part_in_a_city_that_joins_unwalled_parts():
+    """Eau Claire's atlas draws veneer as a pink rim, with no line where the yellow starts."""
     image = np.full((500, 500, 3), PAPER, np.uint8)
     cv2.rectangle(image, (100, 100), (400, 380), PINK, -1)
-    cv2.rectangle(image, (135, 135), (365, 345), YELLOW, -1)
+    cv2.rectangle(image, (160, 160), (340, 320), YELLOW, -1)
     cv2.rectangle(image, (100, 100), (400, 380), INK, 4)
 
-    (building,) = trace_image(image, everything_is_ours)
-    assert building.material == Material.WOOD
+    assert len(trace_image(image, everything_is_ours)) == 2
+    (building,) = trace_image(image, everything_is_ours, join_unwalled=True)
     drawn = box(100, 100, 400, 380)
     assert building.outline.symmetric_difference(drawn).area < 0.06 * drawn.area
+
+
+def test_joining_unwalled_parts_keeps_walls():
+    image = np.full((500, 700, 3), PAPER, np.uint8)
+    for left, right in [(100, 300), (300, 560)]:
+        cv2.rectangle(image, (left, 100), (right, 350), YELLOW, -1)
+        cv2.rectangle(image, (left, 100), (right, 350), INK, 4)
+    assert len(trace_image(image, everything_is_ours, join_unwalled=True)) == 2
+
+
+def test_a_bluish_green_needs_its_citys_setting():
+    image = np.full((400, 400, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (300, 250), TEAL, -1)
+    cv2.rectangle(image, (100, 100), (300, 250), INK, 4)
+
+    (shop,) = trace_image(image, everything_is_ours)
+    assert shop.material == Material.STONE
+    (shop,) = trace_image(image, everything_is_ours, limits=ColorLimits(min_green_over_blue=3))
+    assert shop.material == Material.SPECIAL
+
+
+def test_pale_ink_needs_its_citys_setting():
+    image = np.full((400, 400, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (80, 100), (320, 250), YELLOW, -1)
+    cv2.rectangle(image, (80, 100), (320, 250), INK, 4)
+    cv2.line(image, (200, 100), (200, 250), PALE_INK, 4)
+
+    assert len(trace_image(image, everything_is_ours)) == 1
+    assert len(trace_image(image, everything_is_ours, limits=ColorLimits(pale_ink=32))) == 2

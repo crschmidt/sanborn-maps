@@ -28,7 +28,9 @@ class ColorLimits:
     min_saturation: float = 0.2  # share by which the channels differ in yellow, pink and tan
     min_pink: int = 45  # how much more red than green there is in brick pink
     max_stone_red: int = 178  # a blue with more red in it than this is water, not stone
+    min_green_over_blue: int = 12  # special hazard green has this much more green than blue
     green_lift: int = 0  # added to the brightness of green paint that is as dark as ink
+    pale_ink: int = 0  # how much brighter than Cambridge's this atlas's ink is
 
 
 CAMBRIDGE = ColorLimits()
@@ -45,20 +47,22 @@ class ColorLayers:
         return ~self.ink & (self.material == 0)
 
 
-def green_lift(image: np.ndarray, limits: ColorLimits) -> np.ndarray | int:
+def brightness_shift(image: np.ndarray, limits: ColorLimits) -> np.ndarray | np.int16:
     """What to add to each pixel's brightness before looking for ink.
 
-    Some atlases have a green so dark that whole buildings would pass for ink.
+    Some atlases have a green so dark that whole buildings would pass for ink. Others have ink so
+    pale that walls and story numbers would break into specks.
     """
     if not limits.green_lift:
-        return 0
+        return np.int16(-limits.pale_ink)
     smooth = cv2.GaussianBlur(image, (0, 0), PAPER_GRAIN_BLUR_PX).astype(np.int16)
-    return np.where(smooth[..., 1] - smooth[..., 0] > MIN_GREEN, limits.green_lift, 0)
+    is_green = smooth[..., 1] - smooth[..., 0] > MIN_GREEN
+    return np.where(is_green, limits.green_lift, 0) - limits.pale_ink
 
 
 def sort_colors(image: np.ndarray, limits: ColorLimits = CAMBRIDGE) -> ColorLayers:
     average = cv2.transform(image, np.full((1, 3), 1 / 3, np.float32))
-    ink = average + green_lift(image, limits) < INK_DARKNESS
+    ink = average + brightness_shift(image, limits) < INK_DARKNESS
 
     smooth = cv2.GaussianBlur(image, (0, 0), PAPER_GRAIN_BLUR_PX).astype(np.int16)
     red, green, blue = smooth[..., 0], smooth[..., 1], smooth[..., 2]
@@ -77,8 +81,9 @@ def sort_colors(image: np.ndarray, limits: ColorLimits = CAMBRIDGE) -> ColorLaye
     material[vivid & (red - green > limits.min_pink) & (blue > green - 25)] = Material.BRICK
     # Green and blue inks are often too pale to count as vivid.
     cool = bright & (green - red > 14)
-    material[cool & (blue - green <= -12)] = Material.SPECIAL
-    material[cool & (blue - green > -12)] = Material.STONE
+    is_green = green - blue >= limits.min_green_over_blue
+    material[cool & is_green] = Material.SPECIAL
+    material[cool & ~is_green] = Material.STONE
 
     return ColorLayers(material, ink, red=(red > 140) & (green < 90))
 

@@ -16,7 +16,7 @@ from scipy import ndimage as ndi
 from shapely.geometry import Polygon
 
 from .city import Box, City
-from .colors import green_lift
+from .colors import brightness_shift
 from .images import as_bytes, disk, distance_to_edge, square
 from .shapes import ring_points
 from .trace import load_traced_parts, traced_chunks
@@ -136,7 +136,7 @@ def _find_chunk_figures(city: City, chunk: int) -> int:
     if outlines:
         box = Box.around(outlines, WINDOW_MARGIN_PX)
         image = city.read_map(box)
-        brightness = image.astype(np.float32).mean(axis=2) + green_lift(image, city.colors)
+        brightness = image.astype(np.float32).mean(axis=2) + brightness_shift(image, city.colors)
         for part, outline in enumerate(outlines):
             for figure in _find_figures(brightness, (box.left, box.top), outline):
                 found.append((part, figure))

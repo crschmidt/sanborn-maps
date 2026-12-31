@@ -51,6 +51,7 @@ Join its map first, as the [`georeference` README](../georeference/README.md) sa
 | `buildings` | The `sanborn` folder. Leave it out if there is no 3D model, and the site leaves out that page. |
 | `closeup` | The middle of a small part to show at full size, and `alt`, which describes it |
 | `example` | A well-known place for the GDAL example |
+| `start` | Where the page with the map opens: `longitude` and `latitude`. Leave it out to open in the middle. An atlas with gaps between its sheets needs it, because the middle may be blank. |
 | `elsewhere` | Only for an atlas whose pages are on another site: their addresses. It also needs `overview.jpg`. |
 
 Everything else, such as the file's size, its coordinates and the totals by material, is read from the map and the buildings. The text that every atlas shares is in [`templates/`](templates).

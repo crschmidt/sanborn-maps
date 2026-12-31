@@ -1,0 +1,16 @@
+{
+  "slug": "eau-claire-1883",
+  "city": "Eau Claire",
+  "state": "Wisconsin",
+  "year": "1883",
+  "summary": "A lumber town’s buildings, sawmills and shops, from 23 fire insurance sheets and insets joined into one map.",
+  "map": "map",
+  "buildings": "buildings",
+  "closeup": {
+    "longitude": -91.4991,
+    "latitude": 44.8126,
+    "alt": "Yellow wooden buildings, some with a pink edge of brick, along Eau Claire Street"
+  },
+  "example": {"name": "Eau Claire Street", "longitude": -91.4991, "latitude": 44.8126},
+  "start": {"longitude": -91.4999, "latitude": 44.8115}
+}

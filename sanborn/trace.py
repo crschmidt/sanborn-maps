@@ -63,6 +63,7 @@ def trace_image(
     is_ours: Callable[[np.ndarray, int], np.ndarray],
     extra_walls: Sequence[Sequence[Sequence[int]]] = (),
     limits: ColorLimits = CAMBRIDGE,
+    join_unwalled: bool = False,
 ) -> list[TracedPart]:
     """Trace the buildings in an RGB image. Outlines are in pixels of that image."""
     colors = sort_colors(image, limits)
@@ -71,7 +72,7 @@ def trace_image(
         return []
     material = spread_material(colors.material, buildings)
     walls = find_partitions(colors.ink, buildings, extra_walls)
-    parts = split_into_parts(buildings, material, walls)
+    parts = split_into_parts(buildings, material, walls, join_unwalled)
 
     main_material = _main_materials(parts, material)
     traced = []
@@ -134,7 +135,8 @@ def trace_chunk(city: City, chunk: int) -> int:
     corner = (box.left, box.top)
     extra_walls = [np.subtract(wall, corner) for wall in city.read_data("extra_walls.json", [])]
     is_ours = _patch_owner_test(plan, chunk, box)
-    found = trace_image(city.read_map(box), is_ours, extra_walls, city.colors)
+    image = city.read_map(box)
+    found = trace_image(image, is_ours, extra_walls, city.colors, city.join_unwalled_parts)
     parts = [
         TracedPart(part.material, shapely.affinity.translate(part.outline, *corner))
         for part in found

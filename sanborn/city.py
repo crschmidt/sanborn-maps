@@ -77,6 +77,9 @@ class City:
     pixel_m: float  # width of a pixel in meters
     places: tuple[dict[str, Any], ...]  # shortcuts shown on the web page
     colors: ColorLimits = CAMBRIDGE
+    # Some atlases show brick veneer as a pink rim inside a yellow building. With this set, colors
+    # that meet without an inked line between them are one building part.
+    join_unwalled_parts: bool = False
 
     @classmethod
     def load(cls, folder: str | Path) -> City:
@@ -93,6 +96,7 @@ class City:
             pixel_m=config["pixel_m"],
             places=tuple(config["places"]),
             colors=ColorLimits(**config.get("colors", {})),
+            join_unwalled_parts=config.get("join_unwalled_parts", False),
         )
 
     @property

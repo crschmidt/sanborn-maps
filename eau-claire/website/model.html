@@ -1,0 +1,37 @@
+<section>
+  <h2>How it was made</h2>
+  <p>
+    A program traced each colored shape on the full-size scan (5 cm per pixel) and split it wherever
+    the map draws a wall, giving <span data-fact="parts">many</span> building parts. Yellow is wood,
+    pink is brick, blue is stone, and green marks special hazards such as workshops.
+  </p>
+  <p>
+    A small image reader, trained partly on this atlas, read the story number in each part. Claude
+    then read or checked nearly all of those over 20 m² by eye.
+  </p>
+</section>
+<section>
+  <h2>How far to trust it</h2>
+  <p>
+    In a random sample of 160 parts, 128 had a legible number, and 119 of those matched a separate
+    reading by Claude. Small sheds and porches were wrong more often than larger buildings. No
+    person has checked the numbers yet.
+  </p>
+  <p>
+    About <span data-fact="guessed">some</span> parts, mostly porches and sheds, had no number the
+    reader could find. They use a neighbor’s height or one story. Choose “How sure” to see them in
+    pink.
+  </p>
+</section>
+<section>
+  <h2>What is missing or wrong</h2>
+  <p>
+    Many shops are wooden with a thin layer of brick on the outside. The model shows most of them as
+    wood.
+  </p>
+  <p>
+    Heights written in feet have not been used, so grain elevators and churches may be too low. The
+    stacks in the lumber yards are not in the model, and neither are the mills on six insets that
+    the joined map leaves out.
+  </p>
+</section>
