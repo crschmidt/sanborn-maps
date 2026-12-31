@@ -12,6 +12,7 @@ from .join import join_atlas
 from .library_of_congress import download_atlas
 from .look import draw_close, draw_review, draw_scan
 from .place import find_atlas, fit_atlas
+from .view import view_atlas
 
 
 def main() -> None:
@@ -44,6 +45,9 @@ def main() -> None:
     close.add_argument("y", type=float)
     close.add_argument("--meters", type=float, default=120, help="how wide a spot (default 120)")
     add("join", join_atlas, "join the placed sheets into one map, cut along the streets")
+    view = add("view", view_atlas, "look at the joined map in a browser, under today's buildings")
+    view.add_argument("--port", type=int, default=8020)
+    view.add_argument("--no-open", dest="open_page", action="store_false", help="only serve it")
 
     arguments = vars(parser.parse_args())
     if len(arguments.get("area", [])) not in (0, 4):

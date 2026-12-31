@@ -14,6 +14,7 @@ python -m georeference find somerville
 python -m georeference fit somerville
 python -m georeference check somerville
 python -m georeference join somerville
+python -m georeference view somerville
 ```
 
 | Command | What it does | Time for Somerville |
@@ -23,6 +24,7 @@ python -m georeference join somerville
 | `fit` | Fits and bends all the sheets together. Writes `placements.json` and `matches.csv`. | 1 to 2 minutes |
 | `check` | Measures how far off the sheets are, with buildings that were hidden from the fit. Lists sheets that may have slid. | 3 minutes |
 | `join` | Evens out the paper color, cuts the sheets along the streets, and writes one map, `work/map.tif`, with 5 cm pixels. Writes `areas.tif`, which says which sheet each point comes from. | 6 minutes |
+| `view` | Opens the joined map in your browser with today's buildings outlined over it. Drag to move and scroll to zoom. It uses the first file of buildings in `atlas.json`. | |
 
 These draw pictures in `work/pictures`, for the parts that need a person:
 
@@ -45,7 +47,7 @@ These draw pictures in `work/pictures`, for the parts that need a person:
 | 6 | `tone.py` | Gives all the sheets the same paper color. The scans are darker toward their edges, so it works out the lighting all over each page. |
 | 7 | `seams.py` | Decides which sheet to show where. It keeps buildings whole and in the sheet that draws them, which puts the seams in the streets. |
 
-`place.py` runs steps 1 to 5, and `join.py` runs the rest. `ground.py` has the arithmetic for positions, and `reference.py` reads today's buildings and streets.
+`place.py` runs steps 1 to 5, and `join.py` runs the rest. `ground.py` has the arithmetic for positions, and `reference.py` reads today's buildings and streets. The page that `view` opens is in `web/`. It shares its map code with the [Cambridge page](../cambridge/web).
 
 ## Do another atlas
 
@@ -56,7 +58,7 @@ You need an atlas at the Library of Congress, and files of today's buildings and
 3. Run `review` and look at every sheet. Some of the marked ones are right.
 4. For each sheet in the wrong place, draw it with `scan` and read off two or more street corners. Add them to `by_hand.json`, and run `find` again with those sheets' names. For Somerville that was 22 of 124.
 5. Run `fit`, `check` and `draw`. Look closely at the sheets with large errors, few tests, or a place in the lists of sheets that may have slid. Repeat step 4 for any that are wrong.
-6. Run `join`, and look at the map in a program such as QGIS.
+6. Run `join`, and look over the map with `view`.
 
 To trace the buildings on it as well, give the folder a `config.json` like [Cambridge's](../cambridge/config.json). The [main README](../README.md) says how to go on from there.
 

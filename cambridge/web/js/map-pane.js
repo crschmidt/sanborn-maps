@@ -6,7 +6,7 @@ import { oncePerFrame } from "./redraw.js";
 const PAPER = "#ece8dd";
 const OUTLINE = "#1236c9";
 const SELECTED_FILL = "#1236c94d";
-const OUTLINES_UP_TO_M = 900; // farther out, the outlines would hide the map
+const OUTLINES_UP_TO_M = 900; // farther out, the traced outlines would hide the map
 const GUESSED_DASHES = [0.6, 0.5]; // meters
 const ZOOM_PER_SCROLL = 0.0018;
 const MAX_CLICK_MOVE = 6; // pixels a pointer may move and still count as a click
@@ -20,14 +20,17 @@ export class MapPane {
   #index = null;
   #selected = null;
   #showsOutlines = true;
+  #outlinesUpTo;
 
-  // `onPick` gets the part that was clicked, or null.
-  constructor(canvas, view, tiles, onPick) {
+  // `onPick` gets the part that was clicked, or null. `outlinesUpTo` is how many meters of ground
+  // may be on screen before the outlines disappear.
+  constructor(canvas, view, tiles, onPick, outlinesUpTo = OUTLINES_UP_TO_M) {
     this.#canvas = canvas;
     this.#context = canvas.getContext("2d");
     this.#view = view;
     this.#tiles = tiles;
     this.#onPick = onPick;
+    this.#outlinesUpTo = outlinesUpTo;
     this.requestDraw = oncePerFrame(() => this.#draw());
     view.onMove(this.requestDraw);
     new ResizeObserver(() => this.#resize()).observe(canvas);
@@ -82,7 +85,7 @@ export class MapPane {
 
     context.setTransform(scale, 0, 0, scale, -left * scale, -top * scale); // now in meters
     const linePixel = devicePixelRatio / scale;
-    if (this.#showsOutlines && this.#view.width < OUTLINES_UP_TO_M) {
+    if (this.#showsOutlines && this.#view.width < this.#outlinesUpTo) {
       this.#drawOutlines(area, 1.3 * linePixel);
     }
     if (this.#selected) this.#drawSelected(3 * linePixel);

@@ -110,7 +110,7 @@ def _draw_map(
         blocksize=TILE,
         overview_resampling="average",
         num_threads="all_cpus",
-        bigtiff="if_safer",
+        bigtiff="if_needed",  # the web pages only read ordinary TIFFs
     )
     unfinished.unlink()
     print(f"wrote {atlas.map_file}: {width} by {height} pixels")

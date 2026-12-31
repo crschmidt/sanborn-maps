@@ -1,0 +1,123 @@
+"""Look at the joined map in a browser, with today's buildings outlined over it."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import webbrowser
+from http import HTTPStatus
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import numpy as np
+import rasterio
+
+from .atlas import Atlas
+from .reference import read_town_buildings
+
+TOP = Path(__file__).resolve().parent.parent  # of the repository
+STEP = 0.1  # meters. Outlines are rounded to this.
+
+
+def view_atlas(atlas: Atlas, port: int, open_page: bool) -> None:
+    folder = atlas.folder.resolve()
+    if not folder.is_relative_to(TOP):
+        raise SystemExit(f"the atlas has to be in a folder in {TOP}")
+    if not atlas.map_file.exists():
+        raise SystemExit(f"there is no {atlas.map_file} yet: run the join command first")
+    _write_page_data(atlas)
+
+    server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
+    server.page = f"/georeference/web/?atlas={folder.relative_to(TOP)}"
+    address = f"http://127.0.0.1:{port}{server.page}"
+    print(f"look at {address}\npress Control-C to stop", flush=True)
+    if open_page:
+        webbrowser.open(address)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+def _write_page_data(atlas: Atlas) -> None:
+    folder = atlas.work / "view"
+    folder.mkdir(parents=True, exist_ok=True)
+    with rasterio.open(atlas.map_file) as file:
+        west, south, east, north = file.bounds
+    meta = {
+        "title": atlas.title,
+        "width": east - west,
+        "height": north - south,
+        "map": os.path.relpath(atlas.map_file, folder),
+    }
+    buildings = [
+        [pack_ring(ring, west, north) for ring in building]
+        for building in read_town_buildings(atlas)
+        if _is_on_map(building[0], (west, south, east, north))
+    ]
+    for name, content in (("meta", meta), ("buildings", buildings)):
+        text = json.dumps(content, separators=(",", ":"))
+        (folder / f"{name}.json").write_text(text, encoding="utf-8")
+    print(f"{len(buildings)} of today's buildings")
+
+
+def _is_on_map(ring: np.ndarray, bounds: tuple[float, float, float, float]) -> bool:
+    west, south, east, north = bounds
+    return bool((ring >= [west, south]).all() and (ring <= [east, north]).all())
+
+
+def pack_ring(ring: np.ndarray, west: float, north: float) -> list[int]:
+    """A ring as whole steps from the map's top left corner: the first point, then each move.
+
+    ``unpackRing`` in cambridge/web/js/parts.js reads these.
+    """
+    points = np.round((ring - [west, north]) * [1, -1] / STEP).astype(int)
+    if (points[0] == points[-1]).all():
+        points = points[:-1]  # the first point again
+    return np.vstack([points[:1], np.diff(points, axis=0)]).ravel().tolist()
+
+
+class _Handler(SimpleHTTPRequestHandler):
+    """Serves the repository's files, or parts of them. The page reads the map piece by piece."""
+
+    protocol_version = "HTTP/1.1"
+
+    def __init__(self, *args, **options):
+        super().__init__(*args, directory=str(TOP), **options)
+
+    def do_GET(self) -> None:
+        if self.path == "/":
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", self.server.page)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        wanted = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+        path = Path(self.translate_path(self.path))
+        if not wanted or not path.is_file():
+            super().do_GET()
+            return
+        size = path.stat().st_size
+        first = int(wanted[1])
+        last = min(int(wanted[2] or size - 1), size - 1)
+        if first > last:
+            self.send_error(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+            return
+        with path.open("rb") as file:
+            file.seek(first)
+            part = file.read(last - first + 1)
+        self.send_response(HTTPStatus.PARTIAL_CONTENT)
+        self.send_header("Content-Type", self.guess_type(str(path)))
+        self.send_header("Content-Range", f"bytes {first}-{last}/{size}")
+        self.send_header("Content-Length", str(len(part)))
+        self.end_headers()
+        self.wfile.write(part)
+
+    def end_headers(self) -> None:
+        # Joining the sheets again changes the map, so the browser has to ask each time.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+    def log_message(self, *_) -> None:
+        pass

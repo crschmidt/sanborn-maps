@@ -77,7 +77,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ruff check . && ruff format .
 node --test tests/web/*.test.mjs
-npx prettier --write cambridge/web tests/web
+npx prettier --write cambridge/web georeference/web tests/web
 ```
 
 The web page has no build step. `cambridge/web/js/app.js` starts it and connects the other modules.

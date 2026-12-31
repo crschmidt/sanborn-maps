@@ -23,7 +23,7 @@ export function unpackPart(row) {
 }
 
 // The file has the first point and then the step to each next one, in tenths of a meter.
-function unpackRing(steps) {
+export function unpackRing(steps) {
   const ring = new Array(steps.length);
   let x = 0;
   let y = 0;

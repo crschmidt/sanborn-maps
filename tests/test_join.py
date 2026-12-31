@@ -82,6 +82,7 @@ def test_the_map_shows_each_area_from_its_sheet(tmp_path, monkeypatch):
     areas[:, 100:] = 2
     areas[:20] = 0
     join._draw_map(atlas, Bend(places, []).positions(), areas, grid)
+    assert atlas.map_file.read_bytes()[:4] == b"II*\0"  # an ordinary TIFF, for the web pages
     with rasterio.open(atlas.map_file) as file:
         assert file.transform[2] == 1000 and file.transform[5] == 2000
         assert (file.width, file.height) == (2000, 1000)

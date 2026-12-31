@@ -83,6 +83,11 @@ def _read_streets(path: Path, atlas_crs: str) -> list[tuple[str, np.ndarray]]:
     return streets
 
 
+def read_town_buildings(atlas: Atlas) -> list[list[np.ndarray]]:
+    """Only the buildings from the first file in ``atlas.json``, which is the town's own."""
+    return _read_buildings(_download(atlas.buildings[0], atlas.work / "reference"), atlas.crs)
+
+
 @dataclass(frozen=True)
 class Reference:
     buildings: list[list[np.ndarray]]
