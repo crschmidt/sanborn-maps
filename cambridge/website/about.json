@@ -1,0 +1,12 @@
+{
+  "slug": "cambridge-1900",
+  "city": "Cambridge",
+  "state": "Massachusetts",
+  "year": "1900",
+  "summary": "The outline, material and height of each building, from 172 fire insurance sheets joined into one map.",
+  "elsewhere": {
+    "overview": "https://open-cambridge.crschmidt.net/sanborn-1900/",
+    "model": "https://open-cambridge.crschmidt.net/sanborn-1900-3d/",
+    "size": "259 MB"
+  }
+}

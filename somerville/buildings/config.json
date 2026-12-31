@@ -3,7 +3,7 @@
   "map": "../map/work/map.tif",
   "crs": "EPSG:26986",
   "origin_x": 229944,
-  "origin_y": 907138,
+  "origin_y": 907138.5,
   "pixel_m": 0.05,
   "colors": {
     "min_saturation": 0.14,

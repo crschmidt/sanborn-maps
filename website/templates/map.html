@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>$city, $state, $year: the map with its outlines</title>
+    <meta
+      name="description"
+      content="The $year Sanborn atlas of $city, $state as one map, with the edges of its sheets and today’s buildings drawn on top."
+    />
+    <meta property="og:image" content="$site/$slug/overview.jpg" />
+    <link rel="stylesheet" href="/app/georeference/web/style.css" />
+    <script type="module" src="/app/georeference/web/viewer.js"></script>
+  </head>
+  <body>
+    <canvas
+      id="map"
+      role="img"
+      aria-label="The $year atlas of $city, with today’s buildings"
+    ></canvas>
+    <div id="buttons">
+      <a href="../">About $city, $year</a>
+      $model_link
+      <button id="outlines" aria-pressed="true">Today’s buildings</button>
+      <button id="parcels" aria-pressed="true" hidden>Today’s parcels</button>
+      <button id="sheets" aria-pressed="true">Sheets</button>
+      <button id="whole-map">Whole map</button>
+    </div>
+    <p id="note" role="status">Loading…</p>
+  </body>
+</html>

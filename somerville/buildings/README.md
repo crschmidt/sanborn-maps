@@ -8,7 +8,7 @@ Buildings traced from the [joined map of Somerville](../map/README.md) with the 
 | `totals.csv` | Square feet by type of construction |
 | `config.json` | Where the map is, and the color limits that suit this atlas |
 | `data/` | Corrections made by eye |
-| `web/` | The 3D page. It shares Cambridge’s scripts. |
+| `web/` | The data for the 3D page, which the [`website`](../../website/README.md) tools make |
 
 ## Make it again
 
@@ -18,7 +18,7 @@ Make the [map](../map/README.md) first. Then, from the top of the repository:
 python -m sanborn build somerville/buildings
 ```
 
-This took about 8 minutes on a Mac laptop. To see the page, the server has to send parts of files, because the map is so large. Python’s own `http.server` can’t do that. `python -m georeference view somerville/map` can: leave it running, and open `/somerville/buildings/web/` at the same address and port.
+This took about 8 minutes on a Mac laptop. To see the 3D page, run `python -m website build somerville-1900` and then `python -m website serve`.
 
 ## How much of each type
 

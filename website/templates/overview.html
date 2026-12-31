@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>$city in $year: the Sanborn atlas as one map</title>
+    <meta name="description" content="$summary" />
+    <meta property="og:title" content="$city in $year: the Sanborn atlas as one map" />
+    <meta property="og:description" content="$summary" />
+    <meta property="og:image" content="$site/$slug/overview.jpg" />
+    <meta property="og:url" content="$site/$slug/" />
+    <link rel="stylesheet" href="/app/website/static/style.css" />
+  </head>
+  <body>
+    <p class="soft"><a href="/">All the Sanborn maps</a></p>
+    <h1>$city in $year: the Sanborn atlas as one map</h1>
+    <p>$summary You can lay it over the city today.</p>
+    <p>
+      <a class="get" href="/files/$file_name" download>Download the map ($megabytes MB)</a><br />
+      <span class="soft"
+        >You may not need to: most mapping software can read it straight from this address.</span
+      >
+    </p>
+
+    <figure>
+      <a href="map/"
+        ><img
+          src="overview.jpg"
+          width="$overview_width"
+          height="$overview_height"
+          alt="The whole joined map of $city"
+      /></a>
+      <figcaption>
+        The whole map. <a href="map/">Look around it</a>, with today’s buildings and the edges of
+        the sheets drawn on top.
+      </figcaption>
+    </figure>
+    $model
+    <figure>
+      <img src="closeup.jpg" width="$closeup_width" height="$closeup_height" alt="$closeup_alt" />
+      <figcaption>A small part at full size, $closeup_meters m across.</figcaption>
+    </figure>
+
+    <h2>The file</h2>
+    <table>
+      <tr>
+        <th>Format</th>
+        <td>
+          Cloud Optimized GeoTIFF, with $tile-pixel tiles and $smaller_copies smaller copies for
+          zooming out
+        </td>
+      </tr>
+      <tr>
+        <th>Compression</th>
+        <td>WebP, lossy, quality $quality</td>
+      </tr>
+      <tr>
+        <th>Size</th>
+        <td>$pixels pixels, 3 bands (RGB), $bytes bytes</td>
+      </tr>
+      <tr>
+        <th>Resolution</th>
+        <td>$pixel_cm cm per pixel</td>
+      </tr>
+      <tr>
+        <th>Coordinates</th>
+        <td>$crs ($crs_name), in meters</td>
+      </tr>
+      <tr>
+        <th>Area</th>
+        <td>East $west to $east, north $south to $north. Places with no map are white.</td>
+      </tr>
+      <tr>
+        <th>SHA-256</th>
+        <td><code>$sha256</code></td>
+      </tr>
+    </table>
+    <p class="soft">The same facts are in <a href="file.json">file.json</a>, for programs.</p>
+
+    <h2>Use it without downloading it</h2>
+    <p>
+      The file is laid out so that software can fetch only the part it needs. Your GDAL needs WebP
+      support, which most recent builds have.
+    </p>
+    <p>
+      <strong>QGIS:</strong> choose Layer, Add Layer, Add Raster Layer. Pick “Protocol: HTTP(S)” as
+      the source type and paste this address:
+    </p>
+    <pre><code>$address</code></pre>
+    <p><strong>GDAL:</strong> this saves a $example_meters m square around $example_name.</p>
+    <pre><code>gdal_translate -projwin $example_box \
+  /vsicurl/$address \
+  $example_file.tif</code></pre>
+    <p>
+      <strong>Web pages:</strong> the server accepts range requests and allows any site to read the
+      file (CORS).
+    </p>
+    <p>
+      <strong>Edges of the sheets:</strong>
+      <a href="$sheets">GeoJSON on GitHub</a>, to find which sheet a place came from.
+    </p>
+
+    <h2>How well it lines up</h2>
+    $fit
+    <p>The <a href="$notes">full notes, and the points behind the fit</a>, are on GitHub.</p>
+
+    <h2>Source and rights</h2>
+    $source
+  </body>
+</html>

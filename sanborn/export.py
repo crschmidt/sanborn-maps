@@ -190,6 +190,7 @@ def _write_geojson(city: City, parts: list[BuildingPart], path) -> None:
 
 
 def export_city(city: City) -> None:
+    city.check_corner()
     city.web.mkdir(exist_ok=True)
     parts = load_buildings(city)
     totals = _totals(city, parts)

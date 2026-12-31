@@ -30,7 +30,9 @@ def view_atlas(atlas: Atlas, port: int, open_page: bool) -> None:
         raise SystemExit(f"the atlas has to be in a folder in {TOP}")
     if not atlas.map_file.exists():
         raise SystemExit(f"there is no {atlas.map_file} yet: run the join command first")
-    _write_page_data(atlas)
+    folder_for_data = atlas.work / "view"
+    map_address = os.path.relpath(atlas.map_file, folder_for_data)
+    write_page_data(atlas, folder_for_data, map_address, atlas.title)
 
     server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
     server.page = f"/georeference/web/?atlas={folder.relative_to(TOP)}"
@@ -44,16 +46,16 @@ def view_atlas(atlas: Atlas, port: int, open_page: bool) -> None:
         pass
 
 
-def _write_page_data(atlas: Atlas) -> None:
-    folder = atlas.work / "view"
+def write_page_data(atlas: Atlas, folder: Path, map_address: str, title: str) -> None:
+    """Write what the page loads: a few facts, and the outlines to draw over the map."""
     folder.mkdir(parents=True, exist_ok=True)
     with rasterio.open(atlas.map_file) as file:
         west, south, east, north = file.bounds
     meta = {
-        "title": atlas.title,
+        "title": title,
         "width": east - west,
         "height": north - south,
-        "map": os.path.relpath(atlas.map_file, folder),
+        "map": map_address,
     }
 
     def pack(shapes: list[list[np.ndarray]]) -> list[list[list[int]]]:
@@ -108,21 +110,12 @@ def pack_ring(ring: np.ndarray, west: float, north: float) -> list[int]:
     return np.vstack([points[:1], np.diff(points, axis=0)]).ravel().tolist()
 
 
-class _Handler(SimpleHTTPRequestHandler):
-    """Serves the repository's files, or parts of them. The page reads the map piece by piece."""
+class PartialFileHandler(SimpleHTTPRequestHandler):
+    """Serves files, or parts of them. The pages read the map piece by piece."""
 
     protocol_version = "HTTP/1.1"
 
-    def __init__(self, *args, **options):
-        super().__init__(*args, directory=str(TOP), **options)
-
     def do_GET(self) -> None:
-        if self.path == "/":
-            self.send_response(HTTPStatus.FOUND)
-            self.send_header("Location", self.server.page)
-            self.send_header("Content-Length", "0")
-            self.end_headers()
-            return
         wanted = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         path = Path(self.translate_path(self.path))
         if not wanted or not path.is_file():
@@ -151,3 +144,19 @@ class _Handler(SimpleHTTPRequestHandler):
 
     def log_message(self, *_) -> None:
         pass
+
+
+class _Handler(PartialFileHandler):
+    """Serves the repository, and sends visitors to the viewer."""
+
+    def __init__(self, *args, **options):
+        super().__init__(*args, directory=str(TOP), **options)
+
+    def do_GET(self) -> None:
+        if self.path != "/":
+            super().do_GET()
+            return
+        self.send_response(HTTPStatus.FOUND)
+        self.send_header("Location", self.server.page)
+        self.send_header("Content-Length", "0")
+        self.end_headers()

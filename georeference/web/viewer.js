@@ -1,7 +1,8 @@
 // Shows a joined atlas with the outlines of its sheets and of today's buildings and parcels over it.
 //
 // `python -m georeference view somerville/map` writes the data and opens this page with
-// ?atlas=somerville/map. The map pane and its parts are the ones that the Cambridge page uses.
+// ?atlas=somerville/map. On the public site, the data is in the page's own folder instead.
+// The map pane and its parts are the ones that the Cambridge page uses.
 
 import { MapPane } from "../../cambridge/web/js/map-pane.js";
 import { PartIndex, unpackRing } from "../../cambridge/web/js/parts.js";
@@ -16,7 +17,7 @@ const ADDRESS_DELAY_MS = 300; // browsers limit how often a page may change its 
 
 const byId = (id) => document.getElementById(id);
 const atlas = new URLSearchParams(location.search).get("atlas");
-const folder = `../../${atlas}/work/view/`;
+const folder = atlas ? `../../${atlas}/work/view/` : "";
 
 async function loadJson(name) {
   const response = await fetch(folder + name);

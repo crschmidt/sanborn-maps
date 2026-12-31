@@ -137,6 +137,16 @@ class City:
         with rasterio.open(self.map_path) as source:
             return source.width * self.pixel_m, source.height * self.pixel_m
 
+    def check_corner(self) -> None:
+        """Stop if config.json is wrong about where the map lies, so that no wrong data is saved."""
+        with rasterio.open(self.map_path) as source:
+            corner = source.transform.c, source.transform.f
+        if not np.allclose(corner, (self.origin_x, self.origin_y), rtol=0, atol=self.pixel_m / 2):
+            raise SystemExit(
+                f"the top left corner of {self.map_path} is at {corner}, but config.json says"
+                f" {(self.origin_x, self.origin_y)}"
+            )
+
     def read_data(self, name: str, default: Any) -> Any:
         """A JSON file from the data folder, or `default` if this city doesn't have one."""
         path = self.data / name

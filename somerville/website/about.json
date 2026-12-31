@@ -1,0 +1,15 @@
+{
+  "slug": "somerville-1900",
+  "city": "Somerville",
+  "state": "Massachusetts",
+  "year": "1900",
+  "summary": "The outline, material and height of each building, from 116 fire insurance sheets joined into one map.",
+  "map": "map",
+  "buildings": "buildings",
+  "closeup": {
+    "longitude": -71.0953,
+    "latitude": 42.37995,
+    "alt": "Pink brick and yellow wooden buildings with hand-lettered labels"
+  },
+  "example": {"name": "Union Square", "longitude": -71.095, "latitude": 42.3797}
+}

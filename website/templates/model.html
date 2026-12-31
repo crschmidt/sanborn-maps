@@ -3,16 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Somerville 1900 in 3D</title>
+    <title>$city $year in 3D</title>
     <meta
       name="description"
-      content="Somerville, Massachusetts in 1900 as a 3D model, traced from the Sanborn fire insurance atlas and shown beside the original map."
+      content="$city, $state in $year as a 3D model, traced from the Sanborn fire insurance atlas and shown beside the original map."
     />
+    <meta property="og:image" content="$site/$slug/model.jpg" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"
     />
-    <link rel="stylesheet" href="../../../cambridge/web/style.css" />
+    <link rel="stylesheet" href="/app/cambridge/web/style.css" />
     <script type="importmap">
       {
         "imports": {
@@ -21,15 +22,16 @@
         }
       }
     </script>
-    <script type="module" src="../../../cambridge/web/js/app.js"></script>
+    <script type="module" src="/app/cambridge/web/js/app.js"></script>
   </head>
   <body>
     <header>
       <div>
-        <h1>Somerville 1900 in 3D</h1>
+        <h1>$city $year in 3D</h1>
         <p>
-          Every building block in the model comes from the outlines and story numbers on the 1900
-          Sanborn atlas beside it.
+          Every building block in the model comes from the outlines and story numbers on the $year
+          Sanborn atlas beside it. <a href="../">About the map</a> ·
+          <a href="../map/">Map with outlines</a>
         </p>
       </div>
       <nav id="places" aria-label="Go to"></nav>
@@ -51,7 +53,7 @@
           <button id="outlines" aria-pressed="true">Outlines</button
           ><button id="whole-city">Whole city</button>
         </div>
-        <canvas id="map" role="img" aria-label="1900 Sanborn atlas of Somerville"></canvas>
+        <canvas id="map" role="img" aria-label="$year Sanborn atlas of $city"></canvas>
       </div>
       <div class="pane" id="model-pane">
         <div class="pane-buttons">
@@ -70,32 +72,7 @@
       ><span id="key"></span>
     </div>
     <main>
-      <section>
-        <h2>How it was made</h2>
-        <p>
-          A program traced each colored shape on the full-size scan (5 cm per pixel) and split it
-          wherever the map draws a wall, giving <span data-fact="parts">many</span> building parts.
-          Yellow is wood, pink is brick, blue is stone, tan is fireproof and green marks special
-          construction.
-        </p>
-        <p>
-          A small image reader read the story number in each part. It learned from Cambridge’s atlas
-          of the same year, and has not been trained on this one. Claude then read about 1,500
-          numbers by eye, mostly ones the reader missed and those on the largest buildings.
-        </p>
-      </section>
-      <section>
-        <h2>How far to trust it</h2>
-        <p>
-          In a random sample of 200 parts, 182 had a legible number, and 180 of those matched a
-          separate reading by Claude. No person has checked the numbers yet.
-        </p>
-        <p>
-          About <span data-fact="guessed">some</span> parts, mostly porches and sheds, had no number
-          the reader could find. They use a neighbor’s height or one story. Choose “How sure” to see
-          them in pink.
-        </p>
-      </section>
+      $about_the_model
       <section>
         <h2>What the heights mean</h2>
         <table>
@@ -120,16 +97,7 @@
             <td>1.7 m</td>
           </tr>
         </table>
-        <p>
-          The map gives stories, not measured heights, so these are estimates. Roofs are flat. The
-          map also has some heights in feet, such as “40′ to eaves”, mostly on churches and
-          factories. Those have not been used yet, so tall single rooms, towers and spires are too
-          low.
-        </p>
-        <p>
-          Gray iron buildings are missing from the model. Not everything on the map is from 1900
-          either: two of its sheets were added in December 1923.
-        </p>
+        <p>The map gives stories, not measured heights, so these are estimates. Roofs are flat.</p>
       </section>
       <section class="wide">
         <h2>How much of each kind was built</h2>
@@ -156,20 +124,12 @@
       <section>
         <h2>Sources and files</h2>
         <p>
-          The map is the Library of Congress’s
-          <a href="https://www.loc.gov/item/sanborn03849_001/">Sanborn atlas of Somerville</a>, with
-          its sheets joined into one image.
+          The map is <a href="../">the $year Sanborn atlas joined into one image</a>, which you can
+          download. This page reads it straight from that file.
         </p>
         <p>
-          The
-          <a href="https://github.com/crschmidt/sanborn-maps"
-            >scripts, notes and building outlines</a
-          >
-          are on GitHub. The outlines and heights are also there as
-          <a
-            href="https://github.com/crschmidt/sanborn-maps/blob/main/somerville/buildings/buildings.geojson"
-            >GeoJSON</a
-          >.
+          The <a href="$repository">scripts and notes</a> are on GitHub. The outlines and heights
+          are also there as <a href="$outlines">GeoJSON</a>.
         </p>
       </section>
     </main>
