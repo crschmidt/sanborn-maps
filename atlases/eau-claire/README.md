@@ -22,6 +22,7 @@ Five sheets (`2`, `3`, `4`, `9`, `10`) were placed automatically; the remaining 
 | Lot lines near surviving old houses (3) | 0.9 m | 1.4 m |
 
 - **Untested sheets:** Almost nothing survives on the lumber-mill sheets (`7`, `7b`, `12`, `12b`, `13`, `13b`, `15`, `16`), so those rely on street corners and neighboring sheets.
+- **Possible better places:** For eight sheets (`1c`, `2b`, `6`, `7b`, `12`, `12b`, `13`, `13b`), `check` finds another spot nearby that matches modern buildings a little better. None of those matches is good, so the sheets stay where the street corners and neighbors put them.
 - **Seam coverage:** Only 129 of 184,820 m² (< 0.1%) of painted buildings differ from the chosen sheet.
 
 ## Stage 2: Extracted Buildings (`buildings/`)
@@ -67,6 +68,8 @@ python -m buildings build atlases/eau-claire/buildings
 python -m website build eau-claire-1883
 python -m website serve
 ```
+
+If the county has changed a layer since, its checksum no longer matches. `fetch_reference.py` prints the new ones to put in `map/atlas.json`.
 
 ## Reference Data Credits
 

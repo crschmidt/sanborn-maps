@@ -12,6 +12,13 @@ This folder holds the shared PyTorch neural networks and training datasets used 
 
 Labels were read from the maps with Claude. For Cambridge, a human audited 100 random crops and questioned 4; all 4 proved correct against the full map. The remaining labels have not been audited by a human.
 
+## Which Data Used Which Networks
+
+The published data for Cambridge and Somerville was made with an earlier pair, trained only on Cambridge. Eau Claire's was made with these. Rebuilding the older two will not give exactly the published numbers:
+
+- **Cambridge:** the story count changes on 487 of 35,396 parts, and the total floor area by 0.1%.
+- **Somerville:** the networks agree on 98.8% of the numbers the earlier pair read. Of 1,459 harder ones that Claude read by eye, this pair gets 96 right and the earlier pair got 27.
+
 ## Label File Format
 
 Each `.npz` file in `labels/` stores aligned NumPy arrays with one entry per candidate ink crop:
@@ -37,5 +44,7 @@ python -m buildings test-training
 # Retrains both ensemble members and overwrites network1.pt and network2.pt
 python -m buildings train
 ```
+
+In our run, `test-training` got 425 of 459 numbers right (93%).
 
 Because training uses random initialization and augmentation (rotations so numbers can be read at any orientation), retraining produces slightly different weights.

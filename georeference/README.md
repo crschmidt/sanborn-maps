@@ -79,25 +79,26 @@ Place these in `atlases/<city>/map/` (see [Somerville](../atlases/somerville/map
 
 - **`atlas.json`** — Identifies the Library of Congress item URL (`library_item`), projected coordinate system (`crs`, in meters), nominal scan scale (`meters_per_scan_pixel`), and modern reference data:
   - `buildings`: list of zipped shapefiles (`url`, `sha256`).
-  - `streets`: list of gzipped JSON street files (`url`, `sha256`). Each file is a JSON object with a `"features"` array of GeoJSON-like line features (see `atlases/eau-claire/map/fetch_reference.py` for a converter from GIS road centerlines).
+  - `streets`: list of gzipped JSON street files (`url`, `sha256`). This is [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format, not GeoJSON. `atlases/eau-claire/map/fetch_reference.py` shows how to make one from GIS road centerlines.
   - `parcels` *(optional)*: zipped shapefile of modern tax parcels (`url`, `sha256`).
   - `paint_color` *(optional)*: minimum Lab color distance from paper to count as painted building wash (default `14`; lower values like `8` help on aged, pale scans).
   - `compare_with` *(optional)*: URL of an adjacent georeferenced GeoTIFF for cross-border accuracy checks.
 - **`key_map.json`** — Pixel coordinates read from the atlas's index page: `page` (name from `pages.json`), `corners` (a dozen or more street intersections with modern street names), and `sheets` (approximate center of each sheet's colored area).
-- **`by_hand.json`** — Exceptions and manual tie points (any section may be empty):
+- **`by_hand.json`** — Exceptions and manual tie points (all six sections have to be there, but any can be empty):
   - `insets`: polygon outlines for inset maps drawn on a sheet (e.g., `73b` on sheet `73`). Defining an inset polygon here while omitting it from `key_map.json` and `not_searched` masks it off its parent sheet without placing it.
   - `scales`: scale multipliers for sheets drawn at a different scale (e.g., `2` for half-scale).
   - `newer`: `[newer_sheet, older_sheet]` pairs where the newer sheet takes priority in overlaps.
-  - `not_searched`: sheets to place from manual points rather than automatic search.
-  - `corners`, `buildings`, `fixes`, `joins`: manual street intersections, surviving building corners, localized warp fixes, and cross-sheet tie points.
+  - `not_searched`: sheets the search can't place, usually because everything on them has been rebuilt. They are placed only by what you read by hand, and need two or more `points` or `joins`.
+  - `points`: places on a sheet that are still there, listed by sheet. Each has its `scan` position in pixels. For the crossing of two streets, add their names today as `streets`. For anything else, such as the corner of a house or lot, add its position today as `ground`, in the atlas's `crs`. A sheet that the search did place can have points too, to bend a part that is off into place.
+  - `joins`: places that two sheets both show, such as the corner of a factory. Each has the two `sheets` and the position on each, as `scans`.
 
 ### 2. Align, verify, and join
 
-1. Start `by_hand.json` with only `insets` and `scales`, then run `download` and `find`. Sheets with low confidence are flagged `CHECK THIS ONE`.
+1. Fill in only `insets` and `scales` in `by_hand.json`, and leave the other sections empty. Then run `download` and `find`. Sheets with low confidence are flagged `CHECK THIS ONE`.
 2. Run `review` and inspect every sheet.
-3. For misplaced sheets, use `scan` to read two or more unchanged street corners, add them to `by_hand.json`, and re-run `find`. Verify your points visually with `points`.
+3. For misplaced sheets, use `scan` to read two or more street corners that haven't moved since. Add them to `by_hand.json` under `points`, list the sheet under `not_searched`, and re-run `find`. Then run the `points` command, and check that every cross is on the same place in both pictures.
 4. Run `fit`, `check`, and `draw`. Investigate sheets with high error or few matches and refine `by_hand.json` as needed.
-5. Run `join` and inspect the full mosaic in `view`. Add `fixes` where part of a sheet drifts from modern parcels or buildings, then re-run `fit` and `join`.
+5. Run `join` and inspect the full mosaic in `view`. Where only part of a sheet drifts from modern parcels or buildings, add a few `points` there, then re-run `fit` and `join`.
 
 ### Practical Tips
 

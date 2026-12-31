@@ -72,6 +72,8 @@ python -m website build somerville-1900
 python -m website serve
 ```
 
+The published data was made with an earlier version of the number reader, so a rebuild changes some story counts. See [the reader's notes](../../models/number_reader/README.md#which-data-used-which-networks).
+
 ## Reference Data Credits
 
 - **Scans:** [Library of Congress](https://www.loc.gov/item/sanborn03849_001/) (public domain)

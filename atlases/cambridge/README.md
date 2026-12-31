@@ -21,7 +21,7 @@ See [`atlases/README.md`](../README.md) for the shared `buildings.geojson` schem
 
 ## Accuracy and Verification
 
-- **Story numbers:** In a random sample of 195 parts, 163 had legible numbers and the CNN matched an independent reading by Claude on **157 of 163 (96%)**—and on **131 of 134 (98%)** when model confidence was ≥ 0.8. Errors found in that sample and across the largest buildings were corrected in `buildings/data/`. No human has audited the full set of readings.
+- **Story numbers:** In a random sample of 195 parts, 163 had legible numbers and the CNN matched an independent reading by Claude on **157 of 163 (96%)**—and on **131 of 134 (98%)** when model confidence was ≥ 0.8. Errors found in that sample and across the largest buildings were corrected in `buildings/data/`. No new random sample has been taken since, and no human has audited the full set of readings.
 - **Guessed heights:** About 6,800 parts (mostly porches and sheds without a printed number) inherit the height of the neighbor sharing the most wall, or default to 1 story.
 - **Written heights and towers:** OCR (`buildings/ocr.swift`) plus manual review captured explicit heights such as `30' TO EAVES` and `1=2` on large buildings, and dashed-line towers/spires are defined in `buildings/data/towers.json`.
 
@@ -40,6 +40,8 @@ Requires Python 3.13+ and ~2 GB of disk space (downloads the 259 MB GeoTIFF; ~20
 ```sh
 python -m buildings build atlases/cambridge/buildings
 ```
+
+The published data was made with an earlier version of the number reader, so a rebuild changes some story counts. See [the reader's notes](../../models/number_reader/README.md#which-data-used-which-networks).
 
 To preview Cambridge's 3D viewer locally:
 

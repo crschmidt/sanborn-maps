@@ -2,7 +2,7 @@
 
 Tools and datasets for turning scanned [Sanborn fire insurance atlases](https://www.loc.gov/collections/sanborn-maps/about-this-collection/) into georeferenced mosaics and 3D building models with construction materials, story counts, and estimated heights.
 
-![Somerville 1900 3D model beside the original Sanborn map](atlases/somerville/website/model.jpg)
+![3D model of Somerville in 1900, standing on the original Sanborn map](atlases/somerville/website/model.jpg)
 
 Sanborn maps were drawn at street-level detail for fire insurance underwriters: buildings are color-coded by construction material (yellow for wood frame, pink for brick, blue for stone, tan for fireproof, green for special hazards) and labeled in a corner with their story count (such as `2½B` for 2.5 stories with a basement). This repository automates aligning those scanned sheets onto modern coordinates, tracing every building part, reading its story count with a small neural network, and publishing interactive 2D and 3D web viewers.
 

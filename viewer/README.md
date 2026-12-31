@@ -27,7 +27,7 @@ viewer/
         ├── layout.js      # Side-by-side / 3D-only / Map-only pane layout
         ├── palette.js     # Material, story-count, and confidence color ramps
         ├── facts.js       # Populates summary statistics and totals table
-        ├── ground.js      # Ground plane and grid rendering
+        ├── ground.js      # Draws the map on the ground of the 3D view
         └── redraw.js      # Debounced redraw helper
 ```
 
