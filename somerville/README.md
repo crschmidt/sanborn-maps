@@ -43,7 +43,15 @@ These were written by hand:
 | `key_map.json` | Where the index page shows each sheet, and 26 street corners on it |
 | `by_hand.json` | Points on the 22 sheets that the search can't place, and the outlines of the insets |
 
-Claude read the positions in the last two from the scans. No person has checked them one by one yet. `python -m georeference points somerville` makes a page for doing that.
+Claude read the positions in the last two from the scans. `python -m georeference points somerville` makes a page for checking them.
+
+| Positions | Checked by a person |
+| --- | --- |
+| Outlines of the 8 insets | Yes, all of them, on 2026-12-31 |
+| Middles of the 121 sheets on the key map | Yes, all of them, on 2026-12-31 |
+| Street corners on the key map | Not yet |
+| Street corners on sheets | Not yet. A person looked at some and found several that were off, so all of them are being read again. |
+| Houses, and places that two sheets share | Not yet |
 
 **These files can't make everything again yet.** From a clean start, `find` stops at sheet 113. One point in `by_hand.json`, a corner on Somerville Avenue that sheets 109 and 111 share, throws it off, because the two sheets draw that corner differently. Without that point, `find` puts 121 of the 124 sheets in exactly the same places as `rough.json`. After `fit`, sheets 108 to 114 end up as much as 9 m from where they are here, and it isn't clear which is right. On the map here, sheets 109 and 111 are about 10 m apart where they meet.
 
