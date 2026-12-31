@@ -18,6 +18,7 @@ export class MapPane {
   #tiles;
   #onPick;
   #index = null;
+  #background = null;
   #selected = null;
   #showsOutlines = true;
   #outlinesUpTo;
@@ -39,6 +40,12 @@ export class MapPane {
 
   set index(index) {
     this.#index = index;
+    this.requestDraw();
+  }
+
+  // Other outlines to draw under the main ones, as { index, color }, or null.
+  set background(background) {
+    this.#background = background;
     this.requestDraw();
   }
 
@@ -85,8 +92,9 @@ export class MapPane {
 
     context.setTransform(scale, 0, 0, scale, -left * scale, -top * scale); // now in meters
     const linePixel = devicePixelRatio / scale;
-    if (this.#showsOutlines && this.#view.width < this.#outlinesUpTo) {
-      this.#drawOutlines(area, 1.3 * linePixel);
+    if (this.#view.width < this.#outlinesUpTo) {
+      if (this.#background) this.#drawBackground(area, linePixel);
+      if (this.#showsOutlines) this.#drawOutlines(area, 1.3 * linePixel);
     }
     if (this.#selected) this.#drawSelected(3 * linePixel);
   }
@@ -112,6 +120,13 @@ export class MapPane {
     const bottom = Math.round((tile.bottom - area.top) * scale);
     const [width, height] = [usedWidth * image.width, usedHeight * image.height];
     this.#context.drawImage(image, 0, 0, width, height, left, top, right - left, bottom - top);
+  }
+
+  #drawBackground(area, lineWidth) {
+    this.#context.lineWidth = lineWidth;
+    this.#context.strokeStyle = this.#background.color;
+    this.#tracePath([...this.#background.index.near(area)]);
+    this.#context.stroke();
   }
 
   // Solid lines where the number of stories was read, dashed ones where it is a guess.

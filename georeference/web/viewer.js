@@ -1,4 +1,4 @@
-// Shows a joined atlas with the outlines of today's buildings over it.
+// Shows a joined atlas with the outlines of today's buildings and parcels over it.
 //
 // `python -m georeference view somerville` writes the data and opens this page with
 // ?atlas=somerville. The map pane and its parts are the ones that the Cambridge page uses.
@@ -10,6 +10,7 @@ import { MapTiles } from "../../cambridge/web/js/tiles.js";
 import { View } from "../../cambridge/web/js/view.js";
 
 const OUTLINES_UP_TO_M = 2500; // farther out, the outlines would hide the map
+const PARCEL_COLOR = "#b3126f";
 const FIRST_WIDTH_M = 700;
 const ADDRESS_DELAY_MS = 300; // browsers limit how often a page may change its address
 
@@ -30,6 +31,20 @@ function readAddress() {
   return [x, y, width].every(Number.isFinite) ? { x, y, width } : null;
 }
 
+// Turns the shapes in a file into an index that the map pane can draw.
+const indexOf = (shapes) =>
+  new PartIndex(shapes.map((rings) => ({ rings: rings.map(unpackRing) })));
+
+const isOn = (button) => button.getAttribute("aria-pressed") === "true";
+
+// Makes a button switch between on and off. `onChange` gets the new state.
+function listenToSwitch(button, onChange) {
+  button.addEventListener("click", () => {
+    button.setAttribute("aria-pressed", !isOn(button));
+    onChange(isOn(button));
+  });
+}
+
 async function start() {
   const meta = await loadJson("meta.json");
   document.title = meta.title;
@@ -39,12 +54,15 @@ async function start() {
   const pane = new MapPane(byId("map"), view, tiles, () => {}, OUTLINES_UP_TO_M);
 
   const showNote = () => {
-    const tooFar = pane.showsOutlines && view.width >= OUTLINES_UP_TO_M;
-    byId("note").textContent = tooFar ? "Zoom in to see today’s buildings." : "";
+    const wanted = [
+      isOn(byId("outlines")) && "buildings",
+      !byId("parcels").hidden && isOn(byId("parcels")) && "parcels",
+    ].filter(Boolean);
+    const tooFar = wanted.length && view.width >= OUTLINES_UP_TO_M;
+    byId("note").textContent = tooFar ? `Zoom in to see today’s ${wanted.join(" and ")}.` : "";
   };
-  byId("outlines").addEventListener("click", (event) => {
-    pane.showsOutlines = !pane.showsOutlines;
-    event.currentTarget.setAttribute("aria-pressed", pane.showsOutlines);
+  listenToSwitch(byId("outlines"), (shows) => {
+    pane.showsOutlines = shows;
     showNote();
   });
   byId("whole-map").addEventListener("click", () => {
@@ -60,8 +78,22 @@ async function start() {
   };
   view.onMove(onceSettled(updateAddress, ADDRESS_DELAY_MS));
 
-  const [buildings] = await Promise.all([loadJson("buildings.json"), tiles.open()]);
-  pane.index = new PartIndex(buildings.map((rings) => ({ rings: rings.map(unpackRing) })));
+  const [buildings, parcels] = await Promise.all([
+    loadJson("buildings.json"),
+    loadJson("parcels.json"),
+    tiles.open(),
+  ]);
+  pane.index = indexOf(buildings);
+  if (parcels.length) {
+    const background = { index: indexOf(parcels), color: PARCEL_COLOR };
+    const showParcels = (shows) => {
+      pane.background = shows ? background : null;
+      showNote();
+    };
+    byId("parcels").hidden = false;
+    listenToSwitch(byId("parcels"), showParcels);
+    showParcels(true);
+  }
   view.onMove(showNote);
   showNote();
 }

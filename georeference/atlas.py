@@ -24,7 +24,7 @@ class Page:
 
 @dataclass(frozen=True)
 class Source:
-    """A file of today's buildings or streets."""
+    """A file of today's buildings, streets or parcels."""
 
     url: str
     sha256: str
@@ -79,6 +79,7 @@ class Atlas:
     scale: float  # about how many meters a scan pixel covers
     buildings: tuple[Source, ...]
     streets: tuple[Source, ...]
+    parcels: Source | None  # only drawn by the viewer
     compare_with: str | None  # a finished map, used only to check the results
 
     @classmethod
@@ -93,6 +94,7 @@ class Atlas:
             scale=settings["meters_per_scan_pixel"],
             buildings=tuple(Source(**source) for source in settings["buildings"]),
             streets=tuple(Source(**source) for source in settings["streets"]),
+            parcels=Source(**settings["parcels"]) if "parcels" in settings else None,
             compare_with=settings.get("compare_with"),
         )
 

@@ -47,14 +47,14 @@ def _to_atlas(points: np.ndarray, crs: str, atlas_crs: str) -> np.ndarray:
     return np.column_stack([east, north])
 
 
-def _read_buildings(path: Path, atlas_crs: str) -> list[list[np.ndarray]]:
-    """Every building in a zipped shapefile, as a list of rings."""
+def _read_shapes(path: Path, atlas_crs: str) -> list[list[np.ndarray]]:
+    """Every building or parcel in a zipped shapefile, as a list of rings."""
     with zipfile.ZipFile(path) as archive:
         name = next(name for name in archive.namelist() if name.endswith(".shp"))[:-4]
         crs = archive.read(f"{name}.prj").decode()
         parts = {kind: io.BytesIO(archive.read(f"{name}.{kind}")) for kind in ("shp", "shx", "dbf")}
     reader = shapefile.Reader(**parts)
-    buildings = []
+    shapes = []
     for index in range(len(reader)):
         try:
             shape = reader.shape(index)
@@ -63,8 +63,8 @@ def _read_buildings(path: Path, atlas_crs: str) -> list[list[np.ndarray]]:
         if len(shape.points) < 3:
             continue
         points = _to_atlas(np.array(shape.points)[:, :2], crs, atlas_crs)
-        buildings.append(np.split(points, list(shape.parts)[1:]))
-    return buildings
+        shapes.append(np.split(points, list(shape.parts)[1:]))
+    return shapes
 
 
 def _read_streets(path: Path, atlas_crs: str) -> list[tuple[str, np.ndarray]]:
@@ -85,7 +85,13 @@ def _read_streets(path: Path, atlas_crs: str) -> list[tuple[str, np.ndarray]]:
 
 def read_town_buildings(atlas: Atlas) -> list[list[np.ndarray]]:
     """Only the buildings from the first file in ``atlas.json``, which is the town's own."""
-    return _read_buildings(_download(atlas.buildings[0], atlas.work / "reference"), atlas.crs)
+    return _read_shapes(_download(atlas.buildings[0], atlas.work / "reference"), atlas.crs)
+
+
+def read_parcels(atlas: Atlas) -> list[list[np.ndarray]]:
+    if not atlas.parcels:
+        return []
+    return _read_shapes(_download(atlas.parcels, atlas.work / "reference"), atlas.crs)
 
 
 @dataclass(frozen=True)
@@ -99,7 +105,7 @@ class Reference:
         buildings = [
             building
             for source in atlas.buildings
-            for building in _read_buildings(_download(source, folder), atlas.crs)
+            for building in _read_shapes(_download(source, folder), atlas.crs)
         ]
         streets = [
             street

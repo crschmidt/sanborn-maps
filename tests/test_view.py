@@ -15,6 +15,12 @@ def test_a_ring_is_packed_as_steps_from_the_top_left_corner():
     assert view.pack_ring(ring, west=1000, north=2000) == [20, 50, 20, 0, 0, 45]
 
 
+def test_shapes_that_cross_the_edge_of_the_map_are_kept():
+    square = np.array([[0, 0], [10, 0], [10, 10], [0, 10]])
+    assert view._touches_map(square, (5, 5, 50, 50))
+    assert not view._touches_map(square, (11, 0, 50, 50))
+
+
 @pytest.fixture
 def address(tmp_path, monkeypatch):
     monkeypatch.setattr(view, "TOP", tmp_path)

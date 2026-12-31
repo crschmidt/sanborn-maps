@@ -66,7 +66,7 @@ def test_a_newer_sheet_hides_the_older_one():
 
 def test_the_map_shows_each_area_from_its_sheet(tmp_path, monkeypatch):
     """Two plain scans, side by side, drawn through the whole writing step."""
-    atlas = Atlas(tmp_path, "Test", "", "EPSG:26986", 0.05, (), (), None)
+    atlas = Atlas(tmp_path, "Test", "", "EPSG:26986", 0.05, (), (), None, None)
     atlas.work.mkdir()
     colors = {"1": (250, 200, 200), "2": (200, 200, 250)}
     monkeypatch.setattr(

@@ -24,7 +24,7 @@ python -m georeference view somerville
 | `fit` | Fits and bends all the sheets together. Writes `placements.json` and `matches.csv`. | 1 to 2 minutes |
 | `check` | Measures how far off the sheets are, with buildings that were hidden from the fit. Lists sheets that may have slid. | 3 minutes |
 | `join` | Evens out the paper color, cuts the sheets along the streets, and writes one map, `work/map.tif`, with 5 cm pixels. Writes `areas.tif`, which says which sheet each point comes from. | 6 minutes |
-| `view` | Opens the joined map in your browser with today's buildings outlined over it. Drag to move and scroll to zoom. It uses the first file of buildings in `atlas.json`. | |
+| `view` | Opens the joined map in your browser with today's buildings and parcels outlined over it. Drag to move and scroll to zoom. It uses the first file of buildings in `atlas.json`. | |
 
 These draw pictures in `work/pictures`, for the parts that need a person:
 
@@ -64,7 +64,7 @@ To trace the buildings on it as well, give the folder a `config.json` like [Camb
 
 ### The files
 
-- **`atlas.json`** names the library item, the coordinate system, and files of today's buildings (zipped shapefiles) and streets (in [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format). It also gives the scale, in meters for each scan pixel.
+- **`atlas.json`** names the library item, the coordinate system, and files of today's buildings (zipped shapefiles) and streets (in [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format). `parcels` is optional: a zipped shapefile of today's parcels, which only `view` uses. The file also gives the scale, in meters for each scan pixel.
 - **`key_map.json`** has positions read by eye from the page that shows how the sheets fit together. `corners` are a dozen or more street corners, with today's street names. `sheets` gives the middle of each sheet's colored area. All are in pixels of the full-size scan.
 - **`by_hand.json`** has the exceptions. It has six parts, and any of them can be empty:
   - `corners` has street corners for sheets that the search can't place, usually because everything on them has been rebuilt. They need two or more. Where a street is gone, give the `ground` position instead of `streets`.

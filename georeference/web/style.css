@@ -35,6 +35,9 @@ button[aria-pressed="true"] {
   color: #fff;
   background: #1236c9;
 }
+#parcels[aria-pressed="true"] {
+  background: #b3126f; /* PARCEL_COLOR in viewer.js */
+}
 button:focus-visible {
   outline: 3px solid #1d5bd8;
   outline-offset: 2px;

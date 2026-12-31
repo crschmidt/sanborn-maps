@@ -19,5 +19,9 @@
       "sha256": "cd2aadc2d97fc2ca1f1401f988b170d960c473334a8d4a29ab4adf0747eb743b"
     }
   ],
+  "parcels": {
+    "url": "https://raw.githubusercontent.com/crschmidt/open-somerville/f10ec51d44f308d3f1446f69fbd654be03ae1f12/inputs/parcels.zip",
+    "sha256": "b246850fa10c6d04518287dbaa0b40907d24ebe92b068556940b77f309662dae"
+  },
   "compare_with": "https://open-cambridge.crschmidt.net/cambridge-sanborn-1900-5cm.tif"
 }
