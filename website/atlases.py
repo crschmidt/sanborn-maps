@@ -26,7 +26,7 @@ class SiteAtlas:
     year: str
     summary: str
     map: str = ""  # the georeference folder, starting from the city's folder
-    buildings: str = ""  # the sanborn folder. Leave it out if there is no 3D model.
+    buildings: str = ""  # the buildings folder. Leave it out if there is no 3D model.
     closeup: dict[str, Any] = field(default_factory=dict)  # a small part to show at full size
     example: dict[str, Any] = field(default_factory=dict)  # a place for the GDAL example
     start: dict[str, float] = field(default_factory=dict)  # where the map page opens

@@ -4,7 +4,7 @@ import numpy as np
 import shapely
 from shapely.geometry import Polygon, box
 
-from sanborn.walls import straighten
+from buildings.walls import straighten
 
 
 def jagged(left, top, right, bottom):

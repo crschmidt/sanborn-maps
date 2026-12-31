@@ -61,7 +61,7 @@ python -m georeference join atlases/eau-claire/map
 python -m georeference view atlases/eau-claire/map
 
 # 2. Trace buildings and export GeoJSON
-python -m sanborn build atlases/eau-claire/buildings
+python -m buildings build atlases/eau-claire/buildings
 
 # 3. Build and preview the 2D/3D site pages
 python -m website build eau-claire-1883

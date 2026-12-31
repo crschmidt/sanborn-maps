@@ -2,8 +2,8 @@
 
 import pytest
 
-from sanborn.materials import Material
-from sanborn.stories import Stories
+from buildings.materials import Material
+from buildings.stories import Stories
 
 
 @pytest.mark.parametrize(

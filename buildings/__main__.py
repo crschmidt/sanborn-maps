@@ -1,4 +1,4 @@
-"""The command line: ``python -m sanborn COMMAND CITY``. Training doesn't need a city."""
+"""The command line: ``python -m buildings COMMAND CITY``. Training doesn't need a city."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def build(city: City) -> None:
 
 
 def _parse_arguments() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="python -m sanborn", description=__doc__)
+    parser = argparse.ArgumentParser(prog="python -m buildings", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
     def add(name: str, summary: str) -> argparse.ArgumentParser:

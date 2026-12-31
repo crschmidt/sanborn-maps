@@ -1,13 +1,13 @@
-# Sanborn: Extract 3D Buildings from a Joined Map
+# Buildings: Extract 3D Buildings from a Joined Map
 
-`sanborn` turns a 5 cm/pixel georeferenced Sanborn GeoTIFF into vector building polygons with construction material, story count, and estimated height. It exports GeoJSON for GIS use, material area totals in CSV, and compact JSON data for the 3D browser viewer.
+`buildings` turns a 5 cm/pixel georeferenced Sanborn GeoTIFF into vector building polygons with construction material, story count, and estimated height. It exports GeoJSON for GIS use, material area totals in CSV, and compact JSON data for the 3D browser viewer.
 
 ## Quick Start
 
 From the repository root:
 
 ```sh
-python -m sanborn build atlases/cambridge/buildings
+python -m buildings build atlases/cambridge/buildings
 ```
 
 `build` downloads the GeoTIFF if configured with a URL (or reads the local `work/map.tif` produced by `georeference`) and runs steps 1 through 7 in order, skipping any step whose output already exists.
@@ -15,15 +15,15 @@ python -m sanborn build atlases/cambridge/buildings
 To re-run a single step (for example after editing manual corrections in `data/`), run it by name followed by downstream steps:
 
 ```sh
-python -m sanborn assemble atlases/cambridge/buildings
-python -m sanborn export atlases/cambridge/buildings
+python -m buildings assemble atlases/cambridge/buildings
+python -m buildings export atlases/cambridge/buildings
 ```
 
 If you change tracing parameters or the underlying GeoTIFF, delete the city's `work/` folder (keeping `work/map.tif` if it was downloaded) and run `build` again.
 
 ## Pipeline Steps
 
-Each step corresponds to one module in `sanborn/`. Tuning constants are defined at the top of each module (generally in 5 cm pixels).
+Each step corresponds to one module in `buildings/`. Tuning constants are defined at the top of each module (generally in 5 cm pixels).
 
 | Step | Command | Module | What it does |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Each step corresponds to one module in `sanborn/`. Tuning constants are defined 
 
 ## Review, Correction, and Training Commands
 
-Run `python -m sanborn COMMAND atlases/<city>/buildings` (or pass `--help` for options):
+Run `python -m buildings COMMAND atlases/<city>/buildings` (or pass `--help` for options):
 
 | Command | Purpose |
 | --- | --- |
@@ -55,7 +55,7 @@ Run `python -m sanborn COMMAND atlases/<city>/buildings` (or pass `--help` for o
 | `answer CITY SHEET CROP=VAL ...` | Records manual readings from a review sheet into `data/stories_by_eye.json` (e.g., `answer atlases/cambridge/buildings 0 12=2.5B 13=none`). |
 | `view CITY X Y WIDTH` | Renders traced outlines over a square patch of the map (meters from top-left corner). |
 | `missed` | Lists contiguous areas of building color not covered by any traced polygon. |
-| `crop-notes`, `collect-notes` | Optional workflow to locate written heights like `30' TO EAVES` or `SPIRE 120'` on large buildings. Between the two commands, run `swift sanborn/ocr.swift <notes_dir> > <notes_dir>/text.tsv` (macOS only; not required for `build`). |
+| `crop-notes`, `collect-notes` | Optional workflow to locate written heights like `30' TO EAVES` or `SPIRE 120'` on large buildings. Between the two commands, run `swift buildings/ocr.swift <notes_dir> > <notes_dir>/text.tsv` (macOS only; not required for `build`). |
 | `train`, `test-training` | Retrain or cross-validate the shared story-number CNN in [`models/number_reader/`](../models/number_reader/README.md) (no city argument needed). |
 
 ## Configuration (`config.json`)

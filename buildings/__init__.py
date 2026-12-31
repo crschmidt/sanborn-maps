@@ -1,6 +1,6 @@
 """Turn a scanned, joined Sanborn fire insurance atlas into 3D building outlines.
 
-Run ``python -m sanborn --help`` for the commands. The steps, in order, are:
+Run ``python -m buildings --help`` for the commands. The steps, in order, are:
 
     plan      split the map into windows that never cut a building
     trace     outline every building part in each window

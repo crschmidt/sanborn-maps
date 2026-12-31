@@ -21,7 +21,7 @@ atlases/<city>/
 │   ├── by_hand.json       # Insets, manual control points, scale overrides, newer-sheet priority
 │   ├── generated/         # Checked-in placement outputs (pages.json, rough.json, placements.json, matches.csv, sheets.geojson)
 │   └── work/              # Gitignored: downloaded scans, reference data, joined map.tif
-├── buildings/             # Stage 2 (sanborn)
+├── buildings/             # Stage 2 (buildings)
 │   ├── config.json        # Map location, CRS/origin, color thresholds, map shortcuts
 │   ├── data/              # Hand corrections tied to map pixel coordinates
 │   ├── buildings.geojson  # Exported building parts in WGS 84 (longitude/latitude)
@@ -57,7 +57,7 @@ Each feature is one building part (a polygon in WGS 84 longitude/latitude) with 
 
 ### Height Assumptions
 
-Sanborn maps record story counts rather than measured heights (except for occasional notes like `30' TO EAVES`). Where no written height is used, `sanborn` converts stories to meters using:
+Sanborn maps record story counts rather than measured heights (except for occasional notes like `30' TO EAVES`). Where no written height is used, `buildings` converts stories to meters using:
 
 | Component | Wood, special | Brick, stone, fireproof |
 | --- | ---: | ---: |
@@ -84,6 +84,6 @@ Hand corrections are stored as map pixel coordinates (from the top-left corner o
 
 1. **Georeference and join the atlas (`map/`):** Create `atlases/<city>/map/` with `atlas.json`, `key_map.json`, and `by_hand.json`, then run the `georeference` pipeline to produce `map/work/map.tif`. See [`georeference/README.md`](../georeference/README.md#adding-a-new-atlas).
 2. **Configure building extraction (`buildings/`):** Create `atlases/<city>/buildings/config.json` pointing to `../map/work/map.tif` (see [Somerville's](somerville/buildings/config.json) or [Eau Claire's](eau-claire/buildings/config.json) for examples). Set `origin_x` and `origin_y` to the top-left corner of `map.tif` in its CRS.
-3. **Trace and tune colors:** Run `python -m sanborn build atlases/<city>/buildings`, then inspect sample areas with `view` and `missed`. If colors are paler or darker than Cambridge's, tune `colors` (and optionally `join_unwalled_parts`) in `config.json`, clear `buildings/work/`, and rebuild. See [`sanborn/README.md`](../sanborn/README.md).
+3. **Trace and tune colors:** Run `python -m buildings build atlases/<city>/buildings`, then inspect sample areas with `view` and `missed`. If colors are paler or darker than Cambridge's, tune `colors` (and optionally `join_unwalled_parts`) in `config.json`, clear `buildings/work/`, and rebuild. See [`buildings/README.md`](../buildings/README.md).
 4. **Check story numbers:** Compare network predictions against the map. If the atlas's lettering style differs significantly, add labeled examples to `models/number_reader/labels/` and retrain. Use `review` and `answer` to fill in missed or uncertain parts, then re-run `assemble` and `export`.
 5. **Add to the public site (`website/`):** Create `atlases/<city>/website/` with `about.json` and the HTML summary fragments, then run `python -m website build`. See [`website/README.md`](../website/README.md).

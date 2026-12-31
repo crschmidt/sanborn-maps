@@ -53,7 +53,7 @@ Automatic search placed **102 of 124** sheets and insets; the remaining 22 use m
 
 - Gray iron-clad buildings are not traced.
 - Printed height notes (`40' TO EAVES`), spires/towers, and `1=2` tall-story markers have not yet been applied, so churches and halls are under-estimated.
-- Some adjacent stables remain merged into one part, and a few small (< 100 m²) colored areas are missed (`python -m sanborn missed atlases/somerville/buildings`).
+- Some adjacent stables remain merged into one part, and a few small (< 100 m²) colored areas are missed (`python -m buildings missed atlases/somerville/buildings`).
 - Building positions inherit sheet alignment accuracy (sheets 111–114 are approximate).
 
 ## Rebuilding Locally
@@ -65,7 +65,7 @@ python -m georeference join atlases/somerville/map
 python -m georeference view atlases/somerville/map
 
 # 2. Trace buildings and export GeoJSON (~8 min)
-python -m sanborn build atlases/somerville/buildings
+python -m buildings build atlases/somerville/buildings
 
 # 3. Build and preview the 2D/3D site pages
 python -m website build somerville-1900

@@ -21,7 +21,7 @@ Sanborn maps were drawn at street-level detail for fire insurance underwriters: 
 The workflow is split into three independent stages:
 
 1. **Georeference and join (`georeference/`)** — Downloads scanned atlas sheets from the Library of Congress, aligns them against modern building footprints, streets, and parcels, corrects scan vignetting, and stitches them into a single 5 cm/pixel Cloud-Optimized GeoTIFF (`work/map.tif`). See the [georeference guide](georeference/README.md).
-2. **Trace buildings and read heights (`sanborn/`)** — Splits the joined GeoTIFF into building-safe windows, traces colored footprints and interior walls, reads story numbers with a shared convolutional neural network (`models/number_reader/`), applies manual corrections, and exports GeoJSON and web viewer data. See the [building extraction guide](sanborn/README.md).
+2. **Trace buildings and read heights (`buildings/`)** — Splits the joined GeoTIFF into building-safe windows, traces colored footprints and interior walls, reads story numbers with a shared convolutional neural network (`models/number_reader/`), applies manual corrections, and exports GeoJSON and web viewer data. See the [building extraction guide](buildings/README.md).
 3. **Publish (`website/` and `viewer/`)** — Packages each atlas's joined map, 2D outline overlay, and 3D model into a static website with zero frontend build step. See the [website guide](website/README.md) and [viewer guide](viewer/README.md).
 
 ## Repository Layout
@@ -29,7 +29,7 @@ The workflow is split into three independent stages:
 ```text
 sanborn-maps/
 ├── georeference/          # Stage 1: align and mosaic scanned sheets into a GeoTIFF
-├── sanborn/               # Stage 2: trace footprints, read story numbers, export GeoJSON
+├── buildings/             # Stage 2: trace footprints, read story numbers, export GeoJSON
 ├── website/               # Stage 3: static site generator for sanborn-maps.crschmidt.net
 ├── viewer/                # Shared browser code (COG reader, 2D map viewer, 3D Three.js viewer)
 ├── models/
@@ -38,7 +38,7 @@ sanborn-maps/
 │   ├── cambridge/
 │   ├── somerville/
 │   └── eau-claire/
-└── tests/                 # Unit tests organized by component (georeference, sanborn, website, viewer)
+└── tests/                 # Unit tests organized by component (georeference, buildings, website, viewer)
 ```
 
 Each atlas folder under [`atlases/`](atlases/README.md) keeps small source configs and outputs in Git (`config.json`, `atlas.json`, `data/`, `generated/`, `buildings.geojson`) and writes large intermediate files and GeoTIFFs into gitignored `work/` directories.
@@ -65,7 +65,7 @@ pip install -r requirements.txt
 To rebuild Cambridge's 3D buildings from its hosted 259 MB GeoTIFF (~20 minutes on a laptop):
 
 ```sh
-python -m sanborn build atlases/cambridge/buildings
+python -m buildings build atlases/cambridge/buildings
 ```
 
 To view Cambridge's 3D model locally:

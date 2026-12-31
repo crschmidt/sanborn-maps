@@ -5,12 +5,12 @@ import json
 import pytest
 from shapely.geometry import Polygon, box
 
-from sanborn import assemble
-from sanborn.assemble import PartFinder
-from sanborn.buildings import BuildingPart, Source
-from sanborn.city import City
-from sanborn.materials import Material
-from sanborn.stories import Stories
+from buildings import assemble
+from buildings.assemble import PartFinder
+from buildings.buildings import BuildingPart, Source
+from buildings.city import City
+from buildings.materials import Material
+from buildings.stories import Stories
 
 
 @pytest.fixture

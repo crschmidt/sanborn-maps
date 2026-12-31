@@ -7,8 +7,8 @@ import pytest
 import rasterio
 from rasterio.transform import from_origin
 
-from sanborn.city import City, save_json_rows
-from sanborn.colors import CAMBRIDGE, ColorLimits
+from buildings.city import City, save_json_rows
+from buildings.colors import CAMBRIDGE, ColorLimits
 
 SETTINGS = {
     "name": "Testville, 1900",

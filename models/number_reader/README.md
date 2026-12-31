@@ -1,6 +1,6 @@
 # Story-Number Reader Model
 
-This folder holds the shared PyTorch neural networks and training datasets used by [`sanborn/reader.py`](../../sanborn/reader.py) to read hand-lettered story numbers (such as `2`, `2½`, `3B`, or `none` for non-number ink) from Sanborn maps.
+This folder holds the shared PyTorch neural networks and training datasets used by [`buildings/reader.py`](../../buildings/reader.py) to read hand-lettered story numbers (such as `2`, `2½`, `3B`, or `none` for non-number ink) from Sanborn maps.
 
 ## Contents
 
@@ -24,7 +24,7 @@ Each `.npz` file in `labels/` stores aligned NumPy arrays with one entry per can
 | `part_area` | Area of the enclosing building part in square pixels. |
 | `part` | Identifier for the building part so all crops from one part stay in the same train/validation split. |
 
-Training automatically loads every `.npz` file in `labels/`. The `sanborn figures` step extracts all fields except `label` and `part` names, though there is not yet a dedicated CLI tool for authoring new label files.
+Training automatically loads every `.npz` file in `labels/`. The `buildings figures` step extracts all fields except `label` and `part` names, though there is not yet a dedicated CLI tool for authoring new label files.
 
 ## Training and Evaluation
 
@@ -32,10 +32,10 @@ Run from the repository root (uses Apple Silicon MPS automatically if available,
 
 ```sh
 # Fixed-seed 80/20 holdout check: trains on 80% of parts and evaluates on the remaining 20%
-python -m sanborn test-training
+python -m buildings test-training
 
 # Retrains both ensemble members and overwrites network1.pt and network2.pt
-python -m sanborn train
+python -m buildings train
 ```
 
 Because training uses random initialization and augmentation (rotations so numbers can be read at any orientation), retraining produces slightly different weights.

@@ -57,7 +57,7 @@ Create `atlases/<city>/website/` with:
 | `city`, `state`, `year` | Display title components. |
 | `summary` | One-sentence description for the home page card and overview header. |
 | `map` | Relative path from `atlases/<city>/` to the `georeference` folder (typically `"map"`). |
-| `buildings` | Relative path to the `sanborn` folder (typically `"buildings"`). Omit if no 3D model exists. |
+| `buildings` | Relative path to the `buildings` folder (typically `"buildings"`). Omit if no 3D model exists. |
 | `closeup` | `{"longitude", "latitude", "alt"}` for the full-resolution preview crop on the overview page. |
 | `example` | `{"name", "longitude", "latitude"}` used to generate the sample `gdal_translate` command. |
 | `start` | *(Optional)* `{"longitude", "latitude"}` where `/<slug>/map/` opens (recommended for atlases with blank gaps in the middle). |

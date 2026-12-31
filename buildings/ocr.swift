@@ -1,6 +1,6 @@
 // Reads the lettering in a folder of images, using the text recognition built into macOS.
 //
-//     swift sanborn/ocr.swift atlases/cambridge/buildings/work/notes > atlases/cambridge/buildings/work/notes/text.tsv
+//     swift buildings/ocr.swift atlases/cambridge/buildings/work/notes > atlases/cambridge/buildings/work/notes/text.tsv
 //
 // Every .jpg is read four times, a quarter turn apart, because the map's lettering runs in every
 // direction. Each line of the output is one piece of text: the file, how far it was turned, how

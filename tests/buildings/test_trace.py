@@ -4,9 +4,9 @@ import cv2
 import numpy as np
 from shapely.geometry import box
 
-from sanborn.colors import ColorLimits
-from sanborn.materials import Material
-from sanborn.trace import trace_image
+from buildings.colors import ColorLimits
+from buildings.materials import Material
+from buildings.trace import trace_image
 
 PAPER = (240, 232, 214)
 YELLOW = (244, 214, 96)
