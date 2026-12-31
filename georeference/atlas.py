@@ -62,10 +62,15 @@ class Join:
 class Atlas:
     """One atlas's folder.
 
+    Three files are written by hand:
+
     - ``atlas.json`` says which library item to use, and what to match it to.
-    - ``pages.json`` lists the scans. The ``download`` command writes it.
     - ``key_map.json`` has positions read by eye from the atlas's key map.
-    - ``by_hand.json`` has the other things that a person had to point out.
+    - ``by_hand.json`` has the other things that had to be pointed out by eye.
+
+    The commands write the rest, in ``generated``:
+
+    - ``pages.json`` lists the scans. The ``download`` command writes it.
     - ``rough.json`` says about where each sheet goes. The ``find`` command writes it.
     - ``placements.json`` and ``matches.csv`` say exactly where. The ``fit`` command writes them.
     - ``areas.tif`` says which sheet each point of the joined map comes from. The ``join`` command
@@ -104,24 +109,29 @@ class Atlas:
         return self.folder / "work"
 
     @property
+    def generated(self) -> Path:
+        """Results that are small enough to keep in Git. The commands can write them all again."""
+        return self.folder / "generated"
+
+    @property
     def scans(self) -> Path:
         return self.work / "scans"
 
     @property
     def rough_file(self) -> Path:
-        return self.folder / "rough.json"
+        return self.generated / "rough.json"
 
     @property
     def placements_file(self) -> Path:
-        return self.folder / "placements.json"
+        return self.generated / "placements.json"
 
     @property
     def matches_file(self) -> Path:
-        return self.folder / "matches.csv"
+        return self.generated / "matches.csv"
 
     @property
     def areas_file(self) -> Path:
-        return self.folder / "areas.tif"
+        return self.generated / "areas.tif"
 
     @property
     def map_file(self) -> Path:
@@ -131,7 +141,7 @@ class Atlas:
 
     @property
     def _page_list(self) -> Path:
-        return self.folder / "pages.json"
+        return self.generated / "pages.json"
 
     def has_page_list(self) -> bool:
         return self._page_list.exists()
@@ -141,6 +151,7 @@ class Atlas:
 
     def save_pages(self, pages: list[Page]) -> None:
         text = json.dumps([asdict(page) for page in pages], indent=1)
+        self.generated.mkdir(exist_ok=True)
         self._page_list.write_text(text + "\n", encoding="utf-8")
 
     def scan(self, page: Page) -> Path:
@@ -174,6 +185,11 @@ class Atlas:
 
     def is_on_key_map(self, sheet: str) -> bool:
         return sheet in self._key_map["sheets"]
+
+    @property
+    def key_map_page(self) -> str:
+        """The name of the page that the key map is on."""
+        return self._key_map["page"]
 
     def key_map_position(self, sheet: str) -> np.ndarray:
         """The middle of a sheet's colored area on the key map, in scan pixels."""

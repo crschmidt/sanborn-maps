@@ -35,13 +35,26 @@ These are less certain than the numbers above:
 
 ## Files
 
+These were written by hand:
+
 | File | What it has |
 | --- | --- |
-| `pages.json` | The scans, from the library's catalog |
-| `key_map.json`, `by_hand.json` | Positions read by eye |
-| `rough.json` | About where each sheet goes, from the search |
-| `placements.json` | Each sheet's straight placement: `[east, north] = matrix × [x, y, 1]`, from scan pixels to meters in EPSG:26986 |
-| `matches.csv` | The matched points that the bend is worked out from |
-| `areas.tif` | Which sheet each half meter of the joined map comes from. The names are in its `SHEETS` tag, in order from 1. |
+| `atlas.json` | Which atlas this is, and where today's buildings, streets and parcels come from |
+| `key_map.json` | Where the index page shows each sheet, and 26 street corners on it |
+| `by_hand.json` | Points on the 22 sheets that the search can't place, and the outlines of the insets |
+
+Claude read the positions in the last two from the scans. No person has checked them one by one yet. `python -m georeference points somerville` makes a page for doing that.
+
+**These files can't make everything again yet.** From a clean start, `find` stops at sheet 113. One point in `by_hand.json`, a corner on Somerville Avenue that sheets 109 and 111 share, throws it off, because the two sheets draw that corner differently. Without that point, `find` puts 121 of the 124 sheets in exactly the same places as `rough.json`. After `fit`, sheets 108 to 114 end up as much as 9 m from where they are here, and it isn't clear which is right. On the map here, sheets 109 and 111 are about 10 m apart where they meet.
+
+The commands made these, in `generated/`. They are kept here because making them takes a while.
+
+| File | Made by | What it has |
+| --- | --- | --- |
+| `pages.json` | `download` | The scans, from the library's catalog |
+| `rough.json` | `find` | About where each sheet goes |
+| `placements.json` | `fit` | Each sheet's straight placement: `[east, north] = matrix × [x, y, 1]`, from scan pixels to meters in EPSG:26986 |
+| `matches.csv` | `fit` | The matched points that the bend is worked out from. The bend makes the straight placement more exact. |
+| `areas.tif` | `join` | Which sheet each half meter of the joined map comes from. The names are in its `SHEETS` tag, in order from 1. |
 
 Today's buildings come from the cities of [Somerville](https://github.com/crschmidt/open-somerville) and [Cambridge](https://github.com/burhanazeem/open-cambridge). The parcels are from [MassGIS](https://www.mass.gov/info-details/massgis-data-property-tax-parcels), through Open Somerville. The streets are © OpenStreetMap contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).

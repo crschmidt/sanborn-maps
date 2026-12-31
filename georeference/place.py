@@ -46,10 +46,18 @@ BEND_RADII = Radii(8, 10, 8)
 
 
 def find_atlas(atlas: Atlas, again: list[str]) -> None:
-    """Find roughly where the sheets go. Keeps earlier results, except for sheets to do again."""
+    """Find roughly where the sheets go. Keeps earlier results, except for sheets to do again.
+
+    Sheets that are placed by hand are always done again. It is quick, and one of them may depend
+    on another whose points have changed.
+    """
     sheets = read_sheets(atlas)
     placed = read_placements(atlas.rough_file) if atlas.rough_file.exists() else {}
-    placed = {name: place for name, place in placed.items() if name in sheets and name not in again}
+    placed = {
+        name: place
+        for name, place in placed.items()
+        if name in sheets and name not in again and not atlas.is_by_hand(name)
+    }
     placements = find_sheets(atlas, Reference.load(atlas), sheets, placed)
     save_placements(atlas.rough_file, placements)
 

@@ -20,7 +20,8 @@ python -m georeference view somerville
 | Command | What it does | Time for Somerville |
 | --- | --- | --- |
 | `download` | Downloads the scans from the Library of Congress: 119 pages, 961 MB | |
-| `find` | Finds about where each sheet goes, and writes `rough.json`. It keeps sheets that it found before. To find some again, name them: `find somerville 20 105b`. | 5 minutes |
+| `find` | Finds about where each sheet goes, and writes `rough.json`. It keeps sheets that it found before, but always does the ones in `by_hand.json` again. To find others again, name them: `find somerville 20 105b`. | 5 minutes |
+| `points` | Makes a page, `work/points.html`, that shows every position in `key_map.json` and `by_hand.json` on its scan, next to today's map of the same place. | 1 minute |
 | `fit` | Fits and bends all the sheets together. Writes `placements.json` and `matches.csv`. | 5 minutes |
 | `check` | Measures how far off the sheets are, with buildings that were hidden from the fit, and compares lot lines with today's parcels. Lists sheets that may have slid. | 5 to 15 minutes |
 | `join` | Evens out the paper color, cuts the sheets along the streets, and writes one map, `work/map.tif`, with 5 cm pixels. Writes `areas.tif`, which says which sheet each point comes from. | 6 minutes |
@@ -57,7 +58,7 @@ You need an atlas at the Library of Congress, and files of today's buildings and
 1. Make a folder with the three files below. [Somerville's](../somerville) are an example. In `by_hand.json`, start with only the insets and any sheets at another scale.
 2. Run `download`, and then `find`. It marks the sheets it isn't sure of with `CHECK THIS ONE`.
 3. Run `review` and look at every sheet. Some of the marked ones are right.
-4. For each sheet in the wrong place, draw it with `scan` and read off two or more street corners. Add them to `by_hand.json`, and run `find` again with those sheets' names. For Somerville that was 22 of 124. Use corners of streets that haven't been moved since: a new highway ramp can shift a corner by 10 m.
+4. For each sheet in the wrong place, draw it with `scan` and read off two or more street corners. Add them to `by_hand.json`, and run `find` again. Then run `points`, and check that every cross is on the same place in both pictures. For Somerville that was 22 of 124. Use corners of streets that haven't been moved since: a new highway ramp can shift a corner by 10 m.
 5. Run `fit`, `check` and `draw`. Look closely at the sheets with large errors, few tests, or a place in the lists of sheets that may have slid. Repeat step 4 for any that are wrong.
 6. Run `join`, and look over the map with `view`.
 
@@ -65,8 +66,10 @@ To trace the buildings on it as well, give the folder a `config.json` like [Camb
 
 ### The files
 
+You write three files:
+
 - **`atlas.json`** names the library item, the coordinate system, and files of today's buildings (zipped shapefiles) and streets (in [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format). `parcels` is optional: a zipped shapefile of today's parcels. See below for when to use it. The file also gives the scale, in meters for each scan pixel.
-- **`key_map.json`** has positions read by eye from the page that shows how the sheets fit together. `corners` are a dozen or more street corners, with today's street names. `sheets` gives the middle of each sheet's colored area. All are in pixels of the full-size scan.
+- **`key_map.json`** has positions read by eye from the page that shows how the sheets fit together. `page` is that page's name in `pages.json`. `corners` are a dozen or more street corners, with today's street names. `sheets` gives the middle of each sheet's colored area. All are in pixels of the full-size scan.
 - **`by_hand.json`** has the exceptions. It has six parts, and any of them can be empty:
   - `corners` has street corners for sheets that the search can't place, usually because everything on them has been rebuilt. They need two or more. Where a street is gone, give the `ground` position instead of `streets`.
   - `buildings` has points on buildings that still stand, such as a porch corner, for sheets where too few are left for `fit` to match. `ground` is the same point on today's outline, in the atlas's coordinate system. In a row of similar houses, compare the street numbers, because the whole row can fit almost as well one lot over.
@@ -74,6 +77,8 @@ To trace the buildings on it as well, give the folder a `config.json` like [Camb
   - `insets` outlines the parts of a page that show other ground. An inset on sheet 73 is called 73b, and is placed like a sheet.
   - `scales` has sheets drawn at another scale. 2 means that a pixel covers twice as many meters.
   - `newer` has pairs of sheets where the first is a later drawing of ground that the second also shows. The map shows the first.
+
+The commands write everything else. What is small enough to keep in Git goes in `generated/`, and the scans, the map and other large files go in `work/`, which Git ignores. Don't edit `generated/`. To make sure your three files are enough to make all of it again, copy only them to a new folder and run the commands there.
 
 **Parcels help, but you can do without them.** They place sheets where few houses still stand, because lots change less than houses do. Massachusetts publishes them for every town, but other places may not. Without them, everything still runs, and sheets like those need more points by hand.
 

@@ -12,6 +12,7 @@ from .join import join_atlas
 from .library_of_congress import download_atlas
 from .look import draw_close, draw_review, draw_scan
 from .place import find_atlas, fit_atlas
+from .points import draw_points
 from .view import view_atlas
 
 
@@ -36,6 +37,7 @@ def main() -> None:
     find.add_argument("again", nargs="*", metavar="SHEET", help="a sheet to find again")
     review = add("review", draw_review, "draw where the sheets were found, twelve to a picture")
     review.add_argument("names", nargs="*", metavar="SHEET", help="only draw these")
+    add("points", draw_points, "make a page to check the positions that were read by eye")
     add("fit", fit_atlas, "match, fit and bend all the sheets, once they have been found")
     add("check", check_atlas, "measure how far off the sheets are, and look for any that slid")
     add("draw", draw_atlas, "draw the placed sheets under today's buildings")

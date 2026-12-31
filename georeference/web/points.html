@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Positions read by eye</title>
+    <style>
+      body {
+        margin: 0 auto;
+        padding: 24px 24px 120px;
+        max-width: 1840px;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #1d1b18;
+        background: #f6f3ec;
+      }
+      p {
+        max-width: 70ch;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
+        gap: 16px;
+      }
+      article {
+        padding: 12px;
+        background: #fff;
+        border: 1px solid #cfc8b8;
+      }
+      article.wrong {
+        outline: 4px solid #c00000;
+      }
+      h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      article p {
+        margin: 6px 0 0;
+      }
+      .pictures {
+        display: flex;
+        gap: 8px;
+      }
+      figure {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+      }
+      img {
+        display: block;
+        width: 100%;
+      }
+      .wide {
+        overflow: auto;
+        max-height: 85vh;
+        border: 1px solid #cfc8b8;
+      }
+      .wide img {
+        width: auto;
+      }
+      label {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 36px;
+      }
+      #found {
+        position: fixed;
+        inset: auto 0 0;
+        padding: 10px 24px;
+        background: #1d1b18;
+        color: #fff;
+      }
+      #found button {
+        margin-left: 12px;
+        padding: 6px 12px;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Positions read by eye</h1>
+    <p>{title}</p>
+    <p>
+      The red cross marks the point. What is under it should be the same place in both pictures.
+      North is up. Today's buildings are blue, parcels are pink, and the middles of streets are
+      green. Tick any that look wrong, and copy the list at the bottom.
+    </p>
+    <nav>
+      <a href="#corners">Street corners</a>
+      <a href="#houses">Houses</a>
+      <a href="#joins">Shared places</a>
+      <a href="#key-map-corners">Key map corners</a>
+      <a href="#key-map">Key map sheets</a>
+      <a href="#insets">Insets</a>
+    </nav>
+
+    <h2 id="corners">Street corners on sheets</h2>
+    <p>
+      The cross should be where the middles of the two streets meet. Distances are how far apart the
+      two crosses are on the finished map. A large one may be a wrong reading, or a street that has
+      moved.
+    </p>
+    <div class="cards"><!-- corners --></div>
+
+    <h2 id="houses">Houses that still stand</h2>
+    <p>The cross should be on the same part of the same house.</p>
+    <div class="cards"><!-- houses --></div>
+
+    <h2 id="joins">Places that two sheets share</h2>
+    <p>Both pictures are from 1900. The cross should be on the same thing.</p>
+    <div class="cards"><!-- joins --></div>
+
+    <h2 id="key-map-corners">Street corners on the key map</h2>
+    <p>
+      These only tell the search about where to look, so being some meters off doesn't matter here.
+    </p>
+    <div class="cards"><!-- key-map-corners --></div>
+
+    <h2 id="key-map">Sheets on the key map</h2>
+    <p>
+      Each red dot should be near the middle of the colored area with the same number. Scroll to see
+      all of it.
+    </p>
+    <div class="wide"><!-- key-map --></div>
+
+    <h2 id="insets">Insets</h2>
+    <p>The red outline should follow the edge of the inset.</p>
+    <div class="cards"><!-- insets --></div>
+
+    <div id="found" hidden>
+      <span id="count"></span>
+      <button type="button">Copy the list</button>
+    </div>
+    <script>
+      const found = document.querySelector("#found");
+      const copy = found.querySelector("button");
+      const wrong = () =>
+        [...document.querySelectorAll("article.wrong")].map(
+          (card) => `${card.dataset.number}. ${card.querySelector("h3").textContent}`,
+        );
+
+      document.querySelectorAll("article").forEach((card, index) => {
+        card.dataset.number = index + 1;
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        label.append(box, `Looks wrong (number ${index + 1})`);
+        box.addEventListener("change", () => {
+          card.classList.toggle("wrong", box.checked);
+          const count = wrong().length;
+          document.querySelector("#count").textContent = `${count} marked as wrong`;
+          copy.textContent = "Copy the list";
+          found.hidden = count === 0;
+        });
+        card.append(label);
+      });
+      copy.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(wrong().join("\n"));
+        copy.textContent = "Copied";
+      });
+    </script>
+  </body>
+</html>

@@ -6,8 +6,8 @@ import cv2
 import numpy as np
 import pytest
 
-from georeference import search
-from georeference.atlas import Atlas
+from georeference import place, search
+from georeference.atlas import Atlas, Page
 from georeference.fit import fit_placements
 from georeference.ground import Placement
 from georeference.matches import BUILDING, JOIN, distance, matches_by_hand
@@ -46,10 +46,12 @@ def atlas(tmp_path):
         "scales": {"2": 2},
         "newer": [],
     }
-    files = {"atlas": settings, "pages": pages, "key_map": key_map, "by_hand": by_hand}
+    files = {"atlas": settings, "key_map": key_map, "by_hand": by_hand}
     for name, content in files.items():
         (tmp_path / f"{name}.json").write_text(json.dumps(content), encoding="utf-8")
-    return Atlas.load(tmp_path)
+    atlas = Atlas.load(tmp_path)
+    atlas.save_pages([Page(**page) for page in pages])
+    return atlas
 
 
 def test_a_sheet_that_the_key_map_lacks_is_still_placed(atlas):
@@ -116,3 +118,20 @@ def test_a_sheet_joined_to_an_unclear_one_waits_for_it(atlas, monkeypatch):
     found = find_sheets(atlas, Reference([], []), dict.fromkeys(["1", "2"]), {})
     joined = found["2"].to_ground(np.array([300, 500]))
     assert joined == pytest.approx(there.to_ground(np.array([2700, 500])), abs=0.01)
+
+
+def test_find_places_sheets_by_hand_again(atlas, monkeypatch):
+    """Their points may have changed, or those of a sheet that they are joined to."""
+    anywhere = Placement.from_middle(np.zeros(2), 0, SCALE, np.zeros(2))
+    place.save_placements(atlas.rough_file, {"1": anywhere, "1b": anywhere, "2": anywhere})
+    kept = []
+
+    def find_sheets(atlas, reference, sheets, placed):
+        kept.extend(placed)
+        return placed
+
+    monkeypatch.setattr(place, "read_sheets", lambda atlas: dict.fromkeys(atlas.sheet_names()))
+    monkeypatch.setattr(place.Reference, "load", lambda atlas: None)
+    monkeypatch.setattr(place, "find_sheets", find_sheets)
+    place.find_atlas(atlas, [])
+    assert kept == ["1b"]

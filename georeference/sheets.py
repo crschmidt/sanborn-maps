@@ -128,7 +128,11 @@ def _read_pictures(atlas: Atlas, name: str) -> tuple[np.ndarray, np.ndarray]:
     scan = read_scan(atlas, name)
     paint, ink = _shrink(find_paint(scan)), _shrink(find_ink(scan))
     file.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(file, settings=settings, paint=paint, ink=ink)
+    # An inset's page is also read for the main sheet, maybe at the same moment, so the file only
+    # gets its real name once it is whole.
+    unfinished = file.with_name(f"{name}.part.npz")
+    np.savez_compressed(unfinished, settings=settings, paint=paint, ink=ink)
+    unfinished.replace(file)
     return paint, ink
 
 
