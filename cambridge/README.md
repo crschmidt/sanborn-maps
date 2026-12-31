@@ -54,7 +54,7 @@ These are approximate and measured to the outside of the walls. All stories mean
 
 **Water.** The tint along the Charles and around ponds is close to the pale blue of stone buildings. A real building has an inked outline, so `assemble.py` drops any part with ink on less than 30% of its edge, and any blue paler than the stone color.
 
-**Paper stains.** Stained paper looks tan, the color for fireproof. A few stains and specks were first marked as fireproof buildings. They are listed under `drop` and `wood` in `data/fixes.json`.
+**Paper stains.** Stained paper looks tan, the color for fireproof. A few stains and specks were first marked as fireproof buildings. They are listed as `remove` and `set_wood` in `data/fixes.json`.
 
 **Pale green and pale blue.** The first color rule missed these, along with several stone buildings. `plan.py` has a second, looser rule for them.
 
@@ -76,16 +76,16 @@ These are approximate and measured to the outside of the walls. All stories mean
 
 ## The data folder
 
-Points are in map pixels from the top left, not part numbers, so they still work if the tracing changes.
+Corrections are tied to a point, in map pixels from the top left, and not to a part number. So they still work if the tracing changes.
 
 | File | Contents |
 | --- | --- |
 | `labels.npz` | 3,029 crops of ink with what each one is, used to train the reader. Claude read them from the map. |
 | `reader1.pt`, `reader2.pt` | The trained networks. Their scores are averaged. |
-| `eye_answers.json` | Stories read by eye. These win over the network. |
-| `heights.json` | Heights written on the map: `eaves` or `tower` in feet, or `["2","as","1"]` for “1=2” |
-| `towers.json` | Corners of towers and spires, with wall and top heights in feet |
-| `fixes.json` | Single corrections: parts to drop, trim or recolor |
-| `cuts.json` | Walls the tracing missed, added by hand |
+| `stories_by_eye.json` | Stories read by eye. These win over the network. `null` means there is no number. |
+| `height_notes.json` | Heights written on the map: `wall_ft`, or `spire_ft` to the tip. “1=2” is `"stories": "1", "as_tall_as": "2"`. |
+| `towers.json` | Corners of towers and spires, with the heights of the walls and the tip in feet |
+| `fixes.json` | Single corrections: parts to remove, trim, recolor or set to one story |
+| `extra_walls.json` | Walls the tracing missed, added by hand |
 
-`python ../tools/train.py --test` trains without a fifth of the labeled building parts, then reads those. In our run it got 363 of 381 numbers right (95%). `python ../tools/train.py` replaces the two networks. A new pair will give slightly different results.
+`python -m sanborn test-training cambridge` trains without a fifth of the labeled building parts, then reads those. In our run it got 363 of 381 numbers right (95%). `python -m sanborn train cambridge` replaces the two networks. A new pair will give slightly different results.

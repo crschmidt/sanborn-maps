@@ -1,0 +1,92 @@
+"""The command line: ``python -m sanborn COMMAND CITY``."""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Callable
+
+from .assemble import assemble_city
+from .city import City
+from .export import export_city
+from .figures import find_city_figures
+from .measure import measure_city
+from .notes import collect_notes, crop_buildings
+from .plan import plan_city
+from .reader import read_city, test_training, train_readers
+from .review import draw_view, list_missed, make_review_sheets, save_answers
+from .trace import trace_city
+
+STEPS: dict[str, tuple[Callable[[City], None], str]] = {
+    "plan": (plan_city, "1. split the map into windows that never cut a building"),
+    "trace": (trace_city, "2. outline every building part (the slow step)"),
+    "measure": (measure_city, "3. check how much of each outline is inked"),
+    "figures": (find_city_figures, "4. cut out the ink that might be a story number"),
+    "read": (read_city, "5. read the story numbers"),
+    "assemble": (assemble_city, "6. combine outlines, numbers and corrections"),
+    "export": (export_city, "7. write the GeoJSON, totals and web data"),
+}
+OTHER_COMMANDS: dict[str, tuple[Callable[[City], None], str]] = {
+    "train": (train_readers, "train the number reader on data/labels.npz"),
+    "test-training": (test_training, "train on part of the labels and test on the rest"),
+    "crop-notes": (crop_buildings, "cut out large buildings, to search for written heights"),
+    "collect-notes": (collect_notes, "list the written heights that ocr.swift found"),
+    "missed": (list_missed, "list areas of building color that nothing covers"),
+}
+# The file or folder each step leaves behind. `build` skips the steps that are already done.
+FINISHED_FILES = {"plan": "plan.pkl", "measure": "appearance.pkl", "read": "readings.npz"}
+
+
+def build(city: City) -> None:
+    """Run every step, skipping work that is already done."""
+    city.download_map()
+    for name, (step, _) in STEPS.items():
+        finished = FINISHED_FILES.get(name)
+        if finished and (city.work / finished).exists():
+            print(f"{name}: already done")
+            continue
+        print(f"{name}:")
+        step(city)
+
+
+def _parse_arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="python -m sanborn", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    def add(name: str, summary: str) -> argparse.ArgumentParser:
+        command = commands.add_parser(name, help=summary, description=summary)
+        command.add_argument("city", type=City.load, help="the city's folder, such as cambridge")
+        return command
+
+    add("build", "run steps 1 to 7, skipping any that are done")
+    for name, (_, summary) in (STEPS | OTHER_COMMANDS).items():
+        add(name, summary)
+    review = add("review", "draw sheets of parts whose number is missing or doubtful")
+    review.add_argument("--min-area", type=float, default=14, metavar="M2", help="default: 14")
+    answer = add("answer", "save story numbers read from a review sheet")
+    answer.add_argument("sheet", type=int)
+    answer.add_argument("answers", nargs="+", metavar="CROP=STORIES", help="12=2.5B or 12=none")
+    view = add("view", "draw the outlines over part of the map")
+    for name in ("x", "y", "width"):
+        view.add_argument(name, type=float, help="meters, from the map's top left corner")
+    return parser.parse_args()
+
+
+def main() -> None:
+    arguments = _parse_arguments()
+    city: City = arguments.city
+    match arguments.command:
+        case "build":
+            build(city)
+        case "review":
+            make_review_sheets(city, arguments.min_area)
+        case "answer":
+            save_answers(city, arguments.sheet, arguments.answers)
+        case "view":
+            draw_view(city, arguments.x, arguments.y, arguments.width)
+        case command:
+            step, _ = (STEPS | OTHER_COMMANDS)[command]
+            step(city)
+
+
+if __name__ == "__main__":
+    main()

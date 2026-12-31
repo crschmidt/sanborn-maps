@@ -1,0 +1,4 @@
+work/
+*.json
+cambridge/web/cog.mjs
+*.md

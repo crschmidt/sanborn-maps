@@ -1,0 +1,18 @@
+[project]
+name = "sanborn-maps"
+version = "1.0"
+description = "Turn scanned Sanborn fire insurance maps into 3D buildings"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "C90"]
+ignore = ["B905"]  # zip() without strict=
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

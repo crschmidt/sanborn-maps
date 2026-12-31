@@ -9,40 +9,75 @@ Tools that turn a scanned Sanborn fire insurance atlas into building outlines wi
 
 Sanborn maps color each building by material and write the number of stories in a corner. The tools need the sheets already joined into one georeferenced GeoTIFF.
 
-| Step | Script | What it does |
+The code is in [`sanborn/`](sanborn). Each step is one module, and `python -m sanborn build` runs them in order.
+
+| Step | Module | What it does |
 | --- | --- | --- |
-| 1 | `plan.py` | Finds colored areas on a coarse copy and splits the map into work windows that never cut a building. |
-| 2 | `run_trace.py` (`trace.py`, `walls.py`) | Traces each colored shape at full resolution with OpenCV, splits it along inked walls, closes gaps in broken wall lines, then fits straight walls. |
-| 3 | `inkedge.py` | Measures how much of each outline is inked. Water tint and paper stains have little. |
-| 4 | `clusters.py` (`glyphs.py`) | Cuts out every cluster of ink inside a building that might be a number. |
-| 5 | `predict.py` (`reader.py`, `train.py`) | A small neural network (CNN) trained on this atlas says which number each cluster is, or that it isn’t one. |
-| 6 | `assemble.py` | Removes stains and duplicates, applies readings and corrections made by eye, and works out heights. |
-| 7 | `export.py` | Writes the GeoJSON, the totals by material and the data for the web page. |
+| 1. `plan` | `plan.py` | Finds colored areas on a coarse copy and splits the map into windows that never cut a building. |
+| 2. `trace` | `trace.py` | Outlines every building part at full resolution. It uses the five modules below. |
+| 3. `measure` | `measure.py` | Measures how much of each outline is inked. Water tint and paper stains have little. |
+| 4. `figures` | `figures.py` | Cuts out every cluster of ink inside a building that might be a number. |
+| 5. `read` | `reader.py` | A small neural network (CNN) trained on this atlas says which number each cluster is, or that it isn’t one. |
+| 6. `assemble` | `assemble.py` | Removes stains and duplicates, applies readings and corrections made by eye, and works out heights. |
+| 7. `export` | `export.py` | Writes the GeoJSON, the totals by material and the data for the web page. |
 
-`build.sh` runs them all. These help with checking:
+Tracing works from color to walls:
 
-- `review.py` draws sheets of doubtful parts and saves what you read on them.
-- `notes_crop.py`, `ocr.swift` and `notes.py` find lettering such as “SPIRE 120'” or “30' TO EAVES”. `ocr.swift` uses the text recognition built into macOS.
-- `look.py` draws outlines over the map. `missed.py` lists colored areas nothing covers.
+| Module | What it does |
+| --- | --- |
+| `colors.py` | Sorts pixels into ink, bare paper and the five building colors |
+| `footprints.py` | Decides which pixels belong to buildings |
+| `partitions.py` | Finds the walls inside buildings and closes gaps in broken wall lines |
+| `regions.py` | Splits the buildings along those walls and merges slivers |
+| `walls.py` | Turns pixel edges into straight walls and sharp corners |
+
+The numbers that control a step are named at the top of its module. Most are in pixels of 5 cm.
 
 ## Rebuild Cambridge
 
-This needs Python 3.13 and about 2 GB of disk space, and took about 20 minutes on a busy Mac laptop. It downloads the 259 MB map.
+This needs Python 3.13 and about 2 GB of disk space. It took about 20 minutes on a busy Mac laptop. It downloads the 259 MB map.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-cd cambridge
-PYTHON=../.venv/bin/python ../tools/build.sh
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m sanborn build cambridge
 ```
 
-To look at the page, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory web` and open http://127.0.0.1:8000/.
+`build` skips steps that are done. To redo one, run it by name, such as `python -m sanborn assemble cambridge`, and then the steps after it. To trace again after changing the tracing, delete `cambridge/work` except for `map.tif`.
+
+To look at the page, run `python -m http.server 8000 --bind 127.0.0.1 --directory cambridge/web` and open http://127.0.0.1:8000/.
+
+## Check and correct
+
+Run `python -m sanborn COMMAND cambridge`, or add `--help` to see the options.
+
+| Command | What it does |
+| --- | --- |
+| `review` | Draws numbered sheets of parts whose number is missing or doubtful |
+| `answer` | Saves what you read on a sheet. `answer cambridge 0 12=2.5B 13=none` is for crops 12 and 13 of sheet 0. |
+| `view` | Draws the outlines over part of the map |
+| `missed` | Lists areas of building color that nothing covers |
+| `crop-notes`, `collect-notes` | Find lettering such as “SPIRE 120'” or “30' TO EAVES”. Between the two, run [`ocr.swift`](sanborn/ocr.swift), which needs a Mac. |
+| `train`, `test-training` | Train the number reader, or measure how well training works |
 
 ## Another city
 
-Make a folder beside `cambridge` with a `config.json` like [Cambridge’s](cambridge/config.json), and copy `reader1.pt` and `reader2.pt` into its `data` folder. Then run `build.sh`, and correct what it gets wrong with `review.py`.
+Make a folder beside `cambridge` with a `config.json` like [Cambridge’s](cambridge/config.json), and copy `reader1.pt` and `reader2.pt` into its `data` folder. Copy the web page too, if you want one. Then run `build`, and correct what it gets wrong with `review` and `answer`.
 
-This has only been tried on Cambridge. Colors, lettering and scan resolution vary, so expect to adjust the color limits in `trace.py` and to train the reader on labels from the new atlas. Sizes in pixels assume about 5 cm per pixel.
+This has only been tried on Cambridge. Colors, lettering and scan resolution vary, so expect to adjust the color limits in `colors.py` and to train the reader on labels from the new atlas.
+
+## Change the code
+
+```sh
+pip install -r requirements-dev.txt
+python -m pytest
+ruff check . && ruff format .
+node --test tests/web/*.test.mjs
+npx prettier --write cambridge/web tests/web
+```
+
+The web page has no build step. `cambridge/web/js/app.js` starts it and connects the other modules.
 
 ## License
 
