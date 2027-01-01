@@ -46,7 +46,7 @@ Some buildings still take a height such as `6'` for a number of stories. The sma
 
 Not built: reading `9`, `12B` and heights in feet; telling a front number from a rear one; iron French roofs (`△`); iron buildings; tying corrections to the scans.
 
-**Heights in feet by machine didn't work.** macOS's text recognition, on tiles turned with their sheets and tilted five ways, got 8 of 40 right, and 12 wrong. It reads `4B` as 48 and drops the foot mark that would tell them apart. The printed heights are higher than our brick rule for downtown: 58 feet for `4B` where the rule says 50, and 84 for `6B` where it says 71.
+**Heights in feet by machine didn't work.** macOS's text recognition, on tiles turned with their sheets and tilted five ways, got 8 of 40 right, and 12 wrong. It reads `4B` as 48 and drops the foot mark that would tell them apart.
 
 ## What the legend says
 
@@ -93,7 +93,9 @@ Each volume's index page (scan `0000`) has a printed key. All eight give the sam
 
 ## Heights
 
-The present rule for brick makes `4B` 49 feet and `6B` 71 feet. In the blocks we looked at, the map prints about 46 to 64 feet for `4B`, and 68 to 86 for `6B`. The Exchange Building is `12B` and 135 feet, which is less for each story. So one rule won't fit, and printed heights should win.
+Claude read 361 printed heights by eye, in [printed-heights.json](printed-heights.json). The median is 53 feet for `4B`, 64 for `5B` and 76 for `6B`, where the rule by stories alone says 50, 60 and 71. An earlier, smaller look had suggested 58 and 84, which was too high. Large buildings are taller than small ones with the same number, so the rule now adds a little for size (`size_bonus`). That cut the average error from 5.8 to 5.0 feet. Buildings still vary a lot, and a printed height should win where there is one.
+
+**An idea for later:** once the program reads printed heights, adjust the estimates near them. In the sample, using printed heights within 50 m cut the error from 4.9 to 3.9 feet where there were any.
 
 In the four downtown blocks, the text recognition built into macOS found about half of the printed heights, and read about three in four of those right. Its mistakes are like `84'` as 24, `54'` as 57 and `48'` as 78. That is a good start for finding them, but not enough by itself.
 
