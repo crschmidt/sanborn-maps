@@ -271,6 +271,9 @@
         eye: () => "read by eye, by Claude",
         noted: () => "may be read or a guess: only the height's source is kept",
       };
+      // Most heights are estimates, and the map has nothing to check those against.
+      const isNeeded = (id) =>
+        id !== "height" || buildings[current].facts.stories_source === "noted";
       const storiesText = ({ stories, basement }) =>
         `${String(stories).replace(/\.5$/, "½").replace(/^0½/, "½")}${basement ? "B" : ""}`;
       const FIELDS = [
@@ -311,7 +314,9 @@
           value: ({ height_m }) =>
             `${Math.round(height_m * FEET_PER_METER)} ft (${height_m.toFixed(1)} m)`,
           why: ({ stories_source }) =>
-            stories_source === "noted" ? "printed on the map" : "estimated from the stories",
+            stories_source === "noted"
+              ? "printed on the map"
+              : "an estimate. Judge it only if the map prints a height",
           fix: () =>
             `<label>It is <input type="number" name="right_height_ft" min="1" step="any" /> ft</label>`,
         },
@@ -445,7 +450,7 @@
       async function save() {
         const answer = collect();
         const number = current;
-        const missing = FIELDS.filter(({ id }) => !answer[id]).map(({ name }) =>
+        const missing = FIELDS.filter(({ id }) => isNeeded(id) && !answer[id]).map(({ name }) =>
           name.toLowerCase(),
         );
         if (missing.length) {
@@ -496,7 +501,9 @@
         show(Math.max(current - 1, 0));
       };
       $("all-right").onclick = () => {
-        for (const { id } of FIELDS) answers[current][id] ??= "right";
+        for (const { id } of FIELDS) {
+          if (isNeeded(id)) answers[current][id] ??= "right";
+        }
         showVerdicts();
       };
       document.forms[0].onsubmit = (event) => {
