@@ -7,6 +7,7 @@ See [`atlases/README.md`](../README.md) for the shared folder layout, and [`geor
 ```text
 atlases/boston/
 ├── fetch_reference.py   # Downloads today's buildings, parcels and streets
+├── score_sample.py      # Scores the 3D model against downtown-sample.json
 ├── buildings/           # 3D model of downtown and South Boston
 ├── alarms/              # Fire alarm boxes
 ├── streets/             # Streets of volume 4
@@ -49,6 +50,13 @@ Pale brick needs a lower `paint_color` in volumes 1, 2, 3, 7 and 8. Some pages o
 ## Buildings
 
 `buildings/` has a 3D model of downtown and South Boston, with 61,816 building parts. [tracing-plan.md](tracing-plan.md) says how well it works, what is still wrong, and what is planned for the rest of the city.
+
+To score the model, run `python atlases/boston/score_sample.py`. Add `-v` to list the mistakes. It uses [downtown-sample.json](downtown-sample.json), which has:
+
+- **Places:** 300 building parts, read from the map by eye by Claude before seeing what the program had read. Half were drawn evenly from all the parts, and half by ground area. Each has its material, its stories as the map writes them, whether it has a French roof, and how good its outline was. Where the map gives no number, `stories` is empty. A part that covers several buildings lists them all.
+- **Squares:** 40 random squares of 60 m, with the buildings in them that weren't traced.
+
+Places are in pixels of the joined map, so this works after the buildings are traced again. The marks for outlines are only true for the trace of January 2027, and need another look after a new one. Don't train on these places, or choose settings with them.
 
 ## Other layers
 
