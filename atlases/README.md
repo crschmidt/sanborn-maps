@@ -87,6 +87,7 @@ Hand corrections are stored as map pixel coordinates (from the top-left corner o
 | `stories_by_eye.json` | Manual story readings (override CNN predictions; `null` means no number is present). |
 | `mansards_by_eye.json` | French roofs read by eye, such as `{"x": 1, "y": 2, "mansard": "iron 2"}`. Use `wood`, `iron`, `wood 2`, `iron 2`, or `null` if there isn't one. |
 | `height_notes.json` | Explicit heights from map text (`wall_ft`, `spire_ft`, or `"stories": "1", "as_tall_as": "2"` for `1=2`). |
+| `checks.json` | Answers from the `check` page: what was shown for a building, and whether its shape, type, stories, height and French roof are right. Only a record. Nothing reads it back into the model. |
 | `towers.json` | Polygon corners and wall/tip heights in feet for dashed-line towers and spires. |
 | `fixes.json` | Targeted edits to remove false positives (water, stains), trim, recolor, or force 1 story. |
 | `extra_walls.json` | Interior walls missed by automatic tracing. |

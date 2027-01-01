@@ -6,6 +6,7 @@ import argparse
 from collections.abc import Callable
 
 from .assemble import assemble_city
+from .check import check_city
 from .city import City
 from .export import export_city
 from .feet import read_feet, train_feet_reader
@@ -87,6 +88,12 @@ def _parse_arguments() -> argparse.Namespace:
     answer = add("answer", "save story numbers read from a review sheet")
     answer.add_argument("sheet", type=int)
     answer.add_argument("answers", nargs="+", metavar="CROP=STORIES", help="12=2.5B or 12=none")
+    check = add("check", "open a page for checking finished buildings by eye")
+    check.add_argument("--count", type=int, default=10, help="how many buildings (default: 10)")
+    check.add_argument("--min-area", type=float, default=14, metavar="M2", help="default: 14")
+    check.add_argument("--seed", type=int, default=1, help="another number picks other buildings")
+    check.add_argument("--port", type=int, default=8050, help="default: 8050")
+    check.add_argument("--no-open", action="store_true", help="don't open a browser")
     view = add("view", "draw the outlines over part of the map")
     for name in ("x", "y", "width"):
         view.add_argument(name, type=float, help="meters, from the map's top left corner")
@@ -107,6 +114,15 @@ def main() -> None:
             make_review_sheets(city, arguments.min_area)
         case "answer":
             save_answers(city, arguments.sheet, arguments.answers)
+        case "check":
+            check_city(
+                city,
+                arguments.count,
+                arguments.min_area,
+                arguments.seed,
+                arguments.port,
+                open_page=not arguments.no_open,
+            )
         case "view":
             draw_view(city, arguments.x, arguments.y, arguments.width)
         case command:

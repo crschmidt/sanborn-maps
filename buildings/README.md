@@ -77,6 +77,7 @@ Run `python -m buildings COMMAND atlases/<city>/buildings` (or pass `--help` for
 | Command | Purpose |
 | --- | --- |
 | `review` | Generates numbered contact sheets of building parts whose story number is missing or low-confidence (`--min-area`, default 14 m²). |
+| `check` | Opens a page that shows random finished buildings on the map, one at a time, beside their type, stories, height and French roof. You mark each as right or wrong. `--count`, `--min-area` and `--seed` choose the buildings. Answers are saved in `data/checks.json` and don't change the buildings. |
 | `answer CITY SHEET CROP=VAL ...` | Records manual readings from a review sheet into `data/stories_by_eye.json` (e.g., `answer atlases/cambridge/buildings 0 12=2.5B 13=1=3 14=none`). |
 | `view CITY X Y WIDTH` | Renders traced outlines over a square patch of the map (meters from top-left corner). |
 | `missed` | Lists contiguous areas of building color not covered by any traced polygon. |

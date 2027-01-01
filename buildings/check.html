@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Check buildings</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: light-dark(#f4f2ee, #1c1b19);
+        --card: light-dark(#fff, #292724);
+        --ink: light-dark(#211f1b, #f0ede6);
+        --soft: light-dark(#625d53, #b5aea1);
+        --line: light-dark(#d5d0c5, #49453e);
+        --right: light-dark(#1d6b3c, #7fd29d);
+        --wrong: light-dark(#a82a22, #ff9d92);
+        --unsure: light-dark(#7a5600, #ecc063);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        padding: 12px 16px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 18px;
+      }
+      #steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(400px, 1fr);
+        gap: 16px;
+        align-items: start;
+        padding: 0 16px 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      #tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        padding: 8px;
+      }
+      #stage {
+        aspect-ratio: 1;
+        max-height: calc(100vh - 130px);
+        margin: auto;
+        overflow: hidden;
+        background: #fff;
+      }
+      #map {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #map path {
+        fill: none;
+        stroke: #1746d1;
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+      #map path.chosen {
+        stroke: #e0201b;
+        stroke-width: 3;
+      }
+      #map.bare path {
+        display: none;
+      }
+      button,
+      input,
+      select {
+        min-height: 34px;
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--card);
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--soft);
+      }
+      :focus-visible {
+        outline: 3px solid #5b8cff;
+        outline-offset: 1px;
+      }
+      button[aria-pressed="true"],
+      #steps button[aria-current="true"] {
+        border-color: currentColor;
+        background: var(--ink);
+        color: var(--card);
+      }
+      #steps button {
+        min-width: 34px;
+        padding: 4px;
+      }
+      #steps button.done::after {
+        content: " ✓";
+      }
+      fieldset {
+        display: grid;
+        grid-template-columns: 68px minmax(0, 1fr) auto;
+        gap: 0 10px;
+        align-items: center;
+        margin: 0;
+        padding: 9px 14px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .name,
+      .why {
+        color: var(--soft);
+      }
+      .value {
+        display: block;
+        font-weight: 600;
+      }
+      .why {
+        display: block;
+        font-size: 13px;
+        line-height: 1.3;
+      }
+      .verdicts {
+        display: flex;
+        gap: 5px;
+      }
+      .verdicts button {
+        padding: 4px 8px;
+      }
+      .verdicts button[aria-pressed="true"] {
+        color: var(--card);
+      }
+      .verdicts button[value="right"][aria-pressed="true"] {
+        background: var(--right);
+      }
+      .verdicts button[value="wrong"][aria-pressed="true"] {
+        background: var(--wrong);
+      }
+      .verdicts button[value="unsure"][aria-pressed="true"] {
+        background: var(--unsure);
+      }
+      .fix {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        grid-column: 2 / -1;
+        margin-top: 8px;
+      }
+      .fix[hidden] {
+        display: none;
+      }
+      .fix input[type="checkbox"] {
+        min-height: 0;
+      }
+      .fix input[type="text"],
+      .fix input[type="number"] {
+        width: 110px;
+      }
+      #end {
+        padding: 12px 14px;
+      }
+      #note {
+        width: 100%;
+      }
+      #moves {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      #moves .main {
+        flex: 1;
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--card);
+        font-weight: 600;
+      }
+      #status {
+        min-height: 1.5em;
+        margin: 8px 0 0;
+        color: var(--soft);
+        font-size: 14px;
+      }
+      #status.bad {
+        color: var(--wrong);
+      }
+      a {
+        color: inherit;
+      }
+      @media (max-width: 800px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #stage {
+          max-height: 46vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="title">Loading…</h1>
+      <div id="steps" aria-label="Buildings"></div>
+      <span id="summary"></span>
+    </header>
+    <main hidden>
+      <div class="card">
+        <div id="tools">
+          <button data-view="0">Close</button>
+          <button data-view="1">Nearby</button>
+          <button data-view="2">Block</button>
+          <button id="outlines" aria-pressed="true">Outlines</button>
+          <button id="turn">Turn 90°</button>
+          <a id="today" target="_blank" rel="noreferrer">Google Maps today</a>
+        </div>
+        <div id="stage">
+          <svg id="map" role="img" aria-label="The building's outline on the map"></svg>
+        </div>
+      </div>
+      <form class="card" autocomplete="off">
+        <div id="fields"></div>
+        <div id="end">
+          <input id="note" type="text" placeholder="Note (optional)" aria-label="Note" />
+          <div id="moves">
+            <button type="button" id="back">Back</button>
+            <button type="submit" class="main">Save and next</button>
+            <button type="button" id="all-right">Rest is right</button>
+          </div>
+          <p id="status" role="status"></p>
+        </div>
+      </form>
+    </main>
+    <script type="module">
+      const FEET_PER_METER = 3.28084;
+      const $ = (id) => document.getElementById(id);
+      const data = await (await fetch("buildings")).json();
+      const { buildings } = data;
+      const answers = buildings.map(({ answer }) => answer ?? {});
+      const isDone = buildings.map(({ answer }) => Boolean(answer));
+      let current = Math.max(isDone.indexOf(false), 0);
+      let view = 0;
+      let turns = 0;
+
+      const SOURCES = {
+        read: ({ confidence }) =>
+          `read by the program, score ${confidence.toFixed(2)}${confidence < 0.8 ? " (doubtful)" : ""}`,
+        guess: () => "a guess: no number was found",
+        eye: () => "read by eye, by Claude",
+        noted: () => "may be read or a guess: only the height's source is kept",
+      };
+      const storiesText = ({ stories, basement }) =>
+        `${String(stories).replace(/\.5$/, "½").replace(/^0½/, "½")}${basement ? "B" : ""}`;
+      const FIELDS = [
+        {
+          id: "shape",
+          name: "Shape",
+          value: (facts) => `${facts.ground_sq_ft.toLocaleString()} sq ft of ground`,
+          why: () => "the red outline",
+          fix: () =>
+            data.shapeProblems
+              .map(
+                (name) =>
+                  `<label><input type="checkbox" name="shape_problems" value="${name}" /> ${name}</label>`,
+              )
+              .join(""),
+        },
+        {
+          id: "material",
+          name: "Type",
+          value: ({ material }) => material,
+          why: () => "from the color",
+          fix: () =>
+            `<label>It is <select name="right_material"><option value=""></option>${data.materials
+              .map((name) => `<option>${name}</option>`)
+              .join("")}</select></label>`,
+        },
+        {
+          id: "stories",
+          name: "Stories",
+          value: storiesText,
+          why: (facts) => SOURCES[facts.stories_source](facts),
+          fix: () =>
+            `<label>It is <input type="text" name="right_stories" placeholder="2.5B or 1=3" /></label>`,
+        },
+        {
+          id: "height",
+          name: "Height",
+          value: ({ height_m }) =>
+            `${Math.round(height_m * FEET_PER_METER)} ft (${height_m.toFixed(1)} m)`,
+          why: ({ stories_source }) =>
+            stories_source === "noted" ? "printed on the map" : "estimated from the stories",
+          fix: () =>
+            `<label>It is <input type="number" name="right_height_ft" min="1" step="any" /> ft</label>`,
+        },
+        {
+          id: "mansard",
+          name: "Mansard",
+          value: ({ mansard, mansard_stories }) =>
+            mansard
+              ? `Yes, ${mansard}${mansard_stories > 1 ? `, ${mansard_stories} stories` : ""}`
+              : "No",
+          why: () => "marked ∧ or △ on the map",
+          fix: null,
+        },
+      ];
+
+      function path(rings, className = "") {
+        const d = rings
+          .map((ring) => `M${ring.map((point) => point.join(" ")).join("L")}Z`)
+          .join("");
+        return `<path class="${className}" d="${d}" />`;
+      }
+
+      function drawMap() {
+        const { views, outline, neighbors } = buildings[current];
+        const [left, top, right, bottom] = views[view];
+        const [width, height] = [right - left, bottom - top];
+        const map = $("map");
+        map.setAttribute("viewBox", `${left} ${top} ${width} ${height}`);
+        map.innerHTML =
+          `<image href="map/${current}/${view}" x="${left}" y="${top}" width="${width}"` +
+          ` height="${height}" preserveAspectRatio="none" />` +
+          neighbors.map((rings) => path(rings)).join("") +
+          path(outline, "chosen");
+        map.style.transform = `rotate(${turns * 90}deg)`;
+        for (const button of document.querySelectorAll("[data-view]")) {
+          button.setAttribute("aria-pressed", Number(button.dataset.view) === view);
+        }
+      }
+
+      function drawField(field) {
+        const { facts } = buildings[current];
+        const verdicts = [
+          ["right", "Right"],
+          ["wrong", "Wrong"],
+          ["unsure", "Can't tell"],
+        ].map(
+          ([value, name]) =>
+            `<button type="button" data-field="${field.id}" value="${value}">${name}</button>`,
+        );
+        return `<fieldset aria-label="${field.name}">
+          <span class="name">${field.name}</span>
+          <span>
+            <span class="value">${field.value(facts)}</span>
+            <span class="why">${field.why(facts)}</span>
+          </span>
+          <span class="verdicts">${verdicts.join("")}</span>
+          ${field.fix ? `<div class="fix" id="fix-${field.id}">${field.fix()}</div>` : ""}
+        </fieldset>`;
+      }
+
+      function showVerdicts() {
+        for (const button of document.querySelectorAll("[data-field]")) {
+          const isChosen = answers[current][button.dataset.field] === button.value;
+          button.setAttribute("aria-pressed", isChosen);
+        }
+        for (const { id, fix } of FIELDS) {
+          if (fix) $(`fix-${id}`).hidden = answers[current][id] !== "wrong";
+        }
+      }
+
+      function showSteps() {
+        $("steps").innerHTML = buildings
+          .map(
+            (_, number) =>
+              `<button data-step="${number}" class="${isDone[number] ? "done" : ""}"
+                aria-current="${number === current}">${number + 1}</button>`,
+          )
+          .join("");
+        const count = isDone.filter(Boolean).length;
+        const scores = FIELDS.map(({ id, name }) => {
+          const judged = answers.filter(
+            (answer, number) => isDone[number] && ["right", "wrong"].includes(answer[id]),
+          );
+          const right = judged.filter((answer) => answer[id] === "right").length;
+          return `${name.toLowerCase()} ${right} of ${judged.length}`;
+        });
+        $("summary").textContent =
+          count === buildings.length
+            ? `All checked. Right: ${scores.join(", ")}`
+            : `${count} of ${buildings.length} checked`;
+      }
+
+      function show(number) {
+        current = number;
+        turns = 0;
+        const { facts, latitude, longitude } = buildings[current];
+        const answer = answers[current];
+        $("title").textContent = `${data.city}: building ${current + 1}`;
+        $("today").href = `https://www.google.com/maps?q=${latitude},${longitude}`;
+        $("fields").innerHTML = FIELDS.map(drawField).join("");
+        for (const name of ["right_material", "right_stories", "right_height_ft"]) {
+          document.querySelector(`[name=${name}]`).value = answer[name] ?? "";
+        }
+        for (const box of document.querySelectorAll("[name=shape_problems]")) {
+          box.checked = answer.shape_problems?.includes(box.value) ?? false;
+        }
+        $("note").value = answer.note ?? "";
+        say("");
+        drawMap();
+        showVerdicts();
+        showSteps();
+      }
+
+      function say(text, isBad = false) {
+        $("status").textContent = text;
+        $("status").classList.toggle("bad", isBad);
+      }
+
+      // Keeps what was typed, so that moving to another building and back doesn't lose it.
+      function collect() {
+        const form = new FormData(document.forms[0]);
+        const answer = answers[current];
+        for (const name of ["right_material", "right_stories", "right_height_ft"]) {
+          answer[name] = form.get(name);
+        }
+        answer.shape_problems = form.getAll("shape_problems");
+        answer.note = $("note").value;
+        return answer;
+      }
+
+      async function save() {
+        const answer = collect();
+        const number = current;
+        const missing = FIELDS.filter(({ id }) => !answer[id]).map(({ name }) =>
+          name.toLowerCase(),
+        );
+        if (missing.length) {
+          say(`Still to judge: ${missing.join(", ")}.`, true);
+          return;
+        }
+        try {
+          const reply = await fetch(`answers/${number}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(answer),
+          });
+          if (!reply.ok) throw new Error((await reply.json()).error);
+        } catch (error) {
+          say(`Not saved: ${error.message}`, true);
+          return;
+        }
+        isDone[number] = true;
+        const next = [...buildings.keys()].find((other) => other > number && !isDone[other]);
+        show(next ?? Math.max(isDone.indexOf(false), 0));
+        say("Saved.");
+      }
+
+      document.addEventListener("click", ({ target }) => {
+        const button = target.closest("button");
+        if (!button) return;
+        if (button.dataset.view) {
+          view = Number(button.dataset.view);
+          drawMap();
+        } else if (button.dataset.step) {
+          collect();
+          show(Number(button.dataset.step));
+        } else if (button.dataset.field) {
+          answers[current][button.dataset.field] = button.value;
+          showVerdicts();
+        }
+      });
+      $("outlines").onclick = () => {
+        const isBare = $("map").classList.toggle("bare");
+        $("outlines").setAttribute("aria-pressed", !isBare);
+      };
+      $("turn").onclick = () => {
+        turns += 1;
+        $("map").style.transform = `rotate(${turns * 90}deg)`;
+      };
+      $("back").onclick = () => {
+        collect();
+        show(Math.max(current - 1, 0));
+      };
+      $("all-right").onclick = () => {
+        for (const { id } of FIELDS) answers[current][id] ??= "right";
+        showVerdicts();
+      };
+      document.forms[0].onsubmit = (event) => {
+        event.preventDefault();
+        save();
+      };
+
+      if (buildings.length) {
+        document.querySelector("main").hidden = false;
+        show(current);
+      } else {
+        $("title").textContent = "No buildings of that size";
+      }
+    </script>
+  </body>
+</html>
