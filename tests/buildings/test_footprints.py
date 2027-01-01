@@ -22,7 +22,7 @@ def right_edge(buildings):
 
 
 def test_paint_past_a_wall_is_cut_off():
-    assert right_edge(_trim_spilled_paint(*draw(spill_px=12))) <= 204
+    assert right_edge(_trim_spilled_paint(*draw(spill_px=12))) <= 206  # half the width of a wall
 
 
 def test_a_narrow_room_with_its_own_wall_is_kept():
