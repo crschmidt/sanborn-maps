@@ -11,6 +11,7 @@ class Material(IntEnum):
     SPECIAL = 3  # green
     STONE = 4  # blue
     FIREPROOF = 5  # tan
+    IRON = 6  # gray
 
     @property
     def label(self) -> str:
@@ -21,4 +22,4 @@ class Material(IntEnum):
         return cls[label.upper()]
 
 
-MASONRY = frozenset({Material.BRICK, Material.STONE, Material.FIREPROOF})
+MASONRY = frozenset({Material.BRICK, Material.STONE, Material.FIREPROOF, Material.IRON})

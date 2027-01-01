@@ -68,11 +68,15 @@ Eau Claire's key has only yellow, red, blue and green. It says "red" for the col
 
 **Specials.** The keys don't define the word. In the examples that we looked at, green marks uses such as paint shops, oil storage, blacksmiths and printers, so _our reading_ is an extra fire risk. Green doesn't replace the wall material: look at the edge.
 
+The green is not one color. Most sheets have a bluish green, but Boston's sheet 1-25 has an olive that can pass for the yellow of wood.
+
 ![A downtown block of pink buildings with green rooms inside, yellow sheds behind, and ticks where the walls meet the street](images/colors.jpg)
 
 _Broad Street, Boston. The green rooms marked `Oils` and `Paint Shop` are inside brick buildings._
 
 **Strips along an edge.** The key shows a blue strip for a stone front. _Our reading_ is that other strips work the same way: a pink strip on a yellow building is a brick wall, a yellow strip on a pink one is a wooden wall, and a gray strip is iron, often labeled `IRON CLAD`. None of them is a narrow building of its own.
+
+**Gray is easy to miss.** It can be nearly as pale as shaded paper, but paper in the shade stays a little yellow. Whole gray buildings are often labeled `IRON BLD'G`, and are mostly sheds, tanks and storehouses. We saw about 40 in all of Boston, against many more gray edges. The library's date stamps are gray too.
 
 **Brick veneer.** Eau Claire has many buildings that are yellow with a pink rim, labeled `BRICK VENEERED`. Those are wooden buildings with a brick skin.
 
@@ -103,6 +107,8 @@ _Kelsey Street, Eau Claire. The yellow stores with a pink rim are wood, and the 
 - Marked buildings are no taller than unmarked ones with the same number. Among downtown buildings with a printed height, `5` and `5B` have a middle height of 56 feet with the mark (42 buildings) and 65 without (23 nearby ones). For `4` and `4B` it is 47 feet (10) and 50 (43).
 
 Write down both marks.
+
+**`△` is rare.** We found only 34 on all of Boston's sheets, mostly on large downtown buildings such as the Post Office and the Equitable Building, and on the Hotel Vendome in Back Bay. A `∧` standing right on top of a `D` looks like one, but the line that closes it belongs to the letter.
 
 ![Yellow and pink row houses labeled Flats, some marked 3 with a small peak beside the number. Pink lines divide some of the yellow ones](images/flats.jpg)
 

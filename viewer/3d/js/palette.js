@@ -17,6 +17,12 @@ export const MATERIALS = [
     shortName: "Fireproof",
     color: "#d9a56c",
   },
+  {
+    id: "iron",
+    name: "Iron (gray on the map)",
+    shortName: "Iron",
+    color: "#8f969c",
+  },
 ];
 
 // Each band goes up to and includes its number of stories.

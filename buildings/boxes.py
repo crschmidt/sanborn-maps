@@ -1,7 +1,10 @@
-"""Part of step 2: make small boxes inside a building part of it.
+"""Part of step 2: make small boxes inside a building, and iron fronts on it, part of it.
 
 Elevators, hatches, skylights, vaults and boilers are drawn as small boxes. Traced on their own
 they would stand in the model as tiny buildings of one story, and leave holes in the real ones.
+
+An iron front is a gray strip along the edge of a building. Its name is often lettered along it, as
+in "IRON CLAD", and that lettering can pass for a wall between the two.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ from .shapes import largest_polygon
 
 WALL_REACH_PX = 7  # outlines this close together share a wall
 MIN_SURROUNDED = 0.6  # share of a box's outline that lies along one building
+MIN_FRONT_SHARED = 0.35  # a strip's share is nearly a half if its whole back is on a building
 CHECK_EVERY_PX = 4
 
 
@@ -28,24 +32,34 @@ def _shared_with(outline: Polygon, others: np.ndarray) -> np.ndarray:
     return np.array([shapely.dwithin(points, other, WALL_REACH_PX).mean() for other in others])
 
 
-def absorb_boxes(outlines: Sequence[Polygon], max_area: float) -> list[Polygon | None]:
+def absorb_boxes(
+    outlines: Sequence[Polygon],
+    max_area: float,
+    is_iron: Sequence[bool] = (),
+    max_front_width: float = 0,
+) -> list[Polygon | None]:
     """Join every shape smaller than `max_area` to the larger one that surrounds most of it.
 
+    Iron shapes no wider than `max_front_width` also join the larger shape that they lie along.
     Returns the new outlines in the same order, with None for each shape that was joined to another.
     """
     shapes = np.array(outlines, object)
     area = shapely.area(shapes)
+    min_shared = np.where(area < max_area, MIN_SURROUNDED, np.inf)
+    for index in np.flatnonzero(is_iron):
+        if shapes[index].buffer(-max_front_width / 2).is_empty:
+            min_shared[index] = MIN_FRONT_SHARED
     tree = STRtree(shapes)
     gone = np.zeros(len(shapes), bool)
     for box in np.argsort(area, kind="stable"):
-        if area[box] >= max_area:
-            break
+        if min_shared[box] == np.inf:
+            continue
         near = tree.query(shapes[box], predicate="dwithin", distance=WALL_REACH_PX)
         near = np.sort(near[(area[near] > area[box]) & ~gone[near]])
         if not len(near):
             continue
         shared = _shared_with(shapes[box], shapes[near])
-        if shared.max() < MIN_SURROUNDED:
+        if shared.max() < min_shared[box]:
             continue
         around = near[shared.argmax()]
         # Growing both first closes the gap that the wall between them leaves.

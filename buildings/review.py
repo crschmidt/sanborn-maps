@@ -30,6 +30,7 @@ VIEW_COLORS = {
     Material.SPECIAL: (0, 0, 0),
     Material.STONE: (220, 0, 0),
     Material.FIREPROOF: (0, 130, 0),
+    Material.IRON: (0, 190, 190),
 }
 
 

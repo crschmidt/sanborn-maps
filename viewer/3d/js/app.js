@@ -53,7 +53,10 @@ function colorBy(schemeName) {
   for (const button of document.querySelectorAll("[data-color-by]")) {
     button.setAttribute("aria-pressed", button.dataset.colorBy === schemeName);
   }
-  const entries = COLOR_SCHEMES[schemeName].classes.map(({ shortName, color }) => {
+  // Only some atlases have a color for iron, so leave out materials that this one doesn't list.
+  const isUsed = ({ id }) => !id || meta.totals.some((total) => total.material === id);
+  const classes = COLOR_SCHEMES[schemeName].classes.filter(isUsed);
+  const entries = classes.map(({ shortName, color }) => {
     const entry = document.createElement("span");
     entry.append(colorSwatch(color), shortName);
     return entry;

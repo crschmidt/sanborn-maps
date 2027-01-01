@@ -18,7 +18,10 @@
     "min_cool": 9,
     "max_stone_red": 205,
     "green_lift": 25,
-    "max_tan_saturation": 0.27
+    "max_tan_saturation": 0.27,
+    "min_faded_tan": 15,
+    "min_olive": -1,
+    "max_iron_brightness": 207
   },
   "join_unwalled_parts": true,
   "crowded": true,

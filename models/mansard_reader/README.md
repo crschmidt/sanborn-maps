@@ -25,7 +25,7 @@ A run over downtown and South Boston found 6,409 marks. In a random sample of 20
 
 ## Weak Spots
 
-- **Iron roofs (`△`) are not read.** We never found one to train on.
+- **Iron roofs (`△`) are not read by the network.** A search of all of Boston for closed triangles found only 34, nearly all on large downtown buildings and the Hotel Vendome. They are listed in `atlases/boston/buildings/data/mansards_by_eye.json` instead. A △ that touches a wall or a letter may have been missed.
 - **Any number inside a `∧` counts as a 2.** This is a simple rule about the size of the ink, not the network, and it was fitted to the 13 such marks that we saw downtown. It finds 12 of them. One of those holds a 3. How well it does elsewhere isn't known.
 - Most false alarms are letters, such as the A of `A.S.`, or an `x` or a 1 beside other lines.
 - A mark that runs into other ink can be missed.

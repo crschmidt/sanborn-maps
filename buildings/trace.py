@@ -43,6 +43,7 @@ from .walls import straighten
 WINDOW_MARGIN_PX = 48
 MIN_BRICK_RIM = 0.1  # share of a part
 MAX_BOX_M2 = 14  # an elevator or a skylight, rather than a building
+MAX_IRON_FRONT_M = 2.5  # a narrower gray strip along a building is its front
 ZOOM_CHECK_PX = 200  # how finely to look for sheets of another scale in a window
 PROCESSES = 4  # each needs up to about 2 GB of memory
 
@@ -207,7 +208,9 @@ def trace_chunk(city: City, chunk: int) -> int:
         found += [part for part, own in zip(traced, zooms) if own == zoom]
     if city.crowded:
         max_area = MAX_BOX_M2 / city.square_meters(1)
-        outlines = absorb_boxes([part.outline for part in found], max_area)
+        is_iron = [part.material == Material.IRON for part in found]
+        max_front = MAX_IRON_FRONT_M / city.pixel_m
+        outlines = absorb_boxes([part.outline for part in found], max_area, is_iron, max_front)
         found = [
             TracedPart(part.material, outline)
             for part, outline in zip(found, outlines)

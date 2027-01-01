@@ -40,7 +40,7 @@ Each step corresponds to one module in `buildings/`. Tuning constants are define
 
 | Module | Role |
 | --- | --- |
-| `colors.py` | Classifies pixels into ink, paper, and the five Sanborn building colors (`ColorLimits`). |
+| `colors.py` | Classifies pixels into ink, paper, and the Sanborn building colors (`ColorLimits`). |
 | `footprints.py` | Builds clean binary building masks from classified pixels. |
 | `partitions.py` | Detects interior dividing walls and closes small gaps in broken ink lines. |
 | `regions.py` | Splits footprints along interior walls and merges narrow slivers. |
@@ -91,6 +91,9 @@ Each city's `buildings/config.json` specifies the map source, coordinate origin,
 - **`map` / `sha256`:** Either a URL + SHA-256 checksum (downloaded into `work/map.tif`, as in Cambridge) or a relative path to a local GeoTIFF from `georeference join` (no `sha256` needed, as in Somerville and Eau Claire).
 - **`origin_x`, `origin_y`, `pixel_m`, `crs`:** Must match the top-left corner and pixel size of `map.tif` (`check_corner()` verifies this before exporting).
 - **`colors` *(optional)*:** Overrides fields of `ColorLimits` in `colors.py` when an atlas's ink or washes are paler/darker than Cambridge's.
+- **`max_iron_brightness` *(optional, inside `colors`)*:** Gray that is darker than this, as the average of red, green and blue, is an iron building. Without it, gray is not traced at all. Boston uses 207, where its bare paper is 231. Shaded paper stays yellower than gray paint, and the pale blue along the shore stays greener. A gray edge, such as an iron front or `IRON CLAD`, joins the building behind it if `join_unwalled_parts` is set too. This changes steps 1 and 2, so delete `work/plan` and `work/parts` and everything after them.
+- **`min_faded_tan` *(optional, inside `colors`)*:** Tan paint normally has over 22 more green than blue. Some scans fade toward their edges, and parts of large tan buildings drop below that. With a lower number here, paint down to it also counts, where it is part of a patch that is clearly tan elsewhere, and is darker and stronger than stained paper. Boston uses 15. This changes step 2.
+- **`min_olive` *(optional, inside `colors`)*:** On some sheets, special hazard green is so yellow that it passes for wood. With this set, yellow paint with more than this much more green than red counts as special hazard green. Boston uses -1: its olive measures 1 to 4, and its yellow wood -4 or less. Leave it out if an atlas has no olive. This changes step 2.
 - **`join_unwalled_parts` *(optional)*:** When `true`, merges adjacent colors that have no inked dividing wall between them (useful for brick-veneer buildings drawn as a yellow interior with a pink rim, as in Eau Claire).
 - **`min_stone_ink` *(optional)*:** Drops blue areas with less of their outline inked than this share, from 0 to 1. Set it where the water along the shore gets traced as stone buildings. Boston uses 0.59.
 - **`remove_kinks` *(optional)*:** When `true`, step 7 takes small notches out of walls that are otherwise straight. They come from letters and lines that touch the wall. Bays, porches and steps in a wall stay.

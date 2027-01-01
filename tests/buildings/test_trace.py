@@ -23,6 +23,9 @@ PALE_BLUE = (199, 212, 211)
 TAN = (211, 196, 162)
 PALE_YELLOW = (235, 220, 160)
 PALE_GREEN = (190, 214, 184)
+GRAY = (192, 190, 185)
+SHADED_PAPER = (199, 195, 184)
+WITH_IRON = ColorLimits(max_iron_brightness=207)
 
 
 def everything_is_ours(patches, count):
@@ -141,3 +144,96 @@ def test_green_inside_a_pink_rim_is_brick_in_a_crowded_city():
     for crowded, material in ((True, Material.BRICK), (False, Material.SPECIAL)):
         (part,) = trace_image(image, everything_is_ours, join_unwalled=True, crowded=crowded)
         assert part.material == material
+
+
+def test_gray_is_iron_where_its_city_says_so():
+    image = np.full((400, 400, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (300, 250), GRAY, -1)
+    cv2.rectangle(image, (100, 100), (300, 250), INK, 4)
+
+    assert trace_image(image, everything_is_ours) == []
+    (shed,) = trace_image(image, everything_is_ours, limits=WITH_IRON)
+    assert shed.material == Material.IRON
+    drawn = box(100, 100, 300, 250)
+    assert shed.outline.symmetric_difference(drawn).area < 0.07 * drawn.area
+
+
+def test_shaded_paper_and_pale_water_are_not_iron():
+    for color in (SHADED_PAPER, PALE_BLUE):
+        image = np.full((400, 400, 3), PAPER, np.uint8)
+        cv2.rectangle(image, (100, 100), (300, 250), color, -1)
+        cv2.rectangle(image, (100, 100), (300, 250), INK, 4)
+        assert trace_image(image, everything_is_ours, limits=WITH_IRON) == []
+
+
+def test_a_gray_edge_is_part_of_its_building():
+    image = np.full((400, 400, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (300, 300), YELLOW, -1)
+    cv2.rectangle(image, (100, 280), (300, 300), GRAY, -1)
+    cv2.rectangle(image, (100, 100), (300, 300), INK, 4)
+
+    (shed,) = trace_image(image, everything_is_ours, limits=WITH_IRON, join_unwalled=True)
+    assert shed.material == Material.WOOD
+    drawn = box(100, 100, 300, 300)
+    assert shed.outline.symmetric_difference(drawn).area < 0.06 * drawn.area
+
+
+def test_gray_that_is_a_little_too_yellow_counts_only_beside_surer_gray():
+    faded = (203, 199, 189)
+    for left_color, count in ((GRAY, 1), (faded, 0)):
+        image = np.full((400, 500, 3), PAPER, np.uint8)
+        cv2.rectangle(image, (100, 100), (400, 250), faded, -1)
+        cv2.rectangle(image, (100, 100), (280, 250), left_color, -1)
+        cv2.rectangle(image, (100, 100), (400, 250), INK, 4)
+        found = trace_image(image, everything_is_ours, limits=WITH_IRON)
+        assert len(found) == count
+        if found:
+            drawn = box(100, 100, 400, 250)
+            assert found[0].outline.symmetric_difference(drawn).area < 0.07 * drawn.area
+
+
+def test_the_uneven_gray_of_a_rubber_stamp_is_not_iron():
+    image = np.full((400, 400, 3), PAPER, np.uint8)
+    image[100:250, 100:300] = (185, 181, 175)
+    rows, columns = np.mgrid[100:250, 100:300]
+    image[100:250, 100:300] -= (28 * ((rows // 20 + columns // 20) % 2))[..., None].astype(np.uint8)
+    cv2.rectangle(image, (100, 100), (300, 250), INK, 4)
+    assert trace_image(image, everything_is_ours, limits=WITH_IRON) == []
+
+
+def test_tan_may_fade_within_a_building_but_stained_paper_is_no_building():
+    faded, stain = (216, 204, 185), (228, 218, 200)
+    limits = ColorLimits(min_saturation=0.11, max_tan_saturation=0.27, min_faded_tan=15)
+    drawn = box(100, 100, 400, 250)
+    for right_color, whole in ((faded, True), (stain, False)):
+        image = np.full((400, 500, 3), PAPER, np.uint8)
+        cv2.rectangle(image, (100, 100), (400, 250), right_color, -1)
+        cv2.rectangle(image, (100, 100), (200, 250), TAN, -1)
+        cv2.rectangle(image, (100, 100), (400, 250), INK, 4)
+        (part,) = trace_image(image, everything_is_ours, limits=limits)
+        assert part.material == Material.FIREPROOF
+        assert (part.outline.symmetric_difference(drawn).area < 0.07 * drawn.area) == whole
+
+
+def test_olive_is_special_only_when_the_city_says_so():
+    image = np.full((400, 500, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (400, 250), (203, 206, 148), -1)
+    cv2.rectangle(image, (100, 100), (400, 250), INK, 4)
+    for min_olive, expected in ((None, Material.WOOD), (-1, Material.SPECIAL)):
+        limits = ColorLimits(min_saturation=0.11, min_cool=9, min_olive=min_olive)
+        (part,) = trace_image(image, everything_is_ours, limits=limits)
+        assert part.material == expected
+
+
+def test_a_green_room_with_a_pink_rim_is_one_brick_building_in_a_crowded_city():
+    image = np.full((400, 500, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (400, 300), PINK, -1)
+    cv2.rectangle(image, (130, 130), (370, 270), (172, 190, 147), -1)
+    cv2.rectangle(image, (130, 130), (370, 270), (140, 130, 115), 6)  # where the paints overlap
+    cv2.rectangle(image, (100, 100), (400, 300), INK, 4)
+    limits = ColorLimits(min_saturation=0.11, min_pink=20, min_cool=9)
+    (part,) = trace_image(
+        image, everything_is_ours, limits=limits, join_unwalled=True, crowded=True
+    )
+    assert part.material == Material.BRICK
+    assert part.outline.symmetric_difference(box(100, 100, 400, 300)).area < 3000

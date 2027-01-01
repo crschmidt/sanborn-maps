@@ -8,8 +8,8 @@ that `figures.py` cuts out. Those often join the ∧ to the number or letter bes
 neural network then tells the ∧ from corners, letters and wall ticks. It sees each stroke alone
 and with the ink around it, turned the way its sheet was drawn.
 
-The network only knows ∧, because we never came across a △ to train it on. Iron roofs have to be
-entered by hand, in ``data/mansards_by_eye.json``. A number inside a ∧ isn't read either: a piece
+The network only knows ∧. △ is too rare to train it on: we found 34 of them in all of Boston, which
+are entered by hand in ``data/mansards_by_eye.json``. A number inside a ∧ isn't read either: a piece
 of ink there that is about as large as a digit counts as a 2.
 """
 

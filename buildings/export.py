@@ -34,6 +34,7 @@ CONSTRUCTION_NAMES = {
     Material.SPECIAL: "Special (green on the map)",
     Material.STONE: "Stone",
     Material.FIREPROOF: "Fireproof (tan on the map)",
+    Material.IRON: "Iron (gray on the map)",
 }
 
 
@@ -65,6 +66,7 @@ def _totals(city: City, parts: list[BuildingPart]) -> list[Total]:
     totals = [
         _add_up(city, name, (part for part in parts if part.material == material), material)
         for material, name in CONSTRUCTION_NAMES.items()
+        if material != Material.IRON or city.colors.max_iron_brightness
     ]
     totals.sort(key=lambda total: -total.floor)
     return [*totals, _add_up(city, "Total", parts)]

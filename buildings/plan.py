@@ -20,6 +20,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from .city import Box, City, load_pickle, save_pickle
+from .colors import ColorLimits, is_iron_gray
 
 CHUNK_PX = 4000  # 200 m at 5 cm per pixel: a few city blocks
 REGION_CHUNKS = 12  # chunks along each side of a region, which makes 2.4 km
@@ -126,14 +127,16 @@ def _plan_warm_patches(
     return Plan(region, patches.astype(np.int32), owners, windows, corner)
 
 
-def _add_cool_patches(plan: Plan, image: np.ndarray, min_cool: int, pixel_m: float) -> Plan:
-    """Add pale greens and blues, which are often too gray to count as a color at all.
+def _add_cool_patches(plan: Plan, image: np.ndarray, limits: ColorLimits, pixel_m: float) -> Plan:
+    """Add pale greens, blues and grays, which are often too dull to count as a color at all.
 
-    Without this whole stone buildings are missed. A pale area that touches patches we already
-    have joins their windows, so a building of mixed materials stays in one piece.
+    Without this whole stone and iron buildings are missed. A pale area that touches patches
+    we already have joins their windows, so a building of mixed materials stays in one piece.
     """
     red, green = image[..., 0], image[..., 1]
-    cool = (green - red > min_cool) & (image.max(axis=2) > DARKEST_PAPER)
+    cool = (green - red > limits.min_cool) & (image.max(axis=2) > DARKEST_PAPER)
+    if limits.max_iron_brightness:
+        cool |= is_iron_gray(image, limits)
     cool = ndi.binary_opening(cool, np.ones((3, 3)))
     cool = cv2.dilate(cool.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
 
@@ -184,7 +187,7 @@ def plan_city(city: City) -> None:
         corner = (box.left, box.top)
         min_saturation = LOOSER_SATURATION * city.colors.min_saturation
         plan = _plan_warm_patches(region, image, min_saturation, corner)
-        plan = _add_cool_patches(plan, image, city.colors.min_cool, city.pixel_m)
+        plan = _add_cool_patches(plan, image, city.colors, city.pixel_m)
         # The margin belongs to other regions.
         windows = {
             chunk: window for chunk, window in plan.windows.items() if region_of(chunk) == region

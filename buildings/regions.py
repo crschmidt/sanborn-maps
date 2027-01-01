@@ -40,6 +40,9 @@ def split_into_parts(
     Pieces with no wall between them are joined if one is a thin strip, or always if
     `join_unwalled` is set.
     """
+    if wall_reach > WALL_REACH:
+        # A green room in a brick building has a pink rim inside the walls. Only walls end it.
+        material = np.where(material == Material.SPECIAL, Material.BRICK, material)
     parts = _grow_from_seeds(buildings, _open_areas(buildings, material, walls))
     return _merge_parts(parts, walls, join_unwalled, wall_reach)
 

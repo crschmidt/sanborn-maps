@@ -47,7 +47,7 @@ Each feature is one building part (a polygon in WGS 84 longitude/latitude) with 
 | --- | --- |
 | `id` | 0-based integer index of the building part in the export. |
 | `group` | Integer ID shared by touching building parts (a single house or an entire attached row). |
-| `material` | Construction type from map color: `wood` (yellow), `brick` (pink), `stone` (blue), `special` (green), or `fireproof` (tan). |
+| `material` | Construction type from map color: `wood` (yellow), `brick` (pink), `stone` (blue), `special` (green), `fireproof` (tan), or `iron` (gray). Only Boston is traced for `iron`. |
 | `stories` | Number of stories (e.g. `2.5` for `2½`). |
 | `basement` | `true` if marked with `B` (e.g. `2½B`). |
 | `height_m` | Estimated height in meters (to the tip for spires). |
@@ -62,7 +62,7 @@ Each feature is one building part (a polygon in WGS 84 longitude/latitude) with 
 
 Sanborn maps record story counts rather than measured heights (except for occasional notes like `30' TO EAVES`). Where no written height is used, `buildings` converts stories to meters using:
 
-| Component | Wood, special | Brick, stone, fireproof |
+| Component | Wood, special | Brick, stone, fireproof, iron |
 | --- | ---: | ---: |
 | Ground to first floor | 0.6 m (1.2 m with basement) | 0.6 m (1.2 m with basement) |
 | First story | 3.2 m | 4.0 m |
