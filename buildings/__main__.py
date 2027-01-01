@@ -8,6 +8,7 @@ from collections.abc import Callable
 from .assemble import assemble_city
 from .city import City
 from .export import export_city
+from .feet import read_feet, train_feet_reader
 from .figures import find_city_figures
 from .mansards import read_mansards, train_mansard_reader
 from .measure import measure_city
@@ -24,8 +25,9 @@ STEPS: dict[str, tuple[Callable[[City], None], str]] = {
     "figures": (find_city_figures, "4. cut out the ink that might be a story number"),
     "read": (read_city, "5. read the story numbers"),
     "mansards": (read_mansards, "6. find the marks for French roofs"),
-    "assemble": (assemble_city, "7. combine outlines, numbers and corrections"),
-    "export": (export_city, "8. write the GeoJSON, totals and web data"),
+    "feet": (read_feet, "7. read the heights that are written in feet"),
+    "assemble": (assemble_city, "8. combine outlines, numbers and corrections"),
+    "export": (export_city, "9. write the GeoJSON, totals and web data"),
 }
 OTHER_COMMANDS: dict[str, tuple[Callable[[City], None], str]] = {
     "crop-notes": (crop_buildings, "cut out large buildings, to search for written heights"),
@@ -39,6 +41,7 @@ TRAINING_COMMANDS: dict[str, tuple[Callable[[], None], str]] = {
         "train the one for cities that know how their sheets were turned",
     ),
     "train-mansards": (train_mansard_reader, "train the network that finds French roofs"),
+    "train-feet": (train_feet_reader, "train the network that reads heights in feet"),
     "test-training": (test_training, "train on part of the labels and test on the rest"),
 }
 # The file or folder each step leaves behind. `build` skips the steps that are already done.
@@ -47,6 +50,7 @@ FINISHED_FILES = {
     "measure": "appearance.pkl",
     "read": "readings.npz",
     "mansards": "mansards.pkl",
+    "feet": "feet.pkl",
 }
 
 
@@ -73,7 +77,7 @@ def _parse_arguments() -> argparse.Namespace:
         )
         return command
 
-    add("build", "run steps 1 to 8, skipping any that are done")
+    add("build", "run steps 1 to 9, skipping any that are done")
     for name, (_, summary) in (STEPS | OTHER_COMMANDS).items():
         add(name, summary)
     for name, (_, summary) in TRAINING_COMMANDS.items():

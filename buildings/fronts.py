@@ -1,4 +1,4 @@
-"""Part of step 7: tell the front of a building from its rear, where each has its own number.
+"""Part of step 8: tell the front of a building from its rear, where each has its own number.
 
 On a slope, a house may have three stories on the street and four at the back. The map then
 writes both numbers, each at its own end. The one at the front counts here, as the map's printed

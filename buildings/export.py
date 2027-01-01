@@ -1,4 +1,4 @@
-"""Step 8: write the results for other people to use.
+"""Step 9: write the results for other people to use.
 
 * ``buildings.geojson``: every part, in longitude and latitude
 * ``totals.csv``: square feet by type of construction

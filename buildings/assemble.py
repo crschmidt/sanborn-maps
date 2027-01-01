@@ -1,4 +1,4 @@
-"""Step 7: combine the outlines, the story numbers and the corrections into finished buildings.
+"""Step 8: combine the outlines, the story numbers and the corrections into finished buildings.
 
 Corrections made by hand are tied to a point on the map, not to a part's number. They stay right
 when a change to the tracing numbers the parts differently.
@@ -12,10 +12,12 @@ from typing import NamedTuple
 
 import numpy as np
 import shapely
+from scipy.spatial import cKDTree
 from shapely.geometry import Point, Polygon
 
 from .buildings import BuildingPart, Mansard, Source, save_buildings
 from .city import City
+from .feet import FeetMark, load_feet_marks
 from .fronts import are_front_and_rear, choose_front
 from .kinks import remove_kinks
 from .mansards import load_mansard_marks
@@ -54,6 +56,15 @@ MIN_HALF_STORY_SCORE = 0.7
 MAX_FRONT_WIDTH_M = 3.5
 FRONT_REACH_PX = 5
 MIN_FRONT_SHARED = 0.3  # of the front's outline, along the building behind it
+
+# Heights in feet that the network read. Anything doubtful is left out.
+FEET_LIMITS = (12, 200)
+MIN_FEET_SCORE = 0.9
+MAX_ODD_FEET = 100  # a height that doesn't suit the stories is a tower's or a dome's above this
+MIN_FEET_PER_STORY = 8.5
+MAX_FEET_PER_STORY, MAX_FEET_BESIDES = 14, 20
+MAX_FEET_SPREAD = 1.1  # between the largest and smallest of several heights in one part
+SAME_INK_PX = 14  # a story number this close to the middle of a height is one of its digits
 
 MIN_SHARED_WALL_PX = 12
 MIN_NUMBERED_AREA_M2 = 14  # parts smaller than this are taken to have one story
@@ -222,16 +233,57 @@ class _Number(NamedTuple):
     place: tuple[float, float]  # in map pixels
 
 
-def _apply_readings(city: City, parts: list[BuildingPart]) -> None:
-    """Give each part the most convincing number the network found in it."""
+def _in_heights(city: City, centers: np.ndarray, marks: list[FeetMark]) -> np.ndarray:
+    """Which clusters of ink are the digits of a height in feet, and not a number of stories."""
+    clear = [mark.center for mark in marks if mark.score >= MIN_FEET_SCORE]
+    if not clear:
+        return np.zeros(len(centers), bool)
+    distance, _ = cKDTree(clear).query(centers)
+    return distance < SAME_INK_PX * find_zooms(city, centers)
+
+
+def _find_heights(finder: PartFinder, marks: list[FeetMark]) -> dict[int, FeetMark]:
+    """The best height in feet for each part, by its position. None where two of them disagree."""
+    found = defaultdict(list)
+    for mark in marks:
+        if mark.score >= MIN_FEET_SCORE and FEET_LIMITS[0] <= mark.feet <= FEET_LIMITS[1]:
+            for index in finder.at(*mark.center):
+                found[index].append(mark)
+    heights = {}
+    for index, inside in found.items():
+        feet = [mark.feet for mark in inside]
+        if max(feet) <= MAX_FEET_SPREAD * min(feet):
+            heights[index] = max(inside, key=lambda mark: mark.score)
+    return heights
+
+
+def _is_too_low(feet: int, stories: Stories) -> bool:
+    """Whether a building can't be this low. That catches 84' read as 24' in a 6B building."""
+    return feet < MIN_FEET_PER_STORY * stories.count
+
+
+def _is_too_high(feet: int, stories: Stories) -> bool:
+    return feet > MAX_FEET_PER_STORY * stories.count + MAX_FEET_BESIDES
+
+
+def _apply_readings(
+    city: City, parts: list[BuildingPart], marks: list[FeetMark], heights: dict[int, FeetMark]
+) -> None:
+    """Give each part the most convincing number the network found in it.
+
+    Where its height in feet is known, a number that suits the height beats one that doesn't.
+    """
     readings = Readings.load(city)
     classes = model_for(city).classes
     part_at = {part.traced_as: part for part in parts}
+    height_at = {parts[index].traced_as: mark.feet for index, mark in heights.items()}
     number_scores = readings.scores[:, 1:]  # the first class is "not a number"
     best = number_scores.argmax(axis=1)
 
     found = defaultdict(list)
-    for cluster in np.flatnonzero(1 - readings.scores[:, 0] > MIN_NUMBER_SCORE):
+    is_number = 1 - readings.scores[:, 0] > MIN_NUMBER_SCORE
+    is_number &= ~_in_heights(city, readings.center, marks)
+    for cluster in np.flatnonzero(is_number):
         part = part_at.get((int(readings.chunk[cluster]), int(readings.part[cluster])))
         if part is not None:
             score = float(number_scores[cluster, best[cluster]])
@@ -242,6 +294,11 @@ def _apply_readings(city: City, parts: list[BuildingPart]) -> None:
     for traced_as, numbers in found.items():
         part = part_at[traced_as]
         numbers.sort(reverse=True)
+        if traced_as in height_at:
+            feet = height_at[traced_as]
+            stories = [Stories.parse(number.text) for number in numbers]
+            suits = [not (_is_too_low(feet, s) or _is_too_high(feet, s)) for s in stories]
+            numbers = [number for number, fits in zip(numbers, suits) if fits] or numbers
         if city.crowded:
             numbers = _front_first(city, part.outline, _most_telling(numbers), tree)
         confidence, number, _ = numbers[0]
@@ -451,6 +508,22 @@ def _apply_height_notes(city: City, parts: list[BuildingPart], finder: PartFinde
                 part.height_m = _feet(note["wall_ft"])
 
 
+def _apply_feet(parts: list[BuildingPart], heights: dict[int, FeetMark]) -> None:
+    """Use the heights in feet that the network read, where they are likely."""
+    for index, mark in heights.items():
+        part = parts[index]
+        stories = part.as_tall_as or part.stories
+        is_read = part.source != Source.GUESS
+        if is_read and _is_too_low(mark.feet, stories):
+            continue
+        # Where a height is too much, the number of stories is usually the wrong one.
+        is_odd = not is_read or _is_too_high(mark.feet, stories)
+        if is_odd and mark.feet > MAX_ODD_FEET:
+            continue
+        part.height_m = _feet(mark.feet)
+        part.source = Source.MAP_NOTE
+
+
 def _add_towers(city: City, parts: list[BuildingPart], finder: PartFinder) -> set[int]:
     """Cut out the towers that the map draws inside a larger building, as parts of their own.
 
@@ -511,7 +584,9 @@ def assemble_city(city: City) -> None:
         print(f"took {count} small kinks out of walls")
 
     finder = PartFinder(parts)
-    _apply_readings(city, parts)
+    marks = load_feet_marks(city)
+    heights = _find_heights(finder, marks)
+    _apply_readings(city, parts, marks, heights)
     _apply_readings_by_eye(city, parts, finder)
     _apply_mansards(city, parts, finder)
     neighbors = _group_and_find_neighbors(parts)
@@ -520,6 +595,7 @@ def assemble_city(city: City) -> None:
     remove = _apply_fixes(city, parts, finder)
     for part in parts:
         part.height_m = part.estimate_height(city)
+    _apply_feet(parts, heights)
     _apply_height_notes(city, parts, finder)
     remove |= _add_towers(city, parts, finder)
     parts = [part for index, part in enumerate(parts) if index not in remove]
