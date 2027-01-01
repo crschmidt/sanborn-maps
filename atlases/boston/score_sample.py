@@ -15,16 +15,19 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
 from shapely import STRtree
 from shapely.geometry import Point
 
-from buildings.buildings import BuildingPart, load_buildings
-from buildings.city import City
-
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))  # the buildings package, not the folder beside this file
+
+from buildings.buildings import BuildingPart, load_buildings  # noqa: E402
+from buildings.city import City  # noqa: E402
+
 LARGE_M2 = 120
 CHECKS = ("material", "stories", "mansard")
 
