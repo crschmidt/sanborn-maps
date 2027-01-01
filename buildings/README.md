@@ -53,6 +53,22 @@ Each step corresponds to one module in `buildings/`. Tuning constants are define
 | `originals.py` | Looks up how each original sheet was turned and scaled, for steps 2 and 4 to 7. |
 | `boxes.py` | In a `crowded` city, joins elevators, skylights and other small boxes to the building around them. |
 
+## Limits of Number Reading
+
+The networks that read numbers learned from Cambridge, Eau Claire and Boston. **Nothing here has been tested on a city with many tall buildings, such as New York or Chicago.** Expect these limits:
+
+| What | Limit |
+| --- | --- |
+| Stories, without `sheet_outlines` | `1` to `6`, with a basement up to `5B` |
+| Stories, with `sheet_outlines` | `1` to `8`, with a basement up to `8B` |
+| Heights in feet (`crowded` cities with `sheet_outlines`) | 12 to 199 feet |
+
+- **A taller building isn't flagged. It gets a wrong, smaller number.** In Boston, the Devonshire Building's `11B` was read as `1½B`, and the Albion Building's `9B` as `3B`.
+- So look at the tall buildings by eye, and enter them in `data/stories_by_eye.json`. Large brick, stone and fireproof buildings downtown are the place to start. A printed height that doesn't suit the stories is a good hint too.
+- Without `sheet_outlines`, a `9` can also pass for a `6`, because each number is read at every angle.
+
+See [Numbers Above 8](../models/number_reader/README.md#numbers-above-8) for why, and for what we would try next.
+
 ## Review, Correction, and Training Commands
 
 Run `python -m buildings COMMAND atlases/<city>/buildings` (or pass `--help` for options):

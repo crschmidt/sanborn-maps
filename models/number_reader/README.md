@@ -29,7 +29,24 @@ On 481 Boston buildings that Claude marked by eye, in 20 blocks kept out of trai
 
 Most misses are downtown.
 
-**Numbers above 8 have no class** and have to be corrected by hand. We tried to add them. Downtown has too few to learn from, so we trained a network on made-up ones: a turned `6` for `9`, and a `1` beside another number for `10` to `19`. Then we looked at its 588 surest finds. Only 16 were real. The rest were `1=2`, `No 4`, `1ST`, `125'`, numbers of factory buildings, and words.
+## Numbers Above 8
+
+**This model can't read a number above 8, and the shared pair stops at 6.** Such buildings get a wrong, smaller number, so they have to be found and corrected by hand. That is a small job in Boston, where we know of about 18 labels of 9 or more. In a city such as New York around 1900 it would be a large one.
+
+There are two reasons:
+
+- **Too few examples.** Each label is a class of its own, so `11B` and `12B` would each need many examples. Boston has only a few.
+- **Lookalikes.** We trained a trial network on made-up numbers: a turned `6` for `9`, and a `1` beside another number for `10` to `19`. Of its 588 surest finds, only 16 were real. The rest were `1=2`, `No 4`, `1ST`, `125'`, numbers of factory buildings, and words.
+
+Telling `6` from `9` is a smaller problem. The upright pair turns each number the way its sheet was drawn, but the shared pair can't tell them apart.
+
+**What we would try next.** None of this is built:
+
+1. Read one digit at a time and put them together, as [`feet_reader`](../feet_reader/README.md) does for heights. Then `12B` needs no examples of its own.
+2. Check each tall number against other clues: a printed height, where the number stands and how large it is, and the building's size and material.
+3. List every building of 9 or more stories for a check by eye.
+
+**This needs a second city to test it.** Boston has too few tall buildings to show whether it works. Label a few sheets of a city that has many, such as lower Manhattan around 1900, and keep some of them out of training.
 
 ## Which Data Used Which Networks
 

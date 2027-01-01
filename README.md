@@ -36,6 +36,10 @@ These separate tools read other things from the same sheets. So far they have on
 | `streets/` | Streets, with their names and widths (first version) | [Streets](streets/README.md) |
 | `water/` | Hydrants and water pipes, with their types and sizes | [Hydrants and water pipes](water/README.md) |
 
+### Known limits
+
+Story numbers are read up to 6, or up to 8 where the map's sheet outlines are known. **Taller buildings get a wrong, smaller number until someone corrects them by hand.** We have only worked on cities with few of them, so a city such as New York would need a better number reader first. See [Limits of Number Reading](buildings/README.md#limits-of-number-reading).
+
 ## Repository Layout
 
 ```text
@@ -48,6 +52,7 @@ sanborn-maps/
 ├── website/               # Stage 3: static site generator for sanborn-maps.crschmidt.net
 ├── viewer/                # Shared browser code (COG reader, 2D map viewer, 3D Three.js viewer)
 ├── models/
+│   ├── feet_reader/       # Network that reads heights in feet, and its labels
 │   ├── mansard_reader/    # Network that finds the marks for French roofs, and its labels
 │   └── number_reader/     # Shared PyTorch CNN weights and labeled story-number crops
 ├── docs/                  # Guide to reading Sanborn maps by eye
