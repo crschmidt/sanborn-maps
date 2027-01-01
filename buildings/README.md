@@ -63,8 +63,9 @@ The networks that read numbers learned from Cambridge, Eau Claire and Boston. **
 | Stories, with `sheet_outlines` | `1` to `8`, with a basement up to `8B` |
 | Heights in feet (`crowded` cities with `sheet_outlines`) | 12 to 199 feet |
 
-- **A taller building isn't flagged. It gets a wrong, smaller number.** In Boston, the Devonshire Building's `11B` was read as `1½B`, and the Albion Building's `9B` as `3B`.
-- So look at the tall buildings by eye, and enter them in `data/stories_by_eye.json`. Large brick, stone and fireproof buildings downtown are the place to start. A printed height that doesn't suit the stories is a good hint too.
+- **A taller building gets no number, or a wrong, smaller one.** The confidence score catches many of these, but not all. Of 18 parts of Boston with a label of 9 or more, 13 had no number or a score under 0.8, so `review` lists them. The other five looked sure. The Devonshire Building's `11B` was read as `1½B` with a score of 0.90, and a `12B` as `5` with 0.99.
+- The real share that is caught is probably lower. Some of the 18 were found only because their score was low.
+- So run `review` first, with a larger `--min-area` to see the large buildings alone. Then look over the other large brick, stone and fireproof buildings by eye. A printed height that doesn't suit the stories is a good hint too.
 - Without `sheet_outlines`, a `9` can also pass for a `6`, because each number is read at every angle.
 
 See [Numbers Above 8](../models/number_reader/README.md#numbers-above-8) for why, and for what we would try next.

@@ -31,7 +31,7 @@ Most misses are downtown.
 
 ## Numbers Above 8
 
-**This model can't read a number above 8, and the shared pair stops at 6.** Such buildings get a wrong, smaller number, so they have to be found and corrected by hand. That is a small job in Boston, where we know of about 18 labels of 9 or more. In a city such as New York around 1900 it would be a large one.
+**This model can't read a number above 8, and the shared pair stops at 6.** Such buildings get no number or a wrong, smaller one, so they have to be found and corrected by hand. A low score gives many of them away, [but not all](../../buildings/README.md#limits-of-number-reading). That is a small job in Boston, where we know of about 18 labels of 9 or more. In a city such as New York around 1900 it would be a large one.
 
 There are two reasons:
 

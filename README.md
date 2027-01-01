@@ -38,7 +38,7 @@ These separate tools read other things from the same sheets. So far they have on
 
 ### Known limits
 
-Story numbers are read up to 6, or up to 8 where the map's sheet outlines are known. **Taller buildings get a wrong, smaller number until someone corrects them by hand.** We have only worked on cities with few of them, so a city such as New York would need a better number reader first. See [Limits of Number Reading](buildings/README.md#limits-of-number-reading).
+Story numbers are read up to 6, or up to 8 where the map's sheet outlines are known. **Taller buildings get no number or a wrong, smaller one until someone corrects them by hand.** Most of those we know of had a low confidence score, but some looked sure. We have only worked on cities with few of them, so a city such as New York would need a better number reader first. See [Limits of Number Reading](buildings/README.md#limits-of-number-reading).
 
 ## Repository Layout
 
