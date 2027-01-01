@@ -5,7 +5,7 @@ Georeferenced mosaic and 3D building dataset for Somerville, Massachusetts, buil
 - **Interactive viewers:** [Overview](https://sanborn-maps.crschmidt.net/somerville-1900/) · [2D map with outlines](https://sanborn-maps.crschmidt.net/somerville-1900/map/) · [3D model](https://sanborn-maps.crschmidt.net/somerville-1900/3d/)
 - **Data:** [`buildings/buildings.geojson`](buildings/buildings.geojson) (28,828 parts) · [`buildings/totals.csv`](buildings/totals.csv) · [`map/generated/sheets.geojson`](map/generated/sheets.geojson)
 
-*Date note:* Although cataloged as 1900, the key map is stamped "Corrected" and sheets 122 and 124 were added in December 1923. Where sheet 122 overlaps sheet 4, the joined map shows sheet 122.
+*Date note:* Although cataloged as 1900, sheets 122 and 124 were added in December 1923. Where sheet 122 overlaps sheet 4, the joined map shows sheet 122.
 
 See [`atlases/README.md`](../README.md) for the shared folder layout, `buildings.geojson` schema, and height assumptions.
 

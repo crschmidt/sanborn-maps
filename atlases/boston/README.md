@@ -1,12 +1,16 @@
 # Boston, Massachusetts (1895–1900)
 
-One georeferenced map of Boston, joined from the eight volumes of the Sanborn atlas that the Library of Congress holds from 1895 to 1900. They also cover northern Brookline and a little of Milton. The map has 862 sheets and insets at 5 cm per pixel (`309,220 × 315,340` px, 1.3 GB) in `EPSG:26986`. No buildings have been traced yet, and the map isn't on the public site.
+One georeferenced map of Boston, joined from the eight volumes of the Sanborn atlas that the Library of Congress holds from 1895 to 1900. They also cover northern Brookline and a little of Milton. The map has 862 sheets and insets at 5 cm per pixel (`309,220 × 315,340` px, 1.3 GB) in `EPSG:26986`. Buildings have only been traced downtown and in South Boston. The map isn't on the public site.
 
 See [`atlases/README.md`](../README.md) for the shared folder layout, and [`georeference/README.md`](../../georeference/README.md#an-atlas-in-several-volumes) for how an atlas in several volumes works.
 
 ```text
 atlases/boston/
 ├── fetch_reference.py   # Downloads today's buildings, parcels and streets
+├── buildings/           # 3D model of downtown and South Boston
+├── alarms/              # Fire alarm boxes
+├── streets/             # Streets of volume 4
+├── water/               # Hydrants and water pipes
 ├── volumes/1 … 8/       # One map folder for each volume, placed by itself
 └── map/                 # atlas.json lists the volumes. The joined map is map/work/map.tif.
 ```
@@ -42,6 +46,22 @@ Two places on each sheet were also compared by eye with today's buildings and lo
 
 Pale brick needs a lower `paint_color` in volumes 1, 2, 3, 7 and 8. Some pages of volumes 1, 2 and 5 are mostly paint, so those set a `paper_color`.
 
+## Buildings
+
+`buildings/` has a 3D model of downtown and South Boston, with 61,816 building parts. [tracing-plan.md](tracing-plan.md) says how well it works, what is still wrong, and what is planned for the rest of the city.
+
+## Other layers
+
+| Layer | File | What is in it |
+| --- | --- | --- |
+| Fire alarm boxes | [alarm-boxes.geojson](alarms/alarm-boxes.geojson) | 561 boxes with their numbers: 520 in Boston, 39 in Brookline and 2 in Milton |
+| Streets | [streets-4.geojson](streets/streets-4.geojson) | 1,150 stretches of street in South Boston and northern Dorchester, with names and widths. A first version |
+| Hydrants | [hydrants.geojson](water/hydrants.geojson) | 6,790 hydrants with their types |
+| Water pipes | [pipes.geojson](water/pipes.geojson) | 14,706 stretches of pipe that the sheets draw, 373 km in all. 8,634 have a size |
+| Links between pipes | [links.geojson](water/links.geojson) | 2,807 guesses at how the drawn pipes connect, 177 km in all. These are not on the maps |
+
+The guides say how each was made, how good it is, and how to make it again: [fire alarm boxes](../../alarms/README.md), [streets](../../streets/README.md), and [hydrants and water pipes](../../water/README.md). The streets and the links between pipes were partly made with data from OpenStreetMap, so its [license](https://www.openstreetmap.org/copyright) applies to those files.
+
 ## Rebuilding Locally
 
 ```sh
@@ -51,7 +71,7 @@ python -m georeference join --keep atlases/boston/map   # 46 minutes on 10 cores
 python -m georeference view atlases/boston/map
 ```
 
-About 20 of the 46 minutes go to drawing the sheets, and 21 to writing the finished file. `--keep` leaves 5.3 GB of drawn tiles in `map/work/tiles`, so that the next `join --keep` only draws what changed. When nothing has changed, that takes 7 minutes before the 21 of writing the file.
+About 20 of the 46 minutes go to drawing the sheets, and 21 to writing the finished file. `--keep` leaves 5.3 GB of drawn tiles in `map/work/tiles`, so that the next `join --keep` only draws what changed. When nothing has changed, that takes 7 minutes before the 21 of writing the file. The plan for tracing the buildings is in [`tracing-plan.md`](tracing-plan.md).
 
 ## Reference Data Credits
 

@@ -52,6 +52,8 @@ Each feature is one building part (a polygon in WGS 84 longitude/latitude) with 
 | `basement` | `true` if marked with `B` (e.g. `2½B`). |
 | `height_m` | Estimated height in meters (to the tip for spires). |
 | `spire` | `true` if the part is rendered as a tapered spire. |
+| `mansard` | `wood` or `iron` if the map marks a French (mansard) roof of that kind, otherwise `null`. Only Boston is read for these. |
+| `mansard_stories` | Stories inside the French roof: `1` or `2`, or `0` without one. `stories` already includes them. |
 | `ground_sq_ft` | Ground footprint area in square feet, measured to the outside of the walls. |
 | `stories_source` | How the story count was determined: `read` (CNN), `eye` (manual/Claude review), `noted` (written height on map), or `guess` (inherited from neighbor or defaulted to 1). |
 | `confidence` | Model confidence score (`0` to `1`). Always `1` for `eye`/`noted` and `0` for `guess`. |
@@ -67,7 +69,7 @@ Sanborn maps record story counts rather than measured heights (except for occasi
 | Each additional story | 3.0 m | 3.3 m |
 | Half story | 1.7 m | 1.7 m |
 
-Roofs are flat except for explicitly marked spires. Total floor area in `totals.csv` multiplies `ground_sq_ft` by `stories` (counting half stories as 0.5 and excluding basements).
+Roofs are flat except for spires and French roofs. A French roof has steep sides in the 3D viewer, drawn inside `height_m`, so it makes no building taller. Total floor area in `totals.csv` multiplies `ground_sq_ft` by `stories` (counting half stories as 0.5 and excluding basements).
 
 ### `buildings/data/` Corrections
 
@@ -76,6 +78,7 @@ Hand corrections are stored as map pixel coordinates (from the top-left corner o
 | File | Purpose |
 | --- | --- |
 | `stories_by_eye.json` | Manual story readings (override CNN predictions; `null` means no number is present). |
+| `mansards_by_eye.json` | French roofs read by eye, such as `{"x": 1, "y": 2, "mansard": "iron 2"}`. Use `wood`, `iron`, `wood 2`, `iron 2`, or `null` if there isn't one. |
 | `height_notes.json` | Explicit heights from map text (`wall_ft`, `spire_ft`, or `"stories": "1", "as_tall_as": "2"` for `1=2`). |
 | `towers.json` | Polygon corners and wall/tip heights in feet for dashed-line towers and spires. |
 | `fixes.json` | Targeted edits to remove false positives (water, stains), trim, recolor, or force 1 story. |
