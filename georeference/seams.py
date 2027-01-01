@@ -79,6 +79,16 @@ def hide_below(lower: LaidSheet, upper: LaidSheet) -> None:
         picture[rows[inside], columns[inside]] = 0
 
 
+def combine_sheets(chosen: np.ndarray, laid: list[LaidSheet]) -> LaidSheet:
+    """What the chosen sheets show together, as if they were one large sheet."""
+    paint, ink = np.zeros(chosen.shape, np.float32), np.zeros(chosen.shape, np.float32)
+    for number, sheet in enumerate(laid, 1):
+        here = chosen[sheet.where] == number
+        paint[sheet.where][here] = sheet.paint[here]
+        ink[sheet.where][here] = sheet.ink[here]
+    return LaidSheet(np.s_[: chosen.shape[0], : chosen.shape[1]], paint, ink, chosen > 0)
+
+
 def choose_sheets(laid: list[LaidSheet], shape: tuple[int, int]) -> np.ndarray:
     """Which sheet to show at each pixel, counting from 1. 0 where there is none."""
     reached = np.zeros(shape, np.uint8)

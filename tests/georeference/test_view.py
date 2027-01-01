@@ -6,6 +6,7 @@ from http.server import ThreadingHTTPServer
 
 import numpy as np
 import pytest
+from rasterio.warp import transform
 from shapely.geometry import box
 
 from georeference import view
@@ -53,3 +54,20 @@ def test_the_server_sends_part_of_a_file(address, wanted, first, last):
 def test_the_server_sends_a_whole_file(address):
     with urllib.request.urlopen(address) as reply:
         assert reply.status == 200 and len(reply.read()) == 100
+
+
+def _evaluate(fit, points):  # as in viewer/map/google.js
+    across, down = ((np.array(points) - fit["middle"]) / fit["half"]).T
+    terms = np.column_stack([across**i * down**j for i, j in fit["powers"]])
+    return terms @ np.array(fit["factors"]).T
+
+
+def test_places_on_the_page_match_a_web_map():
+    west, south, east, north = 226000, 886000, 242000, 902000  # Boston, in meters
+    world = view.fit_world((west, south, east, north), "EPSG:26986")
+    places = np.random.default_rng(1).uniform(0, 16000, (50, 2))
+    found = _evaluate(world["fromMap"], places)
+    x, y = (found * 2 - 1).T * view.WORLD * [[1], [-1]]
+    back = np.array(transform("EPSG:3857", "EPSG:26986", x, y)).T
+    assert back == pytest.approx(places * [1, -1] + [west, north], abs=0.05)
+    assert _evaluate(world["toMap"], found) == pytest.approx(places, abs=0.05)

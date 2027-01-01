@@ -68,6 +68,10 @@ class Atlas:
     - ``placements.json`` and ``matches.csv`` say exactly where. The ``fit`` command writes them.
     - ``sheets.geojson`` outlines each sheet's part of the joined map. The ``join`` command
       writes it, and the map itself, ``work/map.tif``.
+
+    A city whose atlas has several volumes has a folder like this for each of them. The volumes are
+    placed by themselves, and one more folder, whose ``atlas.json`` lists them, joins them all into
+    one map.
     """
 
     folder: Path
@@ -80,6 +84,9 @@ class Atlas:
     parcels: Source | None
     compare_with: str | None  # a finished map, used only to check the results
     paint_color: float = 14  # how far from the paper's color paint is, in Lab units
+    paper_color: tuple[float, float] | None = None  # for sheets with more paint than bare paper
+    skip_pages_ending: str | None = None  # such as "s", for outline copies of other sheets
+    volumes: tuple[Atlas, ...] = ()  # for a map that joins several volumes, which has no sheets
 
     @classmethod
     def load(cls, folder: str) -> Atlas:
@@ -88,14 +95,17 @@ class Atlas:
         return cls(
             folder=path,
             title=settings["title"],
-            library_item=settings["library_item"],
+            library_item=settings.get("library_item", ""),
             crs=settings["crs"],
-            scale=settings["meters_per_scan_pixel"],
+            scale=settings.get("meters_per_scan_pixel", 0),
             buildings=tuple(Source(**source) for source in settings["buildings"]),
             streets=tuple(Source(**source) for source in settings["streets"]),
             parcels=Source(**settings["parcels"]) if "parcels" in settings else None,
             compare_with=settings.get("compare_with"),
             paint_color=settings.get("paint_color", 14),
+            paper_color=tuple(settings["paper_color"]) if "paper_color" in settings else None,
+            skip_pages_ending=settings.get("skip_pages_ending"),
+            volumes=tuple(cls.load(str(path / volume)) for volume in settings.get("volumes", [])),
         )
 
     @property

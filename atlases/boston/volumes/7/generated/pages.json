@@ -1,0 +1,842 @@
+[
+ {
+  "name": "0000",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0000.jp2",
+  "file_size": 12273555,
+  "width": 5898,
+  "height": 8386
+ },
+ {
+  "name": "0001",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0001.jp2",
+  "file_size": 8647276,
+  "width": 5890,
+  "height": 8385
+ },
+ {
+  "name": "0002",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0002.jp2",
+  "file_size": 9780788,
+  "width": 5894,
+  "height": 8386
+ },
+ {
+  "name": "0003",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0003.jp2",
+  "file_size": 7105633,
+  "width": 5873,
+  "height": 8386
+ },
+ {
+  "name": "0004",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0004.jp2",
+  "file_size": 8907805,
+  "width": 5885,
+  "height": 8386
+ },
+ {
+  "name": "0005",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0005.jp2",
+  "file_size": 8860224,
+  "width": 5873,
+  "height": 8386
+ },
+ {
+  "name": "0006",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0006.jp2",
+  "file_size": 8871204,
+  "width": 5865,
+  "height": 8385
+ },
+ {
+  "name": "0007",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0007.jp2",
+  "file_size": 8223970,
+  "width": 5888,
+  "height": 8385
+ },
+ {
+  "name": "0008",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0008.jp2",
+  "file_size": 8578334,
+  "width": 5879,
+  "height": 8386
+ },
+ {
+  "name": "0009",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0009.jp2",
+  "file_size": 7920031,
+  "width": 5879,
+  "height": 8386
+ },
+ {
+  "name": "0010",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0010.jp2",
+  "file_size": 7235399,
+  "width": 5873,
+  "height": 8386
+ },
+ {
+  "name": "0011",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0011.jp2",
+  "file_size": 8144098,
+  "width": 5877,
+  "height": 8385
+ },
+ {
+  "name": "0012",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0012.jp2",
+  "file_size": 8248594,
+  "width": 5877,
+  "height": 8386
+ },
+ {
+  "name": "0013",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0013.jp2",
+  "file_size": 7818044,
+  "width": 5902,
+  "height": 8386
+ },
+ {
+  "name": "0014",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0014.jp2",
+  "file_size": 8917250,
+  "width": 5861,
+  "height": 8386
+ },
+ {
+  "name": "0015",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0015.jp2",
+  "file_size": 8884502,
+  "width": 5861,
+  "height": 8386
+ },
+ {
+  "name": "0016",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0016.jp2",
+  "file_size": 9082009,
+  "width": 5870,
+  "height": 8385
+ },
+ {
+  "name": "0017",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0017.jp2",
+  "file_size": 8679098,
+  "width": 5874,
+  "height": 8386
+ },
+ {
+  "name": "0018",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0018.jp2",
+  "file_size": 7376999,
+  "width": 5867,
+  "height": 8386
+ },
+ {
+  "name": "0019",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0019.jp2",
+  "file_size": 7328915,
+  "width": 5871,
+  "height": 8385
+ },
+ {
+  "name": "0020",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0020.jp2",
+  "file_size": 8718331,
+  "width": 5874,
+  "height": 8385
+ },
+ {
+  "name": "0021",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0021.jp2",
+  "file_size": 9196793,
+  "width": 5888,
+  "height": 8386
+ },
+ {
+  "name": "0022",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0022.jp2",
+  "file_size": 6746752,
+  "width": 5877,
+  "height": 8386
+ },
+ {
+  "name": "0023",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0023.jp2",
+  "file_size": 8046992,
+  "width": 5864,
+  "height": 8385
+ },
+ {
+  "name": "0024",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0024.jp2",
+  "file_size": 9823478,
+  "width": 5864,
+  "height": 8385
+ },
+ {
+  "name": "0025",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0025.jp2",
+  "file_size": 6330225,
+  "width": 5883,
+  "height": 8386
+ },
+ {
+  "name": "0026",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0026.jp2",
+  "file_size": 7243791,
+  "width": 5880,
+  "height": 8386
+ },
+ {
+  "name": "0027",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0027.jp2",
+  "file_size": 6193070,
+  "width": 5880,
+  "height": 8385
+ },
+ {
+  "name": "0028",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0028.jp2",
+  "file_size": 6709471,
+  "width": 5873,
+  "height": 8386
+ },
+ {
+  "name": "0029",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0029.jp2",
+  "file_size": 7261176,
+  "width": 5860,
+  "height": 8386
+ },
+ {
+  "name": "0030",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0030.jp2",
+  "file_size": 8382504,
+  "width": 5880,
+  "height": 8386
+ },
+ {
+  "name": "0031",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0031.jp2",
+  "file_size": 7917059,
+  "width": 5835,
+  "height": 8386
+ },
+ {
+  "name": "0032",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0032.jp2",
+  "file_size": 8390346,
+  "width": 5858,
+  "height": 8386
+ },
+ {
+  "name": "0033",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0033.jp2",
+  "file_size": 5108415,
+  "width": 5888,
+  "height": 8386
+ },
+ {
+  "name": "0034",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0034.jp2",
+  "file_size": 6903902,
+  "width": 5870,
+  "height": 8386
+ },
+ {
+  "name": "0035",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0035.jp2",
+  "file_size": 7581335,
+  "width": 5870,
+  "height": 8386
+ },
+ {
+  "name": "0036",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0036.jp2",
+  "file_size": 9866231,
+  "width": 5849,
+  "height": 8386
+ },
+ {
+  "name": "0037",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0037.jp2",
+  "file_size": 7392273,
+  "width": 5864,
+  "height": 8385
+ },
+ {
+  "name": "0038",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0038.jp2",
+  "file_size": 9468538,
+  "width": 5890,
+  "height": 8386
+ },
+ {
+  "name": "0039",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0039.jp2",
+  "file_size": 7971893,
+  "width": 5854,
+  "height": 8386
+ },
+ {
+  "name": "0040",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0040.jp2",
+  "file_size": 7730554,
+  "width": 5890,
+  "height": 8386
+ },
+ {
+  "name": "0041",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0041.jp2",
+  "file_size": 9285712,
+  "width": 5870,
+  "height": 8386
+ },
+ {
+  "name": "0042",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0042.jp2",
+  "file_size": 9741670,
+  "width": 5880,
+  "height": 8385
+ },
+ {
+  "name": "0043",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0043.jp2",
+  "file_size": 7401753,
+  "width": 5865,
+  "height": 8385
+ },
+ {
+  "name": "0044",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0044.jp2",
+  "file_size": 6369746,
+  "width": 5888,
+  "height": 8386
+ },
+ {
+  "name": "0045",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0045.jp2",
+  "file_size": 8344170,
+  "width": 5888,
+  "height": 8386
+ },
+ {
+  "name": "0046",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0046.jp2",
+  "file_size": 7114335,
+  "width": 5895,
+  "height": 8386
+ },
+ {
+  "name": "0047",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0047.jp2",
+  "file_size": 8899679,
+  "width": 5928,
+  "height": 8386
+ },
+ {
+  "name": "0048",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0048.jp2",
+  "file_size": 7313678,
+  "width": 5887,
+  "height": 8386
+ },
+ {
+  "name": "0049",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0049.jp2",
+  "file_size": 8310598,
+  "width": 5856,
+  "height": 8386
+ },
+ {
+  "name": "0050",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0050.jp2",
+  "file_size": 6760370,
+  "width": 5856,
+  "height": 8386
+ },
+ {
+  "name": "0051",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0051.jp2",
+  "file_size": 5092832,
+  "width": 5889,
+  "height": 8385
+ },
+ {
+  "name": "0052",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0052.jp2",
+  "file_size": 7856432,
+  "width": 5877,
+  "height": 8386
+ },
+ {
+  "name": "0053",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0053.jp2",
+  "file_size": 6685960,
+  "width": 5850,
+  "height": 8386
+ },
+ {
+  "name": "0054",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0054.jp2",
+  "file_size": 8122368,
+  "width": 5845,
+  "height": 8386
+ },
+ {
+  "name": "0055",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0055.jp2",
+  "file_size": 8489317,
+  "width": 5854,
+  "height": 8385
+ },
+ {
+  "name": "0056",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0056.jp2",
+  "file_size": 8257273,
+  "width": 5842,
+  "height": 8386
+ },
+ {
+  "name": "0057",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0057.jp2",
+  "file_size": 8903566,
+  "width": 5839,
+  "height": 8386
+ },
+ {
+  "name": "0058",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0058.jp2",
+  "file_size": 8155747,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0059",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0059.jp2",
+  "file_size": 7121520,
+  "width": 5850,
+  "height": 8386
+ },
+ {
+  "name": "0060",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0060.jp2",
+  "file_size": 7449740,
+  "width": 5828,
+  "height": 8386
+ },
+ {
+  "name": "0061",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0061.jp2",
+  "file_size": 7231903,
+  "width": 5855,
+  "height": 8386
+ },
+ {
+  "name": "0062",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0062.jp2",
+  "file_size": 9038422,
+  "width": 5863,
+  "height": 8386
+ },
+ {
+  "name": "0063",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0063.jp2",
+  "file_size": 7899856,
+  "width": 5862,
+  "height": 8386
+ },
+ {
+  "name": "0064",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0064.jp2",
+  "file_size": 8977324,
+  "width": 5866,
+  "height": 8386
+ },
+ {
+  "name": "0065",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0065.jp2",
+  "file_size": 7128998,
+  "width": 5892,
+  "height": 8386
+ },
+ {
+  "name": "0066",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0066.jp2",
+  "file_size": 8126237,
+  "width": 5839,
+  "height": 8386
+ },
+ {
+  "name": "0067",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0067.jp2",
+  "file_size": 9339234,
+  "width": 5857,
+  "height": 8386
+ },
+ {
+  "name": "0068",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0068.jp2",
+  "file_size": 7099560,
+  "width": 5865,
+  "height": 8386
+ },
+ {
+  "name": "0069",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0069.jp2",
+  "file_size": 7882698,
+  "width": 5881,
+  "height": 8386
+ },
+ {
+  "name": "0070",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0070.jp2",
+  "file_size": 7681961,
+  "width": 5866,
+  "height": 8386
+ },
+ {
+  "name": "0071",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0071.jp2",
+  "file_size": 7832326,
+  "width": 5886,
+  "height": 8386
+ },
+ {
+  "name": "0072",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0072.jp2",
+  "file_size": 8763095,
+  "width": 5845,
+  "height": 8386
+ },
+ {
+  "name": "0073",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0073.jp2",
+  "file_size": 8445914,
+  "width": 5839,
+  "height": 8386
+ },
+ {
+  "name": "0074",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0074.jp2",
+  "file_size": 7115397,
+  "width": 5846,
+  "height": 8386
+ },
+ {
+  "name": "0075",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0075.jp2",
+  "file_size": 7035682,
+  "width": 5831,
+  "height": 8386
+ },
+ {
+  "name": "0076",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0076.jp2",
+  "file_size": 6363137,
+  "width": 5835,
+  "height": 8385
+ },
+ {
+  "name": "0077",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0077.jp2",
+  "file_size": 7659540,
+  "width": 5859,
+  "height": 8386
+ },
+ {
+  "name": "0078",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0078.jp2",
+  "file_size": 8729939,
+  "width": 5836,
+  "height": 8385
+ },
+ {
+  "name": "0079",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0079.jp2",
+  "file_size": 10182834,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0080",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0080.jp2",
+  "file_size": 7428112,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0081",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0081.jp2",
+  "file_size": 7810734,
+  "width": 5880,
+  "height": 8385
+ },
+ {
+  "name": "0082",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0082.jp2",
+  "file_size": 5495106,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0083",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0083.jp2",
+  "file_size": 5986436,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0084",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0084.jp2",
+  "file_size": 8384215,
+  "width": 5850,
+  "height": 8386
+ },
+ {
+  "name": "0085",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0085.jp2",
+  "file_size": 7562570,
+  "width": 5864,
+  "height": 8386
+ },
+ {
+  "name": "0086",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0086.jp2",
+  "file_size": 6950426,
+  "width": 5845,
+  "height": 8385
+ },
+ {
+  "name": "0087",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0087.jp2",
+  "file_size": 4587901,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0088",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0088.jp2",
+  "file_size": 7648382,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0089",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0089.jp2",
+  "file_size": 5704416,
+  "width": 5881,
+  "height": 8385
+ },
+ {
+  "name": "0090",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0090.jp2",
+  "file_size": 7506726,
+  "width": 5858,
+  "height": 8385
+ },
+ {
+  "name": "0091",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0091.jp2",
+  "file_size": 7318090,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0092",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0092.jp2",
+  "file_size": 7680140,
+  "width": 5832,
+  "height": 8386
+ },
+ {
+  "name": "0093",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0093.jp2",
+  "file_size": 4110021,
+  "width": 5866,
+  "height": 8386
+ },
+ {
+  "name": "0094",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0094.jp2",
+  "file_size": 6900511,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0095",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0095.jp2",
+  "file_size": 7586019,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0096",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0096.jp2",
+  "file_size": 7483562,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0097",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0097.jp2",
+  "file_size": 5441827,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0098",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0098.jp2",
+  "file_size": 8216565,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0099",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0099.jp2",
+  "file_size": 7771228,
+  "width": 5860,
+  "height": 8386
+ },
+ {
+  "name": "0100",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0100.jp2",
+  "file_size": 7419249,
+  "width": 5861,
+  "height": 8386
+ },
+ {
+  "name": "0101",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0101.jp2",
+  "file_size": 4704090,
+  "width": 5864,
+  "height": 8385
+ },
+ {
+  "name": "0102",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0102.jp2",
+  "file_size": 7900756,
+  "width": 5843,
+  "height": 8385
+ },
+ {
+  "name": "0103",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0103.jp2",
+  "file_size": 7393534,
+  "width": 5838,
+  "height": 8386
+ },
+ {
+  "name": "0104",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0104.jp2",
+  "file_size": 6708653,
+  "width": 5866,
+  "height": 8386
+ },
+ {
+  "name": "0105",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0105.jp2",
+  "file_size": 6234675,
+  "width": 5864,
+  "height": 8386
+ },
+ {
+  "name": "0106",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0106.jp2",
+  "file_size": 8280735,
+  "width": 5839,
+  "height": 8386
+ },
+ {
+  "name": "0107",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0107.jp2",
+  "file_size": 7286917,
+  "width": 5843,
+  "height": 8385
+ },
+ {
+  "name": "0109",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0109.jp2",
+  "file_size": 7008011,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0110",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0110.jp2",
+  "file_size": 8114904,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0111",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0111.jp2",
+  "file_size": 6601783,
+  "width": 5851,
+  "height": 8386
+ },
+ {
+  "name": "0112",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0112.jp2",
+  "file_size": 6471053,
+  "width": 5844,
+  "height": 8386
+ },
+ {
+  "name": "0113",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0113.jp2",
+  "file_size": 8054365,
+  "width": 5829,
+  "height": 8386
+ },
+ {
+  "name": "0114",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0114.jp2",
+  "file_size": 7455630,
+  "width": 5804,
+  "height": 8386
+ },
+ {
+  "name": "0115",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0115.jp2",
+  "file_size": 4790994,
+  "width": 5824,
+  "height": 8386
+ },
+ {
+  "name": "0116",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0116.jp2",
+  "file_size": 7143415,
+  "width": 5850,
+  "height": 8386
+ },
+ {
+  "name": "0117",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0117.jp2",
+  "file_size": 5371434,
+  "width": 5838,
+  "height": 8386
+ },
+ {
+  "name": "0118",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-0118.jp2",
+  "file_size": 7678933,
+  "width": 5831,
+  "height": 8386
+ },
+ {
+  "name": "ind1",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-ind1.jp2",
+  "file_size": 13963193,
+  "width": 5769,
+  "height": 8386
+ },
+ {
+  "name": "titl",
+  "url": "https://tile.loc.gov/storage-services/service/gmd/gmd376m/g3764m/g3764bm/g03693189807/03693_07_1898-titl.jp2",
+  "file_size": 10053891,
+  "width": 5758,
+  "height": 8386
+ }
+]

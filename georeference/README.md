@@ -39,7 +39,7 @@ Run commands from the repository root as `python -m georeference COMMAND atlases
 | `find` | Estimates where each sheet belongs and writes `generated/rough.json`. Keeps previously found sheets unless listed in `not_searched` or passed explicitly (`find atlases/somerville/map 20 105b`). | ~5 min |
 | `fit` | Matches buildings, parcels, and overlapping sheet ink, then fits and gently bends all sheets together. Writes `generated/placements.json` and `generated/matches.csv`. | ~5 min |
 | `check` | Evaluates accuracy using held-out buildings and parcel-free lot lines, and flags sheets that may have slid. | 5–15 min |
-| `join` | Evens out page lighting, routes seams along streets, writes `work/map.tif` (5 cm/px COG), and exports `generated/sheets.geojson`. | ~6 min |
+| `join` | Evens out page lighting, routes seams along streets, writes `work/map.tif` (5 cm/px COG), and exports `generated/sheets.geojson`, with the outline and turn of each sheet. With `--keep`, later runs only redraw what changed. | ~6 min |
 | `view` | Starts a local server and opens the joined map in the browser with sheet boundaries, modern buildings, and parcels overlaid. | Instant |
 
 ### Inspection and Debugging
@@ -82,6 +82,8 @@ Place these in `atlases/<city>/map/` (see [Somerville](../atlases/somerville/map
   - `streets`: list of gzipped JSON street files (`url`, `sha256`). This is [Open Somerville's](https://github.com/crschmidt/open-somerville) layer format, not GeoJSON. `atlases/eau-claire/map/fetch_reference.py` shows how to make one from GIS road centerlines.
   - `parcels` *(optional)*: zipped shapefile of modern tax parcels (`url`, `sha256`).
   - `paint_color` *(optional)*: minimum Lab color distance from paper to count as painted building wash (default `14`; lower values like `8` help on aged, pale scans).
+  - `paper_color` *(optional)*: the usual color of bare paper, as `[a, b]` in OpenCV's 8-bit Lab colors. Set it where brick blocks cover most of some pages. Otherwise the paint on them is taken for paper, and their buildings come out bleached.
+  - `skip_pages_ending` *(optional)*: leaves out pages whose names end this way, such as `"s"` for the outline copies ("skeletons") of some sheets.
   - `compare_with` *(optional)*: URL of an adjacent georeferenced GeoTIFF for cross-border accuracy checks.
 - **`key_map.json`** — Pixel coordinates read from the atlas's index page: `page` (name from `pages.json`), `corners` (a dozen or more street intersections with modern street names), and `sheets` (approximate center of each sheet's colored area).
 - **`by_hand.json`** — Exceptions and manual tie points (all six sections have to be there, but any can be empty):
@@ -100,8 +102,20 @@ Place these in `atlases/<city>/map/` (see [Somerville](../atlases/somerville/map
 4. Run `fit`, `check`, and `draw`. Investigate sheets with high error or few matches and refine `by_hand.json` as needed.
 5. Run `join` and inspect the full mosaic in `view`. Where only part of a sheet drifts from modern parcels or buildings, add a few `points` there, then re-run `fit` and `join`.
 
+If you expect to correct a large map more than once, run `join --keep`. It leaves the drawn map in `work/tiles`, and the next `join --keep` only draws the tiles where a seam changed or a sheet moved by more than half a map pixel. A `join` that was stopped halfway also picks up from there. The tiles take several times the space of `map.tif`, and a `join` without `--keep` deletes them when it's done. Delete `work/tiles` yourself after changing the code that evens out or draws the scans, because the tiles don't know about that.
+
+Points that disagree with their surroundings by more than 7 m are taken for mistakes and dropped. Where a sheet really is that far off, give a few points close together, such as the corners of two houses or both sides of a street, so that they support each other.
+
+### An atlas in several volumes
+
+Large cities have an atlas of several volumes, and each one is its own Library of Congress item with its own key map and its own sheet 1. Make a folder like the one above for each volume, and place each one by itself with `find`, `fit` and `check`. Then add one more folder with only an `atlas.json`, which lists the volumes' folders as `volumes`, relative to itself. It also has a `title`, the `crs` that all the volumes share, and `buildings`, `streets` and `parcels` for `view`. See [Boston](../atlases/boston/map/atlas.json).
+
+`download`, `join` and `view` work on that folder. `join` picks the seams within each volume, and then the seams between volumes in the same way. Sheet 5 of the volume in the folder `2` is called `2-5` in `sheets.geojson`.
+
 ### Practical Tips
 
 - **Don't trust the printed scale bar.** Scan resolution and paper shrinkage often differ from the nominal scale by 2–4%, which degrades automatic search. If many sheets are flagged `CHECK THIS ONE`, test slightly adjusted `meters_per_scan_pixel` values.
 - **Validate parcels before trusting them.** Some municipalities draw tax parcels to the street centerline rather than the lot edge. Run `fit` and `check` and inspect the `"near old houses"` and `"the parcels lean"` diagnostics. If parcels are offset by several meters or show systematic bias, remove `parcels` from `atlas.json` and re-run `fit`.
+- **Look for sheets that moved.** Compare `placements.json` with `rough.json` after `fit`. A sheet with only one or two matches can turn or drift, so give it `joins` or `points`.
+- **Download gently.** The library refuses requests for an hour or more after too many at once. Download one volume at a time.
 - **Verify reproducibility.** Everything outside `atlas.json`, `key_map.json`, and `by_hand.json` is generated. To confirm your config is self-contained, copy only those three files to a fresh folder and re-run the pipeline.

@@ -37,6 +37,12 @@ button,
   cursor: pointer;
   text-decoration: none;
 }
+#bases {
+  display: inline-flex;
+}
+#bases button + button {
+  margin-left: -1.5px;
+}
 [hidden] {
   display: none !important;
 }

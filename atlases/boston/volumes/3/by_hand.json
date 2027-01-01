@@ -1,0 +1,3382 @@
+{
+ "not_searched": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "17",
+  "19",
+  "21",
+  "24",
+  "25",
+  "26",
+  "27",
+  "28",
+  "32",
+  "37b",
+  "39",
+  "51",
+  "52",
+  "53",
+  "57",
+  "58",
+  "58b",
+  "65",
+  "68",
+  "71b",
+  "75",
+  "76",
+  "77",
+  "78",
+  "82",
+  "84",
+  "84b",
+  "85",
+  "86",
+  "86b",
+  "87",
+  "89",
+  "92",
+  "93",
+  "94",
+  "95",
+  "99",
+  "100",
+  "109",
+  "110"
+ ],
+ "points": {
+  "1": [
+   {
+    "streets": [
+     "Parker Street",
+     "Station Street"
+    ],
+    "scan": [
+     1045,
+     950
+    ]
+   },
+   {
+    "streets": [
+     "Parker Street",
+     "Prentiss Street"
+    ],
+    "scan": [
+     3950,
+     920
+    ]
+   },
+   {
+    "streets": [
+     "Station Street",
+     "Halleck Street"
+    ],
+    "scan": [
+     1000,
+     2945
+    ]
+   },
+   {
+    "streets": [
+     "Prentiss Street",
+     "Halleck Street"
+    ],
+    "scan": [
+     3935,
+     3175
+    ]
+   },
+   {
+    "streets": [
+     "Station Street",
+     "Mindoro Street"
+    ],
+    "scan": [
+     965,
+     3800
+    ]
+   },
+   {
+    "streets": [
+     "Parker Street",
+     "Ward Street"
+    ],
+    "scan": [
+     4995,
+     920
+    ]
+   }
+  ],
+  "2": [
+   {
+    "streets": [
+     "Parker Street",
+     "Ward Street"
+    ],
+    "scan": [
+     388,
+     724
+    ]
+   },
+   {
+    "streets": [
+     "Parker Street",
+     "Ruggles Street"
+    ],
+    "scan": [
+     5645,
+     460
+    ]
+   }
+  ],
+  "6": [
+   {
+    "streets": [
+     "Ruggles Street",
+     "Shawmut Avenue"
+    ],
+    "scan": [
+     2236,
+     954
+    ]
+   },
+   {
+    "streets": [
+     "Vernon Street",
+     "Shawmut Avenue"
+    ],
+    "scan": [
+     2553,
+     4065
+    ]
+   },
+   {
+    "streets": [
+     "Marvin Street",
+     "Shawmut Avenue"
+    ],
+    "scan": [
+     2684,
+     5197
+    ]
+   },
+   {
+    "streets": [
+     "Marvin Street",
+     "Washington Street"
+    ],
+    "scan": [
+     4513,
+     5131
+    ]
+   }
+  ],
+  "7": [
+   {
+    "streets": [
+     "Taber Street",
+     "Harrison Avenue"
+    ],
+    "scan": [
+     3715,
+     4170
+    ]
+   },
+   {
+    "streets": [
+     "Palmer Street",
+     "Harrison Avenue"
+    ],
+    "scan": [
+     3617,
+     3390
+    ]
+   },
+   {
+    "streets": [
+     "Zeigler Street",
+     "Warren Street"
+    ],
+    "scan": [
+     3025,
+     6417
+    ]
+   },
+   {
+    "streets": [
+     "Eustis Street",
+     "Harrison Avenue"
+    ],
+    "scan": [
+     3663,
+     847
+    ]
+   }
+  ],
+  "9": [
+   {
+    "streets": [
+     "Eustis Street",
+     "Harrison Avenue"
+    ],
+    "scan": [
+     1490,
+     3040
+    ]
+   },
+   {
+    "streets": [
+     "Ambrose Street",
+     "Dearborn Street"
+    ],
+    "scan": [
+     2178,
+     7105
+    ]
+   },
+   {
+    "streets": [
+     "Eustis Street",
+     "Dearborn Street"
+    ],
+    "scan": [
+     270,
+     7860
+    ]
+   }
+  ],
+  "10": [
+   {
+    "streets": [
+     "Ambrose Street",
+     "Dearborn Street"
+    ],
+    "scan": [
+     2190,
+     707
+    ]
+   },
+   {
+    "streets": [
+     "Eustis Street",
+     "Dearborn Street"
+    ],
+    "scan": [
+     490,
+     1965
+    ]
+   },
+   {
+    "streets": [
+     "Eustis Street",
+     "Adams Street"
+    ],
+    "scan": [
+     1680,
+     5796
+    ]
+   }
+  ],
+  "24": [
+   {
+    "streets": [
+     "Centre Street",
+     "Gardner Street"
+    ],
+    "scan": [
+     2190,
+     7870
+    ]
+   },
+   {
+    "streets": [
+     "Roxbury Street",
+     "Gardner Street"
+    ],
+    "scan": [
+     840,
+     6140
+    ]
+   },
+   {
+    "streets": [
+     "Roxbury Street",
+     "King Street"
+    ],
+    "scan": [
+     4150,
+     6070
+    ]
+   }
+  ],
+  "25": [
+   {
+    "streets": [
+     "Parker Street",
+     "Station Street"
+    ],
+    "scan": [
+     4757,
+     937
+    ]
+   },
+   {
+    "streets": [
+     "Parker Street",
+     "Tremont Street"
+    ],
+    "scan": [
+     1163,
+     1628
+    ]
+   },
+   {
+    "streets": [
+     "Roxbury Street",
+     "Gardner Street"
+    ],
+    "scan": [
+     1036,
+     7110
+    ]
+   }
+  ],
+  "26": [
+   {
+    "streets": [
+     "Parker Street",
+     "Ward Street"
+    ],
+    "scan": [
+     3939,
+     7892
+    ]
+   },
+   {
+    "streets": [
+     "Parker Street",
+     "McGreevey Way"
+    ],
+    "scan": [
+     2189,
+     7892
+    ]
+   },
+   {
+    "streets": [
+     "Parker Street",
+     "Horadan Way"
+    ],
+    "scan": [
+     547,
+     7892
+    ]
+   },
+   {
+    "streets": [
+     "Saint Alphonsus Street",
+     "Horadan Way"
+    ],
+    "scan": [
+     560,
+     405
+    ]
+   }
+  ],
+  "27": [
+   {
+    "streets": [
+     "Parker Street",
+     "Ruggles Street"
+    ],
+    "scan": [
+     4133,
+     7760
+    ]
+   }
+  ],
+  "75": [
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Brookline Avenue"
+    ],
+    "scan": [
+     3126,
+     7371
+    ]
+   },
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Binney Street"
+    ],
+    "scan": [
+     4305,
+     7384
+    ]
+   },
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Pilgrim Road"
+    ],
+    "scan": [
+     2040,
+     7371
+    ]
+   },
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Autumn Street"
+    ],
+    "scan": [
+     1060,
+     7417
+    ]
+   },
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Blackfan Street"
+    ],
+    "scan": [
+     5331,
+     7285
+    ]
+   },
+   {
+    "streets": [
+     "Brookline Avenue",
+     "Park Drive"
+    ],
+    "scan": [
+     3112,
+     1087
+    ]
+   }
+  ],
+  "76": [
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Blackfan Street"
+    ],
+    "scan": [
+     1026,
+     1788
+    ]
+   },
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Huntington Avenue"
+    ],
+    "scan": [
+     560,
+     6390
+    ]
+   },
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Palace Road"
+    ],
+    "scan": [
+     665,
+     5770
+    ]
+   },
+   {
+    "streets": [
+     "Fenway",
+     "Palace Road"
+    ],
+    "scan": [
+     4223,
+     6022
+    ]
+   }
+  ],
+  "77": [
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Brookline Avenue"
+    ],
+    "scan": [
+     5106,
+     4371
+    ]
+   },
+   {
+    "streets": [
+     "Francis Street",
+     "Brookline Avenue"
+    ],
+    "scan": [
+     2424,
+     4252
+    ]
+   },
+   {
+    "streets": [
+     "Francis Street",
+     "Binney Street"
+    ],
+    "scan": [
+     2358,
+     5497
+    ]
+   },
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Binney Street"
+    ],
+    "scan": [
+     5060,
+     5629
+    ]
+   },
+   {
+    "streets": [
+     "Francis Street",
+     "Pilgrim Road"
+    ],
+    "scan": [
+     2570,
+     3212
+    ]
+   }
+  ],
+  "78": [
+   {
+    "streets": [
+     "Longwood Avenue",
+     "Blackfan Street"
+    ],
+    "scan": [
+     556,
+     4026
+    ]
+   },
+   {
+    "streets": [
+     "Francis Street",
+     "Huntington Avenue"
+    ],
+    "scan": [
+     4543,
+     4669
+    ]
+   }
+  ],
+  "11": [
+   {
+    "streets": [
+     "Gerard Street",
+     "Howard Street"
+    ],
+    "scan": [
+     3240,
+     5000
+    ]
+   },
+   {
+    "streets": [
+     "George Street",
+     "Magazine Street"
+    ],
+    "scan": [
+     2020,
+     7560
+    ]
+   },
+   {
+    "streets": [
+     "Eustis Street",
+     "Magazine Street"
+    ],
+    "scan": [
+     800,
+     7280
+    ]
+   },
+   {
+    "streets": [
+     "Eustis Street",
+     "Hampden Street"
+    ],
+    "scan": [
+     890,
+     3100
+    ]
+   }
+  ],
+  "21": [
+   {
+    "streets": [
+     "Dudley Street",
+     "Putnam Street"
+    ],
+    "scan": [
+     1040,
+     7180
+    ]
+   }
+  ],
+  "32": [
+   {
+    "streets": [
+     "New Heath Street",
+     "Columbus Avenue"
+    ],
+    "scan": [
+     675,
+     4090
+    ]
+   },
+   {
+    "streets": [
+     "Centre Street",
+     "New Heath Street"
+    ],
+    "scan": [
+     730,
+     6480
+    ]
+   },
+   {
+    "streets": [
+     "Centre Street",
+     "Cedar Street"
+    ],
+    "scan": [
+     4130,
+     7280
+    ]
+   },
+   {
+    "streets": [
+     "Parker Street",
+     "Fisher Avenue"
+    ],
+    "scan": [
+     2110,
+     990
+    ]
+   },
+   {
+    "streets": [
+     "Parker Street",
+     "Parker Hill Avenue"
+    ],
+    "scan": [
+     4180,
+     1230
+    ]
+   }
+  ],
+  "52": [
+   {
+    "streets": [
+     "Humboldt Avenue",
+     "Hutchings Street"
+    ],
+    "scan": [
+     5280,
+     880
+    ]
+   },
+   {
+    "streets": [
+     "Elm Hill Avenue",
+     "Hutchings Street"
+    ],
+    "scan": [
+     4220,
+     7800
+    ]
+   },
+   {
+    "streets": [
+     "Seaver Street",
+     "Elm Hill Avenue"
+    ],
+    "scan": [
+     375,
+     7810
+    ]
+   },
+   {
+    "streets": [
+     "Brookledge Street",
+     "Elm Hill Avenue"
+    ],
+    "scan": [
+     2345,
+     7810
+    ]
+   },
+   {
+    "streets": [
+     "Humboldt Avenue",
+     "Brookledge Street"
+    ],
+    "scan": [
+     3730,
+     900
+    ]
+   }
+  ],
+  "53": [
+   {
+    "streets": [
+     "Humboldt Avenue",
+     "Ruthven Street"
+    ],
+    "scan": [
+     5030,
+     760
+    ]
+   },
+   {
+    "streets": [
+     "Humboldt Avenue",
+     "Homestead Street"
+    ],
+    "scan": [
+     3125,
+     760
+    ]
+   },
+   {
+    "streets": [
+     "Elm Hill Avenue",
+     "Homestead Street"
+    ],
+    "scan": [
+     2290,
+     7515
+    ]
+   },
+   {
+    "streets": [
+     "Elm Hill Avenue",
+     "Hutchings Street"
+    ],
+    "scan": [
+     500,
+     7580
+    ]
+   },
+   {
+    "streets": [
+     "Elm Hill Avenue",
+     "Ruthven Street"
+    ],
+    "scan": [
+     5120,
+     7370
+    ]
+   },
+   {
+    "streets": [
+     "Humboldt Avenue",
+     "Hutchings Street"
+    ],
+    "scan": [
+     1275,
+     800
+    ]
+   }
+  ],
+  "57": [
+   {
+    "streets": [
+     "Humboldt Avenue",
+     "Townsend Street"
+    ],
+    "scan": [
+     520,
+     1180
+    ]
+   },
+   {
+    "streets": [
+     "Humboldt Avenue",
+     "Munroe Street"
+    ],
+    "scan": [
+     3210,
+     805
+    ]
+   },
+   {
+    "streets": [
+     "Warren Street",
+     "Townsend Street"
+    ],
+    "scan": [
+     1030,
+     7530
+    ]
+   },
+   {
+    "streets": [
+     "Warren Street",
+     "Savin Street"
+    ],
+    "scan": [
+     3770,
+     7700
+    ]
+   }
+  ],
+  "65": [
+   {
+    "streets": [
+     "Walnut Avenue",
+     "Townsend Street"
+    ],
+    "scan": [
+     790,
+     1170
+    ]
+   },
+   {
+    "streets": [
+     "Walnut Avenue",
+     "Harrishof Street"
+    ],
+    "scan": [
+     1360,
+     2630
+    ]
+   },
+   {
+    "streets": [
+     "Harold Street",
+     "Harrishof Street"
+    ],
+    "scan": [
+     3610,
+     1830
+    ]
+   },
+   {
+    "streets": [
+     "Harold Street",
+     "Holworthy Street"
+    ],
+    "scan": [
+     4080,
+     3190
+    ]
+   },
+   {
+    "streets": [
+     "Harold Street",
+     "Hollander Street"
+    ],
+    "scan": [
+     4590,
+     4600
+    ]
+   },
+   {
+    "streets": [
+     "Harold Street",
+     "Waumbeck Street"
+    ],
+    "scan": [
+     5110,
+     6000
+    ]
+   },
+   {
+    "streets": [
+     "Crawford Street",
+     "Waumbeck Street"
+    ],
+    "scan": [
+     3330,
+     6470
+    ]
+   },
+   {
+    "streets": [
+     "Crawford Street",
+     "Hollander Street"
+    ],
+    "scan": [
+     2580,
+     5110
+    ]
+   }
+  ],
+  "68": [
+   {
+    "streets": [
+     "Washington Street",
+     "Townsend Street"
+    ],
+    "scan": [
+     5400,
+     890
+    ]
+   },
+   {
+    "streets": [
+     "Townsend Street",
+     "Walnut Avenue"
+    ],
+    "scan": [
+     4280,
+     7320
+    ]
+   },
+   {
+    "streets": [
+     "Walnut Avenue",
+     "Harrishof Street"
+    ],
+    "scan": [
+     2870,
+     7500
+    ]
+   },
+   {
+    "streets": [
+     "Dennison Street",
+     "Haley Street"
+    ],
+    "scan": [
+     1370,
+     5400
+    ]
+   },
+   {
+    "streets": [
+     "Haley Street",
+     "Harrishof Street"
+    ],
+    "scan": [
+     3060,
+     5690
+    ]
+   }
+  ],
+  "87": [
+   {
+    "streets": [
+     "Fisher Avenue",
+     "Hayden Street"
+    ],
+    "scan": [
+     1000,
+     3520
+    ]
+   },
+   {
+    "streets": [
+     "Fisher Avenue",
+     "Estey Street"
+    ],
+    "scan": [
+     1330,
+     1880
+    ]
+   },
+   {
+    "streets": [
+     "Fisher Avenue",
+     "Bucknam Street"
+    ],
+    "scan": [
+     1475,
+     7550
+    ]
+   }
+  ],
+  "89": [
+   {
+    "streets": [
+     "Parker Hill Avenue",
+     "Parker Street"
+    ],
+    "scan": [
+     4690,
+     7610
+    ]
+   },
+   {
+    "streets": [
+     "Fisher Avenue",
+     "Parker Street"
+    ],
+    "scan": [
+     2580,
+     7720
+    ]
+   },
+   {
+    "streets": [
+     "Fisher Avenue",
+     "Bucknam Street"
+    ],
+    "scan": [
+     1920,
+     480
+    ]
+   },
+   {
+    "streets": [
+     "Bucknam Street",
+     "Wensley Street"
+    ],
+    "scan": [
+     860,
+     525
+    ]
+   },
+   {
+    "streets": [
+     "Bickford Avenue",
+     "Wensley Street"
+    ],
+    "scan": [
+     1450,
+     3120
+    ]
+   },
+   {
+    "scan": [
+     2188,
+     1564
+    ],
+    "ground": [
+     232696.0,
+     897556.4
+    ]
+   },
+   {
+    "scan": [
+     1837,
+     1836
+    ],
+    "ground": [
+     232703.6,
+     897535.2
+    ]
+   },
+   {
+    "scan": [
+     2228,
+     1034
+    ],
+    "ground": [
+     232670.0,
+     897566.4
+    ]
+   },
+   {
+    "scan": [
+     2090,
+     1450
+    ],
+    "ground": [
+     232688.0,
+     897553.8
+    ]
+   }
+  ],
+  "92": [
+   {
+    "streets": [
+     "Centre Street",
+     "Walden Street"
+    ],
+    "scan": [
+     2120,
+     7730
+    ]
+   },
+   {
+    "streets": [
+     "Walden Street",
+     "Minden Street"
+    ],
+    "scan": [
+     780,
+     3010
+    ]
+   },
+   {
+    "streets": [
+     "Arklow Street",
+     "Walden Street"
+    ],
+    "scan": [
+     1135,
+     4000
+    ]
+   },
+   {
+    "streets": [
+     "Round Hill Street",
+     "Walden Street"
+    ],
+    "scan": [
+     1915,
+     6900
+    ]
+   }
+  ],
+  "93": [
+   {
+    "streets": [
+     "New Heath Street",
+     "Bromley Street"
+    ],
+    "scan": [
+     4210,
+     1270
+    ]
+   },
+   {
+    "streets": [
+     "Bromley Street",
+     "Heath Street"
+    ],
+    "scan": [
+     4165,
+     3340
+    ]
+   }
+  ],
+  "94": [
+   {
+    "streets": [
+     "Centre Street",
+     "New Heath Street"
+    ],
+    "scan": [
+     4970,
+     515
+    ]
+   },
+   {
+    "streets": [
+     "Columbus Avenue",
+     "New Heath Street"
+    ],
+    "scan": [
+     2980,
+     1080
+    ]
+   },
+   {
+    "streets": [
+     "Bromley Street",
+     "New Heath Street"
+    ],
+    "scan": [
+     675,
+     1780
+    ]
+   },
+   {
+    "streets": [
+     "Bromley Street",
+     "Heath Street"
+    ],
+    "scan": [
+     800,
+     4220
+    ]
+   },
+   {
+    "streets": [
+     "Centre Street",
+     "Penryth Street"
+    ],
+    "scan": [
+     4880,
+     2345
+    ]
+   }
+  ],
+  "95": [
+   {
+    "streets": [
+     "Centre Street",
+     "Chestnut Avenue"
+    ],
+    "scan": [
+     1205,
+     2040
+    ]
+   },
+   {
+    "streets": [
+     "Centre Street",
+     "Wise Street"
+    ],
+    "scan": [
+     1415,
+     2640
+    ]
+   }
+  ],
+  "100": [
+   {
+    "streets": [
+     "Centre Street",
+     "Barbara Street"
+    ],
+    "scan": [
+     5215,
+     2330
+    ]
+   },
+   {
+    "streets": [
+     "Centre Street",
+     "Boylston Street"
+    ],
+    "scan": [
+     5000,
+     4232
+    ]
+   },
+   {
+    "streets": [
+     "Centre Street",
+     "Spring Park Avenue"
+    ],
+    "scan": [
+     4870,
+     6230
+    ]
+   },
+   {
+    "streets": [
+     "Centre Street",
+     "Lochstead Avenue"
+    ],
+    "scan": [
+     4788,
+     6903
+    ]
+   },
+   {
+    "streets": [
+     "Perkins Street",
+     "Jamaicaway"
+    ],
+    "scan": [
+     770,
+     4455
+    ]
+   },
+   {
+    "scan": [
+     5183,
+     3297
+    ],
+    "ground": [
+     232067.1,
+     896709.5
+    ]
+   },
+   {
+    "scan": [
+     5096,
+     4154
+    ],
+    "ground": [
+     232021.6,
+     896634.3
+    ]
+   },
+   {
+    "scan": [
+     5078,
+     4322
+    ],
+    "ground": [
+     232016.7,
+     896618.2
+    ]
+   },
+   {
+    "scan": [
+     4942,
+     6190
+    ],
+    "ground": [
+     231932.1,
+     896452.6
+    ]
+   },
+   {
+    "scan": [
+     4931,
+     6311
+    ],
+    "ground": [
+     231925.3,
+     896441.6
+    ]
+   },
+   {
+    "scan": [
+     4703,
+     6841
+    ],
+    "ground": [
+     231890.7,
+     896414.3
+    ]
+   },
+   {
+    "scan": [
+     4687,
+     6960
+    ],
+    "ground": [
+     231884.4,
+     896404.0
+    ]
+   },
+   {
+    "scan": [
+     3061,
+     6529
+    ],
+    "ground": [
+     231739.5,
+     896513.4
+    ]
+   },
+   {
+    "scan": [
+     3166,
+     6584
+    ],
+    "ground": [
+     231747.1,
+     896503.9
+    ]
+   },
+   {
+    "scan": [
+     3257,
+     6690
+    ],
+    "ground": [
+     231749.4,
+     896490.0
+    ]
+   },
+   {
+    "scan": [
+     3395,
+     6604
+    ],
+    "ground": [
+     231768.8,
+     896492.7
+    ]
+   },
+   {
+    "scan": [
+     4302,
+     2688
+    ],
+    "ground": [
+     231997.8,
+     896801.6
+    ]
+   },
+   {
+    "scan": [
+     4426,
+     2625
+    ],
+    "ground": [
+     232014.5,
+     896802.0
+    ]
+   },
+   {
+    "scan": [
+     4575,
+     2547
+    ],
+    "ground": [
+     232029.3,
+     896802.6
+    ]
+   },
+   {
+    "scan": [
+     4707,
+     2475
+    ],
+    "ground": [
+     232041.9,
+     896802.8
+    ]
+   },
+   {
+    "scan": [
+     3933,
+     2202
+    ],
+    "ground": [
+     231988.4,
+     896858.5
+    ]
+   },
+   {
+    "scan": [
+     4053,
+     2114
+    ],
+    "ground": [
+     232002.4,
+     896861.3
+    ]
+   },
+   {
+    "scan": [
+     4182,
+     2026
+    ],
+    "ground": [
+     232018.0,
+     896864.7
+    ]
+   },
+   {
+    "scan": [
+     4303,
+     1927
+    ],
+    "ground": [
+     232029.3,
+     896866.9
+    ]
+   },
+   {
+    "scan": [
+     4429,
+     1834
+    ],
+    "ground": [
+     232042.9,
+     896869.9
+    ]
+   },
+   {
+    "scan": [
+     4140,
+     2380
+    ],
+    "ground": [
+     231996.9,
+     896834.9
+    ]
+   },
+   {
+    "scan": [
+     4366,
+     2447
+    ],
+    "ground": [
+     232013.4,
+     896819.6
+    ]
+   },
+   {
+    "scan": [
+     4305,
+     2809
+    ],
+    "ground": [
+     232000.1,
+     896791.0
+    ]
+   },
+   {
+    "scan": [
+     3679,
+     2686
+    ],
+    "ground": [
+     231946.6,
+     896829.1
+    ]
+   }
+  ],
+  "109": [
+   {
+    "streets": [
+     "Dimock Street",
+     "Amory Street"
+    ],
+    "scan": [
+     5030,
+     6600
+    ]
+   },
+   {
+    "streets": [
+     "Lamartine Street",
+     "Roys Street"
+    ],
+    "scan": [
+     515,
+     4775
+    ]
+   },
+   {
+    "streets": [
+     "Amory Street",
+     "Bragdon Street"
+    ],
+    "scan": [
+     4330,
+     8050
+    ]
+   }
+  ],
+  "110": [
+   {
+    "streets": [
+     "Lamartine Street",
+     "Hoffman Street"
+    ],
+    "scan": [
+     740,
+     290
+    ]
+   },
+   {
+    "streets": [
+     "Lamartine Street",
+     "Wyman Street"
+    ],
+    "scan": [
+     790,
+     3760
+    ]
+   },
+   {
+    "streets": [
+     "Lamartine Street",
+     "Paul Gore Street"
+    ],
+    "scan": [
+     860,
+     6660
+    ]
+   },
+   {
+    "streets": [
+     "Atherton Street",
+     "Amory Street"
+    ],
+    "scan": [
+     4900,
+     3250
+    ]
+   },
+   {
+    "streets": [
+     "Amory Street",
+     "Marbury Terrace"
+    ],
+    "scan": [
+     4760,
+     4590
+    ]
+   }
+  ],
+  "19": [
+   {
+    "streets": [
+     "Washington Street",
+     "Guild Street"
+    ],
+    "scan": [
+     670,
+     5215
+    ]
+   },
+   {
+    "streets": [
+     "Washington Street",
+     "Bartlett Street"
+    ],
+    "scan": [
+     4560,
+     4840
+    ]
+   },
+   {
+    "streets": [
+     "Lambert Avenue",
+     "Guild Street"
+    ],
+    "scan": [
+     1440,
+     670
+    ]
+   },
+   {
+    "streets": [
+     "Lambert Avenue",
+     "Bartlett Street"
+    ],
+    "scan": [
+     4860,
+     560
+    ]
+   }
+  ],
+  "37b": [
+   {
+    "streets": [
+     "Washington Street",
+     "Guild Street"
+    ],
+    "scan": [
+     4450,
+     2070
+    ]
+   },
+   {
+    "ground": [
+     234055.0,
+     897301.0
+    ],
+    "scan": [
+     4800,
+     4230
+    ]
+   }
+  ],
+  "71b": [
+   {
+    "streets": [
+     "Regent Street",
+     "Circuit Street"
+    ],
+    "scan": [
+     2120,
+     460
+    ]
+   },
+   {
+    "ground": [
+     233992.0,
+     897065.0
+    ],
+    "scan": [
+     2230,
+     2110
+    ]
+   }
+  ],
+  "84": [
+   {
+    "streets": [
+     "Huntington Avenue",
+     "Parker Hill Avenue"
+    ],
+    "scan": [
+     4075,
+     4390
+    ]
+   }
+  ],
+  "82": [
+   {
+    "streets": [
+     "Calumet Street",
+     "Sachem Street"
+    ],
+    "scan": [
+     3960,
+     1230
+    ]
+   },
+   {
+    "streets": [
+     "Hillside Street",
+     "Sachem Street"
+    ],
+    "scan": [
+     3815,
+     3475
+    ]
+   },
+   {
+    "streets": [
+     "Hillside Street",
+     "Wait Street"
+    ],
+    "scan": [
+     1230,
+     3150
+    ]
+   },
+   {
+    "streets": [
+     "Pequot Street",
+     "Wait Street"
+    ],
+    "scan": [
+     1250,
+     710
+    ]
+   },
+   {
+    "streets": [
+     "Pequot Street",
+     "Calumet Street"
+    ],
+    "scan": [
+     2400,
+     420
+    ]
+   }
+  ],
+  "85": [
+   {
+    "streets": [
+     "Huntington Avenue",
+     "Parker Hill Avenue"
+    ],
+    "scan": [
+     5385,
+     700
+    ]
+   },
+   {
+    "streets": [
+     "Huntington Avenue",
+     "South Huntington Avenue"
+    ],
+    "scan": [
+     1405,
+     3230
+    ]
+   },
+   {
+    "streets": [
+     "Hillside Street",
+     "Parker Hill Avenue"
+    ],
+    "scan": [
+     5385,
+     2855
+    ]
+   },
+   {
+    "streets": [
+     "South Huntington Avenue",
+     "Craftson Way"
+    ],
+    "scan": [
+     2450,
+     7440
+    ]
+   }
+  ],
+  "86": [
+   {
+    "streets": [
+     "Parker Hill Avenue",
+     "Fisher Avenue"
+    ],
+    "scan": [
+     3200,
+     845
+    ]
+   },
+   {
+    "streets": [
+     "Fisher Avenue",
+     "Estey Street"
+    ],
+    "scan": [
+     5545,
+     5535
+    ]
+   },
+   {
+    "streets": [
+     "Ellingwood Street",
+     "Estey Street"
+    ],
+    "scan": [
+     5170,
+     6290
+    ]
+   }
+  ],
+  "99": [
+   {
+    "streets": [
+     "Perkins Street",
+     "South Huntington Avenue"
+    ],
+    "scan": [
+     1135,
+     4723
+    ]
+   },
+   {
+    "streets": [
+     "Bynner Street",
+     "South Huntington Avenue"
+    ],
+    "scan": [
+     3720,
+     4657
+    ]
+   },
+   {
+    "streets": [
+     "Bynner Street",
+     "Day Street"
+    ],
+    "scan": [
+     3209,
+     6911
+    ]
+   },
+   {
+    "streets": [
+     "Jamaicaway",
+     "Perkins Street"
+    ],
+    "scan": [
+     540,
+     995
+    ]
+   }
+  ],
+  "17": [
+   {
+    "streets": [
+     "Dudley Street",
+     "Washington Street"
+    ],
+    "scan": [
+     2100,
+     1330
+    ]
+   },
+   {
+    "streets": [
+     "Warren Street",
+     "Kearsarge Avenue"
+    ],
+    "scan": [
+     3989,
+     5597
+    ]
+   },
+   {
+    "streets": [
+     "Zeigler Street",
+     "Warren Street"
+    ],
+    "scan": [
+     5089,
+     1331
+    ]
+   },
+   {
+    "streets": [
+     "Dudley Street",
+     "Warren Street"
+    ],
+    "scan": [
+     4336,
+     2710
+    ]
+   }
+  ],
+  "51": [
+   {
+    "streets": [
+     "Maple Street",
+     "Wayne Street"
+    ],
+    "scan": [
+     3755,
+     3572
+    ]
+   },
+   {
+    "streets": [
+     "Maple Street",
+     "Sonoma Street"
+    ],
+    "scan": [
+     4545,
+     3645
+    ]
+   },
+   {
+    "streets": [
+     "Maple Street",
+     "Nazing Street"
+    ],
+    "scan": [
+     2412,
+     3399
+    ]
+   }
+  ],
+  "8": [
+   {
+    "streets": [
+     "Dudley Street",
+     "Winslow Street"
+    ],
+    "scan": [
+     3778,
+     5562
+    ]
+   },
+   {
+    "streets": [
+     "Zeigler Street",
+     "Winslow Street"
+    ],
+    "scan": [
+     2615,
+     4670
+    ]
+   },
+   {
+    "streets": [
+     "Dudley Street",
+     "Harrison Avenue"
+    ],
+    "scan": [
+     2703,
+     7290
+    ]
+   },
+   {
+    "streets": [
+     "Dudley Street",
+     "Greenville Street"
+    ],
+    "scan": [
+     4196,
+     4644
+    ]
+   },
+   {
+    "streets": [
+     "Dearborn Street",
+     "Zeigler Street"
+    ],
+    "scan": [
+     4568,
+     1587
+    ]
+   }
+  ],
+  "39": [
+   {
+    "streets": [
+     "Walnut Avenue",
+     "Rockland Street"
+    ],
+    "scan": [
+     464,
+     5059
+    ]
+   },
+   {
+    "streets": [
+     "Rockland Street",
+     "Rockland Avenue"
+    ],
+    "scan": [
+     2062,
+     6243
+    ]
+   },
+   {
+    "streets": [
+     "Warren Street",
+     "Dunreath Street"
+    ],
+    "scan": [
+     4785,
+     5079
+    ]
+   },
+   {
+    "streets": [
+     "Warren Street",
+     "Walnut Avenue"
+    ],
+    "scan": [
+     4412,
+     2130
+    ]
+   }
+  ],
+  "84b": [
+   {
+    "streets": [
+     "Huntington Avenue",
+     "South Huntington Avenue"
+    ],
+    "scan": [
+     5110,
+     7200
+    ]
+   }
+  ],
+  "88b": [
+   {
+    "scan": [
+     3373,
+     7535
+    ],
+    "ground": [
+     232822.7,
+     897924.3
+    ]
+   },
+   {
+    "scan": [
+     3127,
+     7540
+    ],
+    "ground": [
+     232816.9,
+     897914.2
+    ]
+   },
+   {
+    "scan": [
+     2596,
+     7566
+    ],
+    "ground": [
+     232801.4,
+     897892.8
+    ]
+   }
+  ],
+  "50": [
+   {
+    "scan": [
+     3431,
+     1571
+    ],
+    "ground": [
+     234066.6,
+     895507.8
+    ]
+   },
+   {
+    "scan": [
+     3423,
+     1918
+    ],
+    "ground": [
+     234079.7,
+     895500.6
+    ]
+   },
+   {
+    "scan": [
+     3385,
+     2320
+    ],
+    "ground": [
+     234094.8,
+     895487.1
+    ]
+   },
+   {
+    "scan": [
+     3371,
+     2599
+    ],
+    "ground": [
+     234108.1,
+     895476.0
+    ]
+   }
+  ]
+ },
+ "joins": [
+  {
+   "sheets": [
+    "1",
+    "2"
+   ],
+   "scans": [
+    [
+     4775,
+     7428
+    ],
+    [
+     160,
+     7212
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "1",
+    "2"
+   ],
+   "scans": [
+    [
+     5050,
+     6732
+    ],
+    [
+     443,
+     6514
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "1",
+    "3"
+   ],
+   "scans": [
+    [
+     3507,
+     6779
+    ],
+    [
+     1076,
+     430
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "1",
+    "3"
+   ],
+   "scans": [
+    [
+     4632,
+     7368
+    ],
+    [
+     2350,
+     410
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "2",
+    "3"
+   ],
+   "scans": [
+    [
+     1262,
+     7754
+    ],
+    [
+     3760,
+     420
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "3",
+    "4"
+   ],
+   "scans": [
+    [
+     4711,
+     2030
+    ],
+    [
+     1235,
+     3990
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "3",
+    "4"
+   ],
+   "scans": [
+    [
+     4711,
+     927
+    ],
+    [
+     1440,
+     2904
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "3",
+    "4"
+   ],
+   "scans": [
+    [
+     4802,
+     4102
+    ],
+    [
+     948,
+     6068
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "2",
+    "4"
+   ],
+   "scans": [
+    [
+     1625,
+     6975
+    ],
+    [
+     804,
+     1332
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "4",
+    "5"
+   ],
+   "scans": [
+    [
+     1230,
+     7532
+    ],
+    [
+     610,
+     4846
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "4",
+    "5"
+   ],
+   "scans": [
+    [
+     1008,
+     7605
+    ],
+    [
+     648,
+     5103
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "4",
+    "5"
+   ],
+   "scans": [
+    [
+     5313,
+     6781
+    ],
+    [
+     497,
+     716
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "5",
+    "6"
+   ],
+   "scans": [
+    [
+     5282,
+     1036
+    ],
+    [
+     644,
+     882
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "5",
+    "6"
+   ],
+   "scans": [
+    [
+     5250,
+     4402
+    ],
+    [
+     852,
+     4216
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "26",
+    "27"
+   ],
+   "scans": [
+    [
+     5480,
+     7710
+    ],
+    [
+     319,
+     7772
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "26",
+    "27"
+   ],
+   "scans": [
+    [
+     5460,
+     4264
+    ],
+    [
+     279,
+     4290
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "27",
+    "28"
+   ],
+   "scans": [
+    [
+     5520,
+     7560
+    ],
+    [
+     270,
+     7618
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "27",
+    "28"
+   ],
+   "scans": [
+    [
+     5529,
+     5485
+    ],
+    [
+     250,
+     5579
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "77",
+    "78"
+   ],
+   "scans": [
+    [
+     2238,
+     6225
+    ],
+    [
+     2278,
+     6344
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "76",
+    "78"
+   ],
+   "scans": [
+    [
+     695,
+     5066
+    ],
+    [
+     2689,
+     1391
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "21",
+    "5"
+   ],
+   "scans": [
+    [
+     3530,
+     8190
+    ],
+    [
+     3348,
+     7968
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "21",
+    "5"
+   ],
+   "scans": [
+    [
+     4214,
+     6949
+    ],
+    [
+     2026,
+     7632
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "21",
+    "20"
+   ],
+   "scans": [
+    [
+     2308,
+     7007
+    ],
+    [
+     4118,
+     1230
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "37b",
+    "37"
+   ],
+   "scans": [
+    [
+     4800,
+     4230
+    ],
+    [
+     4060,
+     1240
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "57",
+    "58b"
+   ],
+   "scans": [
+    [
+     5128,
+     7740
+    ],
+    [
+     4240,
+     4203
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "57",
+    "58"
+   ],
+   "scans": [
+    [
+     5176,
+     575
+    ],
+    [
+     950,
+     629
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "58",
+    "58b"
+   ],
+   "scans": [
+    [
+     1370,
+     5780
+    ],
+    [
+     5360,
+     2090
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "58",
+    "58b"
+   ],
+   "scans": [
+    [
+     1000,
+     7840
+    ],
+    [
+     5365,
+     4203
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "58",
+    "59"
+   ],
+   "scans": [
+    [
+     3210,
+     5600
+    ],
+    [
+     480,
+     6250
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "58",
+    "59"
+   ],
+   "scans": [
+    [
+     5290,
+     5110
+    ],
+    [
+     2416,
+     5674
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "58",
+    "59"
+   ],
+   "scans": [
+    [
+     5640,
+     7200
+    ],
+    [
+     3125,
+     7317
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "58",
+    "59"
+   ],
+   "scans": [
+    [
+     3790,
+     1640
+    ],
+    [
+     700,
+     2400
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "71b",
+    "36"
+   ],
+   "scans": [
+    [
+     1170,
+     2780
+    ],
+    [
+     5100,
+     5870
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "84",
+    "85"
+   ],
+   "scans": [
+    [
+     3528,
+     5876
+    ],
+    [
+     3979,
+     1358
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "84b",
+    "85"
+   ],
+   "scans": [
+    [
+     5150,
+     7180
+    ],
+    [
+     1283,
+     3305
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "86b",
+    "86"
+   ],
+   "scans": [
+    [
+     2500,
+     7810
+    ],
+    [
+     265,
+     5000
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "86b",
+    "86"
+   ],
+   "scans": [
+    [
+     1099,
+     7276
+    ],
+    [
+     265,
+     3500
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "92",
+    "95"
+   ],
+   "scans": [
+    [
+     4615,
+     7080
+    ],
+    [
+     845,
+     785
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "92",
+    "95"
+   ],
+   "scans": [
+    [
+     5055,
+     3433
+    ],
+    [
+     4493,
+     785
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "92",
+    "93"
+   ],
+   "scans": [
+    [
+     5055,
+     3433
+    ],
+    [
+     1740,
+     6500
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "93",
+    "95"
+   ],
+   "scans": [
+    [
+     2955,
+     6500
+    ],
+    [
+     4493,
+     2020
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "93",
+    "94"
+   ],
+   "scans": [
+    [
+     4260,
+     6500
+    ],
+    [
+     815,
+     7130
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "94",
+    "95"
+   ],
+   "scans": [
+    [
+     815,
+     7130
+    ],
+    [
+     4493,
+     3358
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "95",
+    "109"
+   ],
+   "scans": [
+    [
+     2350,
+     4660
+    ],
+    [
+     1044,
+     850
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "95",
+    "109"
+   ],
+   "scans": [
+    [
+     2620,
+     5200
+    ],
+    [
+     1535,
+     478
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "99",
+    "100"
+   ],
+   "scans": [
+    [
+     540,
+     995
+    ],
+    [
+     770,
+     4455
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "84b",
+    "85"
+   ],
+   "scans": [
+    [
+     4150,
+     7180
+    ],
+    [
+     433,
+     2778
+    ]
+   ]
+  }
+ ],
+ "insets": {
+  "15b": [
+   [
+    0,
+    0
+   ],
+   [
+    3900,
+    0
+   ],
+   [
+    3900,
+    2070
+   ],
+   [
+    3230,
+    3000
+   ],
+   [
+    2040,
+    3910
+   ],
+   [
+    0,
+    3910
+   ]
+  ],
+  "19b": [
+   [
+    0,
+    5650
+   ],
+   [
+    5713,
+    5720
+   ],
+   [
+    5713,
+    8386
+   ],
+   [
+    0,
+    8386
+   ]
+  ],
+  "37b": [
+   [
+    5800,
+    940
+   ],
+   [
+    3990,
+    1720
+   ],
+   [
+    3520,
+    3450
+   ],
+   [
+    4150,
+    4740
+   ],
+   [
+    5800,
+    4740
+   ]
+  ],
+  "58b": [
+   [
+    3980,
+    1430
+   ],
+   [
+    5800,
+    1430
+   ],
+   [
+    5800,
+    4650
+   ],
+   [
+    3920,
+    4650
+   ]
+  ],
+  "71b": [
+   [
+    0,
+    0
+   ],
+   [
+    2370,
+    0
+   ],
+   [
+    2330,
+    2400
+   ],
+   [
+    2230,
+    2600
+   ],
+   [
+    0,
+    2990
+   ]
+  ],
+  "82b": [
+   [
+    5800,
+    3640
+   ],
+   [
+    4220,
+    3640
+   ],
+   [
+    3230,
+    4880
+   ],
+   [
+    3230,
+    8386
+   ],
+   [
+    5800,
+    8386
+   ]
+  ],
+  "84b": [
+   [
+    5800,
+    4890
+   ],
+   [
+    4150,
+    4890
+   ],
+   [
+    3500,
+    6350
+   ],
+   [
+    3230,
+    8386
+   ],
+   [
+    5800,
+    8386
+   ]
+  ],
+  "86b": [
+   [
+    0,
+    5980
+   ],
+   [
+    1800,
+    6480
+   ],
+   [
+    3950,
+    8130
+   ],
+   [
+    3950,
+    8386
+   ],
+   [
+    0,
+    8386
+   ]
+  ],
+  "88b": [
+   [
+    0,
+    6290
+   ],
+   [
+    1950,
+    5980
+   ],
+   [
+    3500,
+    5740
+   ],
+   [
+    5800,
+    5740
+   ],
+   [
+    5800,
+    8386
+   ],
+   [
+    0,
+    8386
+   ]
+  ],
+  "99b": [
+   [
+    150,
+    6830
+   ],
+   [
+    900,
+    6800
+   ],
+   [
+    1400,
+    7000
+   ],
+   [
+    1950,
+    7050
+   ],
+   [
+    1950,
+    8386
+   ],
+   [
+    150,
+    8386
+   ]
+  ],
+  "4b": [
+   [
+    1994,
+    378
+   ],
+   [
+    2742,
+    378
+   ],
+   [
+    2742,
+    1008
+   ],
+   [
+    1994,
+    1008
+   ]
+  ],
+  "6b": [
+   [
+    3872,
+    252
+   ],
+   [
+    4684,
+    252
+   ],
+   [
+    4684,
+    1008
+   ],
+   [
+    3872,
+    1008
+   ]
+  ],
+  "12b": [
+   [
+    560,
+    756
+   ],
+   [
+    1431,
+    756
+   ],
+   [
+    1431,
+    1576
+   ],
+   [
+    560,
+    1576
+   ]
+  ],
+  "14b": [
+   [
+    3119,
+    441
+   ],
+   [
+    3743,
+    441
+   ],
+   [
+    3743,
+    1008
+   ],
+   [
+    3119,
+    1008
+   ]
+  ],
+  "17b": [
+   [
+    4099,
+    6368
+   ],
+   [
+    4982,
+    6368
+   ],
+   [
+    4982,
+    7124
+   ],
+   [
+    4099,
+    7124
+   ]
+  ],
+  "21b": [
+   [
+    2129,
+    567
+   ],
+   [
+    2881,
+    567
+   ],
+   [
+    2881,
+    1261
+   ],
+   [
+    2129,
+    1261
+   ]
+  ],
+  "36b": [
+   [
+    4507,
+    945
+   ],
+   [
+    5195,
+    945
+   ],
+   [
+    5195,
+    1891
+   ],
+   [
+    4507,
+    1891
+   ]
+  ],
+  "71c": [
+   [
+    4218,
+    6935
+   ],
+   [
+    4974,
+    6935
+   ],
+   [
+    4974,
+    7944
+   ],
+   [
+    4218,
+    7944
+   ]
+  ],
+  "105b": [
+   [
+    3961,
+    226
+   ],
+   [
+    5055,
+    226
+   ],
+   [
+    5055,
+    1134
+   ],
+   [
+    3961,
+    1134
+   ]
+  ],
+  "106b": [
+   [
+    3684,
+    504
+   ],
+   [
+    4716,
+    504
+   ],
+   [
+    4716,
+    1740
+   ],
+   [
+    3684,
+    1740
+   ]
+  ],
+  "107b": [
+   [
+    440,
+    1664
+   ],
+   [
+    1320,
+    1664
+   ],
+   [
+    1320,
+    2900
+   ],
+   [
+    440,
+    2900
+   ]
+  ],
+  "110b": [
+   [
+    4744,
+    6456
+   ],
+   [
+    5523,
+    6456
+   ],
+   [
+    5523,
+    7566
+   ],
+   [
+    4744,
+    7566
+   ]
+  ],
+  "111b": [
+   [
+    3070,
+    630
+   ],
+   [
+    3760,
+    630
+   ],
+   [
+    3760,
+    1513
+   ],
+   [
+    3070,
+    1513
+   ]
+  ],
+  "112b": [
+   [
+    476,
+    6872
+   ],
+   [
+    1442,
+    6872
+   ],
+   [
+    1442,
+    8133
+   ],
+   [
+    476,
+    8133
+   ]
+  ]
+ },
+ "scales": {
+  "74": 2,
+  "75": 2,
+  "76": 2,
+  "77": 2,
+  "78": 2,
+  "98": 2,
+  "99": 2,
+  "100": 2
+ },
+ "newer": []
+}

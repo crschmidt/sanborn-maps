@@ -1,5 +1,10 @@
+import io
+import json
+
 import pytest
 
+from georeference import library_of_congress
+from georeference.atlas import Atlas
 from georeference.library_of_congress import pages_in_record
 
 
@@ -30,3 +35,10 @@ def test_finds_the_jpeg_2000_scan_of_each_page():
 def test_refuses_pages_with_the_same_name():
     with pytest.raises(ValueError):
         pages_in_record(record("0001", "0001"))
+
+
+def test_leaves_out_the_outline_copies_of_sheets(tmp_path, monkeypatch):
+    reply = io.BytesIO(json.dumps(record("0001", "0001s", "0002")).encode())
+    monkeypatch.setattr(library_of_congress, "_open", lambda _: reply)
+    atlas = Atlas(tmp_path, "", "", "", 0, (), (), None, None, skip_pages_ending="s")
+    assert [page.name for page in library_of_congress._find_pages(atlas)] == ["0001", "0002"]

@@ -147,3 +147,26 @@ def test_find_places_sheets_by_hand_again(atlas, monkeypatch):
     monkeypatch.setattr(place, "find_sheets", find_sheets)
     place.find_atlas(atlas, [])
     assert kept == ["1b"]
+
+
+def test_a_city_lists_the_folders_of_its_volumes(tmp_path, atlas):
+    folder = tmp_path / "city"
+    folder.mkdir()
+    settings = {"title": "City", "crs": "EPSG:26986", "volumes": [".."]}
+    settings |= {"buildings": [], "streets": []}
+    (folder / "atlas.json").write_text(json.dumps(settings), encoding="utf-8")
+    volumes = Atlas.load(folder).volumes
+    assert [volume.title for volume in volumes] == ["Test"]
+    assert not atlas.volumes
+
+
+def test_a_sheet_without_matches_stays_where_it_was_found():
+    middle, scan_middle = np.array([230_000.0, 900_000.0]), np.array([1500, 2000])
+    placements = {
+        "1": Placement.from_middle(middle, 0, SCALE, scan_middle),
+        "2": Placement.from_middle(middle, 0, SCALE * 1.004, scan_middle),
+        "3": Placement.from_middle(middle, 0, SCALE * 1.008, scan_middle),
+    }
+    fitted = fit_placements(placements, [])
+    for placement in fitted.values():
+        assert np.hypot(*(placement.to_ground(scan_middle) - middle)) < 2

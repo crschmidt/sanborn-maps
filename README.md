@@ -48,7 +48,7 @@ Each atlas folder under [`atlases/`](atlases/README.md) keeps small source confi
 ### Prerequisites
 
 - **Python 3.13+**
-- **Disk space:** ~2 GB for Cambridge, ~2–3 GB for Somerville, ~500 MB for Eau Claire (mostly gitignored scans and 5 cm GeoTIFFs in `work/`)
+- **Disk space:** ~2 GB for Cambridge, ~2–3 GB for Somerville, ~500 MB for Eau Claire, ~8 GB for Boston (and ~8 GB more while joining it) (mostly gitignored scans and 5 cm GeoTIFFs in `work/`)
 - **Hardware:** Everything runs on CPU; PyTorch automatically uses Apple Silicon MPS when available.
 - **Optional:** Node.js (only needed to run JavaScript viewer tests and Prettier formatting); macOS Swift (only needed for optional `ocr.swift` height-note scanning).
 

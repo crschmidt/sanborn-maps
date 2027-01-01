@@ -15,6 +15,8 @@ from .place import find_atlas, fit_atlas
 from .points import draw_points
 from .view import view_atlas
 
+FOR_ALL_VOLUMES = {"download", "join", "view"}  # commands for a map of several volumes
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m georeference", description=__doc__)
@@ -48,7 +50,10 @@ def main() -> None:
     close.add_argument("x", type=float, help="the spot, in pixels of this sheet's scan")
     close.add_argument("y", type=float)
     close.add_argument("--meters", type=float, default=120, help="how wide a spot (default 120)")
-    add("join", join_atlas, "join the placed sheets into one map, cut along the streets")
+    join = add("join", join_atlas, "join the placed sheets into one map, cut along the streets")
+    join.add_argument(
+        "--keep", action="store_true", help="keep the drawn tiles, to only draw changes next time"
+    )
     view = add("view", view_atlas, "look at the joined map in a browser, under today's buildings")
     view.add_argument("--port", type=int, default=8020)
     view.add_argument("--no-open", dest="open_page", action="store_false", help="only serve it")
@@ -56,7 +61,9 @@ def main() -> None:
     arguments = vars(parser.parse_args())
     if len(arguments.get("area", [])) not in (0, 4):
         parser.error("an area needs four numbers: left, top, right and bottom")
-    del arguments["command"]
+    command = arguments.pop("command")
+    if arguments["atlas"].volumes and command not in FOR_ALL_VOLUMES:
+        parser.error(f"{command} works on one volume at a time: give it the volume's folder")
     arguments.pop("run")(**arguments)
 
 

@@ -31,7 +31,9 @@ def _improve(
     """One step of a least squares fit that pays less attention to poor matches."""
     unknowns = 4 * len(placements)
     columns = {name: np.arange(4 * n, 4 * n + 4) for n, name in enumerate(placements)}
-    middles = {name: np.zeros(2) for name in placements}
+    # Sheets grow and turn around the middle of their matches. One without any uses its own corner.
+    # Around the far origin of the ground's coordinates, a little growth would move it by miles.
+    middles = {name: placement.matrix[:, 2] for name, placement in placements.items()}
     for name in placements:
         points = [match.scan for match in matches if match.sheet == name]
         points += [match.neighbor_scan for match in matches if match.neighbor == name]

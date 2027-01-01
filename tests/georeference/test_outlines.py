@@ -22,9 +22,9 @@ def test_outlines_are_saved_as_geojson(tmp_path):
     assert outlines["69b"].bounds == (WEST + 50, NORTH - 90, WEST + 90, NORTH - 10)
 
     path = tmp_path / "sheets.geojson"
-    save_outlines(path, outlines, CRS)
+    save_outlines(path, outlines, {"7": -12.34, "69b": 0}, CRS)
     first = json.loads(path.read_text())["features"][0]
-    assert first["properties"] == {"sheet": "7"}
+    assert first["properties"] == {"sheet": "7", "turn": -12.3}
     longitude, latitude = first["geometry"]["coordinates"][0][0][0]
     assert -71.2 < longitude < -71 and 42.3 < latitude < 42.5
 

@@ -11,7 +11,10 @@ from georeference import sheets
 def test_a_page_being_saved_is_not_read(tmp_path, monkeypatch):
     """An inset and its main sheet are on one page, and may be read at the same moment."""
     atlas = SimpleNamespace(
-        work=tmp_path, paint_color=14, page=lambda name: SimpleNamespace(name="0069")
+        work=tmp_path,
+        paint_color=14,
+        paper_color=None,
+        page=lambda name: SimpleNamespace(name="0069"),
     )
     scan = np.full((400, 400, 3), 230, np.uint8)
     monkeypatch.setattr(sheets, "read_scan", lambda atlas, name: scan)

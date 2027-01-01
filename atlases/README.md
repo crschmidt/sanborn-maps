@@ -7,6 +7,7 @@ Each city in `atlases/` is a self-contained data directory. It holds the configu
 - [**Cambridge, MA (1900)**](cambridge/README.md) — 35,396 building parts traced from a pre-joined GeoTIFF.
 - [**Somerville, MA (1900)**](somerville/README.md) — 124 sheets and insets georeferenced and joined; 28,828 building parts.
 - [**Eau Claire, WI (1883)**](eau-claire/README.md) — 23 sheets and insets georeferenced and joined; 4,494 building parts.
+- [**Boston, MA (1895–1900)**](boston/README.md) — 862 sheets and insets from eight volumes, georeferenced and joined. Buildings aren't traced yet.
 
 ## Standard Folder Layout
 

@@ -4,7 +4,9 @@ import {
   contains,
   describePart,
   describeStories,
+  overlaps,
   PartIndex,
+  thinRing,
   unpackPart,
 } from "../../viewer/3d/js/parts.js";
 
@@ -45,4 +47,18 @@ test("describes a part and a spire", () => {
   assert.equal(title, "2½ stories and basement");
   assert.equal(details, "Brick, drawn 12.1 m (40 ft) tall. Number read from the map.");
   assert.equal(describePart({ ...building, spireHeight: 30.48 }).title, "Spire");
+});
+
+test("tells whether two rectangles touch", () => {
+  const box = { left: 10, top: 10, right: 20, bottom: 20 };
+  assert.ok(overlaps(box, { left: 0, top: 0, right: 100, bottom: 100 }));
+  assert.ok(overlaps(box, { left: 15, top: 15, right: 30, bottom: 30 }));
+  assert.ok(!overlaps(box, { left: 21, top: 10, right: 30, bottom: 20 }));
+  assert.ok(!overlaps(box, { left: 10, top: 0, right: 20, bottom: 9 }));
+});
+
+test("leaves out points too close together to see", () => {
+  const ring = [0, 0, 1, 0, 2, 0, 10, 0, 10, 10, 10, 11, 0, 10];
+  assert.deepEqual(thinRing(ring, 5), [0, 0, 10, 0, 10, 10, 0, 10]);
+  assert.deepEqual(thinRing(ring, 0.1), ring);
 });

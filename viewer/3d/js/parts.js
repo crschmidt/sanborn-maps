@@ -73,6 +73,21 @@ export function boundsOf(part) {
   return bounds;
 }
 
+export function overlaps(a, b) {
+  return a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top;
+}
+
+// Leave out the points of a ring that are closer than `spacing` to the last one that was kept.
+export function thinRing(ring, spacing) {
+  const kept = [ring[0], ring[1]];
+  for (let i = 2; i < ring.length; i += 2) {
+    const x = ring[i] - kept[kept.length - 2];
+    const y = ring[i + 1] - kept[kept.length - 1];
+    if (x * x + y * y >= spacing * spacing) kept.push(ring[i], ring[i + 1]);
+  }
+  return kept;
+}
+
 // Count how many walls lie to the right of the point. Inside a part, that number is odd.
 export function contains(part, x, y) {
   let isInside = false;

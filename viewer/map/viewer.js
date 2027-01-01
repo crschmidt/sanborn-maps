@@ -9,6 +9,7 @@ import { PartIndex, unpackRing } from "../3d/js/parts.js";
 import { onceSettled } from "../3d/js/redraw.js";
 import { MapTiles } from "../3d/js/tiles.js";
 import { View } from "../3d/js/view.js";
+import { GoogleTiles } from "./google.js";
 
 const OUTLINES_UP_TO_M = 2500; // farther out, the outlines would hide the map
 const PARCEL_COLOR = "#b3126f";
@@ -48,6 +49,31 @@ function listenToSwitch(button, onChange) {
   });
 }
 
+// Adds buttons that swap the old map for Google's road map or satellite pictures.
+function addGoogle(pane, world) {
+  const bases = {
+    "Old map": null,
+    "Road map": new GoogleTiles(world, "m", pane.requestDraw),
+    Satellite: new GoogleTiles(world, "s", pane.requestDraw),
+  };
+  const group = document.createElement("span");
+  group.id = "bases";
+  group.role = "group";
+  group.ariaLabel = "Background";
+  const buttons = Object.entries(bases).map(([name, base]) => {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.setAttribute("aria-pressed", base === null);
+    button.addEventListener("click", () => {
+      for (const other of buttons) other.setAttribute("aria-pressed", other === button);
+      pane.base = base;
+    });
+    return button;
+  });
+  group.append(...buttons);
+  byId("buttons").append(group);
+}
+
 async function start() {
   const meta = await loadJson("meta.json");
   document.title = meta.title;
@@ -68,6 +94,7 @@ async function start() {
     pane.showsOutlines = shows;
     showNote();
   });
+  if (meta.world) addGoogle(pane, meta.world);
   byId("whole-map").addEventListener("click", () => {
     view.move({ ...middle, width: Math.max(meta.width, meta.height * pane.aspect) * 1.02 });
   });

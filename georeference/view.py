@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
+from rasterio.warp import transform
 from shapely.geometry import Polygon
 from shapely.ops import polylabel
 
@@ -21,6 +22,7 @@ from .reference import read_parcels, read_town_buildings
 
 TOP = Path(__file__).resolve().parent.parent  # of the repository
 STEP = 0.1  # meters. Outlines are rounded to this.
+WORLD = 20037508.342789244  # meters from the middle of a web map to its edge
 LEAST_NAMED = 1000  # square meters. Smaller pieces are outlined without the sheet's name.
 
 
@@ -32,7 +34,7 @@ def view_atlas(atlas: Atlas, port: int, open_page: bool) -> None:
         raise SystemExit(f"there is no {atlas.map_file} yet: run the join command first")
     folder_for_data = atlas.work / "view"
     map_address = os.path.relpath(atlas.map_file, folder_for_data)
-    write_page_data(atlas, folder_for_data, map_address, atlas.title)
+    write_page_data(atlas, folder_for_data, map_address, atlas.title, with_google=True)
 
     server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
     server.page = f"/viewer/map/?atlas={folder.relative_to(TOP)}"
@@ -52,10 +54,12 @@ def write_page_data(
     map_address: str,
     title: str,
     start: tuple[float, float] | None = None,
+    with_google: bool = False,
 ) -> None:
     """Write what the page loads: a few facts, and the outlines to draw over the map.
 
     The page opens at ``start``, in the map's coordinates, or else in the middle of the map.
+    ``with_google`` lets it show Google's map, which only a page on your own computer should do.
     """
     folder.mkdir(parents=True, exist_ok=True)
     with rasterio.open(atlas.map_file) as file:
@@ -68,6 +72,9 @@ def write_page_data(
     }
     if start:
         meta["start"] = {"x": round(start[0] - west, 1), "y": round(north - start[1], 1)}
+
+    if with_google:
+        meta["world"] = fit_world((west, south, east, north), atlas.crs)
 
     def pack(shapes: list[list[np.ndarray]]) -> list[list[list[int]]]:
         return [
@@ -88,6 +95,34 @@ def write_page_data(
         text = json.dumps(content, separators=(",", ":"))
         (folder / f"{name}.json").write_text(text, encoding="utf-8")
     print(f"{len(buildings)} of today's buildings and {len(parcels)} parcels")
+
+
+def fit_world(bounds: tuple[float, float, float, float], crs) -> dict:
+    """How to get from meters on the page to a place on a web map, and back.
+
+    A web map's places run from 0 to 1, from west to east and from north to south.
+    """
+    west, south, east, north = bounds
+    x, y = (side.ravel() for side in np.meshgrid(*np.linspace((west, south), (east, north), 9).T))
+    on_page = np.column_stack([x - west, north - y])
+    meters = np.array(transform(crs, "EPSG:3857", x, y)).T
+    in_world = (meters * [1, -1] / WORLD + 1) / 2
+    return {
+        "fromMap": fit_polynomial(on_page, in_world),
+        "toMap": fit_polynomial(in_world, on_page),
+    }
+
+
+def fit_polynomial(points: np.ndarray, values: np.ndarray, degree: int = 3) -> dict:
+    """The polynomial that turns points into values, for ``evaluate`` in viewer/map/google.js."""
+    low, high = points.min(axis=0), points.max(axis=0)
+    middle, half = (low + high) / 2, (high - low) / 2
+    powers = [(i, j) for i in range(degree + 1) for j in range(degree + 1 - i)]
+    across, down = ((points - middle) / half).T
+    terms = np.column_stack([across**i * down**j for i, j in powers])
+    factors = np.linalg.lstsq(terms, values, rcond=None)[0]
+    parts = {"middle": middle, "half": half, "powers": np.array(powers), "factors": factors.T}
+    return {name: part.tolist() for name, part in parts.items()}
 
 
 def pack_piece(name: str, piece: Polygon, west: float, north: float) -> dict:

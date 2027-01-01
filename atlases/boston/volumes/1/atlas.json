@@ -1,0 +1,26 @@
+{
+  "title": "Sanborn Fire Insurance Map from Boston, Suffolk County, Massachusetts, volume 1, 1895",
+  "library_item": "https://www.loc.gov/item/sanborn03693_008/",
+  "crs": "EPSG:26986",
+  "meters_per_scan_pixel": 0.0501,
+  "paint_color": 8,
+  "paper_color": [129, 137],
+  "area": [-71.078, 42.342, -71.043, 42.373],
+  "skip_pages_ending": "s",
+  "buildings": [
+    {
+      "url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/structures/buildings.zip",
+      "sha256": "fcb0c9a3b2ac75054fca7ba0df4fb98517c368475079e5f1f3164249b1c80f09"
+    }
+  ],
+  "streets": [
+    {
+      "url": "https://overpass-api.de/api/interpreter/streets.json.gz",
+      "sha256": "3668385d8da5232a1bede36dd224c20f73adca958f5616c6784fbdaa31c874c6"
+    }
+  ],
+  "parcels": {
+    "url": "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/l3parcels/parcels.zip",
+    "sha256": "4f3965e7c00088b8d80c5b0b6f3ce1db7b03a92172629aa67bf4cb7487aafb8b"
+  }
+}

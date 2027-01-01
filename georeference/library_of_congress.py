@@ -73,10 +73,23 @@ def _download(page: Page, path: Path) -> None:
 
 
 def download_atlas(atlas: Atlas) -> None:
-    """Save the list of pages, then every scan that isn't here yet."""
-    if not atlas.has_page_list():
-        with _open(f"{atlas.library_item}?fo=json") as reply:
-            atlas.save_pages(pages_in_record(json.load(reply)))
+    """Save the list of pages, then every scan that isn't here yet, for each volume."""
+    for volume in atlas.volumes or [atlas]:
+        if atlas.volumes:
+            print(f"volume {volume.folder.name}", flush=True)
+        if not volume.has_page_list():
+            volume.save_pages(_find_pages(volume))
+        _download_scans(volume)
+
+
+def _find_pages(atlas: Atlas) -> list[Page]:
+    with _open(f"{atlas.library_item}?fo=json") as reply:
+        pages = pages_in_record(json.load(reply))
+    skipped = atlas.skip_pages_ending
+    return [page for page in pages if not (skipped and page.name.endswith(skipped))]
+
+
+def _download_scans(atlas: Atlas) -> None:
     pages = atlas.read_pages()
     atlas.scans.mkdir(parents=True, exist_ok=True)
     missing = [page for page in pages if not atlas.scan(page).exists()]

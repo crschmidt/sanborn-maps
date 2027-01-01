@@ -36,6 +36,11 @@ class Grid:
         east = self.west + self.width * self.pixel
         return self.west, self.north - self.height * self.pixel, east, self.north
 
+    def part(self, left: int, top: int, width: int, height: int) -> Grid:
+        """Some of the pixels, counted from the top left corner."""
+        west, north = self.west + left * self.pixel, self.north - top * self.pixel
+        return Grid(west, north, self.pixel, width, height)
+
     def to_pixels(self, ground: np.ndarray) -> np.ndarray:
         """Where ground points fall. Pixel (0, 0) has its middle at 0, 0, as in OpenCV."""
         return (np.asarray(ground) - [self.west, self.north]) / [self.pixel, -self.pixel] - 0.5

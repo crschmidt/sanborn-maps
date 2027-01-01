@@ -1,0 +1,2233 @@
+{
+ "not_searched": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "4b",
+  "6",
+  "9b",
+  "11",
+  "18b",
+  "26b",
+  "33b",
+  "38",
+  "38b",
+  "45",
+  "50",
+  "52",
+  "54",
+  "55",
+  "56",
+  "57",
+  "58",
+  "60",
+  "65",
+  "72",
+  "72b",
+  "75",
+  "91",
+  "100",
+  "100b",
+  "101b",
+  "108",
+  "109"
+ ],
+ "points": {
+  "1": [
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Magazine Street"
+    ],
+    "scan": [
+     360,
+     7945
+    ]
+   },
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Shirley Street"
+    ],
+    "scan": [
+     5500,
+     6815
+    ]
+   },
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Proctor Street"
+    ],
+    "scan": [
+     1660,
+     7670
+    ]
+   },
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Langdon Street"
+    ],
+    "scan": [
+     4342,
+     7037
+    ]
+   },
+   {
+    "streets": [
+     "Massachusetts Avenue",
+     "Magazine Street"
+    ],
+    "scan": [
+     1242,
+     1468
+    ]
+   },
+   {
+    "streets": [
+     "Magazine Street",
+     "Kemble Street"
+    ],
+    "scan": [
+     521,
+     6642
+    ]
+   },
+   {
+    "streets": [
+     "Massachusetts Avenue",
+     "Proctor Street"
+    ],
+    "scan": [
+     2526,
+     1479
+    ]
+   }
+  ],
+  "2": [
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Shirley Street"
+    ],
+    "scan": [
+     268,
+     6342
+    ]
+   },
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Burrell Street"
+    ],
+    "scan": [
+     3310,
+     7253
+    ]
+   },
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Marshfield Street"
+    ],
+    "scan": [
+     4321,
+     7595
+    ]
+   },
+   {
+    "streets": [
+     "Massachusetts Avenue",
+     "Shirley Street"
+    ],
+    "scan": [
+     553,
+     716
+    ]
+   }
+  ],
+  "4": [
+   {
+    "streets": [
+     "East Cottage Street",
+     "Humphreys Street"
+    ],
+    "scan": [
+     232,
+     4763
+    ]
+   },
+   {
+    "streets": [
+     "Elder Street",
+     "Humphreys Street"
+    ],
+    "scan": [
+     353,
+     6147
+    ]
+   },
+   {
+    "streets": [
+     "Elder Street",
+     "Eastman Street"
+    ],
+    "scan": [
+     2300,
+     5826
+    ]
+   },
+   {
+    "streets": [
+     "Eastman Street",
+     "Columbia Road"
+    ],
+    "scan": [
+     5268,
+     7974
+    ]
+   }
+  ],
+  "6": [
+   {
+    "streets": [
+     "George Street",
+     "Magazine Street"
+    ],
+    "scan": [
+     895,
+     1742
+    ]
+   },
+   {
+    "streets": [
+     "George Street",
+     "Langdon Street"
+    ],
+    "scan": [
+     789,
+     5316
+    ]
+   },
+   {
+    "streets": [
+     "George Street",
+     "Shirley Street"
+    ],
+    "scan": [
+     721,
+     7032
+    ]
+   },
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Magazine Street"
+    ],
+    "scan": [
+     3300,
+     1395
+    ]
+   },
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Langdon Street"
+    ],
+    "scan": [
+     4521,
+     5358
+    ]
+   },
+   {
+    "streets": [
+     "Norfolk Avenue",
+     "Shirley Street"
+    ],
+    "scan": [
+     4774,
+     6563
+    ]
+   }
+  ],
+  "11": [
+   {
+    "streets": [
+     "Dudley Street",
+     "Humphreys Street"
+    ],
+    "scan": [
+     2026,
+     7558
+    ]
+   },
+   {
+    "streets": [
+     "Humphreys Street",
+     "Humphreys Place"
+    ],
+    "scan": [
+     2832,
+     6484
+    ]
+   },
+   {
+    "streets": [
+     "East Cottage Street",
+     "Humphreys Street"
+    ],
+    "scan": [
+     5100,
+     263
+    ]
+   },
+   {
+    "streets": [
+     "Elder Street",
+     "Humphreys Street"
+    ],
+    "scan": [
+     5147,
+     1500
+    ]
+   }
+  ],
+  "38": [
+   {
+    "streets": [
+     "Dorchester Avenue",
+     "Bay Street"
+    ],
+    "scan": [
+     868,
+     475
+    ]
+   },
+   {
+    "streets": [
+     "Dorchester Avenue",
+     "Roach Street"
+    ],
+    "scan": [
+     868,
+     2465
+    ]
+   },
+   {
+    "streets": [
+     "Dorchester Avenue",
+     "Greenmount Street"
+    ],
+    "scan": [
+     868,
+     3590
+    ]
+   }
+  ],
+  "45": [
+   {
+    "streets": [
+     "Lawrence Avenue",
+     "Magnolia Street"
+    ],
+    "scan": [
+     2290,
+     805
+    ]
+   },
+   {
+    "streets": [
+     "Brunswick Street",
+     "Columbia Road"
+    ],
+    "scan": [
+     4884,
+     6221
+    ]
+   },
+   {
+    "streets": [
+     "Devon Street",
+     "Columbia Road"
+    ],
+    "scan": [
+     4879,
+     7595
+    ]
+   }
+  ],
+  "50": [
+   {
+    "streets": [
+     "Adams Street",
+     "Fox Street"
+    ],
+    "scan": [
+     579,
+     510
+    ]
+   },
+   {
+    "streets": [
+     "Fox Street",
+     "Percival Street"
+    ],
+    "scan": [
+     937,
+     3079
+    ]
+   },
+   {
+    "streets": [
+     "Homes Avenue",
+     "Draper Street"
+    ],
+    "scan": [
+     5184,
+     6358
+    ]
+   },
+   {
+    "streets": [
+     "Homes Avenue",
+     "Hamilton Street"
+    ],
+    "scan": [
+     5168,
+     7663
+    ]
+   },
+   {
+    "streets": [
+     "Hamilton Street",
+     "Speedwell Street"
+    ],
+    "scan": [
+     3453,
+     7774
+    ]
+   },
+   {
+    "streets": [
+     "Hamilton Street",
+     "Stonehurst Street"
+    ],
+    "scan": [
+     1221,
+     7911
+    ]
+   }
+  ],
+  "52": [
+   {
+    "streets": [
+     "Dorchester Avenue",
+     "Linden Street"
+    ],
+    "scan": [
+     779,
+     5580
+    ]
+   },
+   {
+    "streets": [
+     "Dorchester Avenue",
+     "Ellsworth Street"
+    ],
+    "scan": [
+     779,
+     7473
+    ]
+   },
+   {
+    "streets": [
+     "Dorchester Avenue",
+     "Hecla Street"
+    ],
+    "scan": [
+     779,
+     3326
+    ]
+   },
+   {
+    "streets": [
+     "Linden Street",
+     "Freeport Street"
+    ],
+    "scan": [
+     2705,
+     5395
+    ]
+   }
+  ],
+  "54": [
+   {
+    "streets": [
+     "Columbia Road",
+     "Stanwood Street"
+    ],
+    "scan": [
+     4032,
+     7063
+    ]
+   },
+   {
+    "streets": [
+     "Devon Street",
+     "Columbia Road"
+    ],
+    "scan": [
+     5463,
+     7026
+    ]
+   },
+   {
+    "streets": [
+     "Geneva Avenue",
+     "Columbia Road"
+    ],
+    "scan": [
+     526,
+     6289
+    ]
+   }
+  ],
+  "55": [
+   {
+    "streets": [
+     "Devon Street",
+     "Columbia Road"
+    ],
+    "scan": [
+     1368,
+     3079
+    ]
+   },
+   {
+    "streets": [
+     "Columbia Road",
+     "Stanwood Street"
+    ],
+    "scan": [
+     1337,
+     4510
+    ]
+   },
+   {
+    "streets": [
+     "Geneva Avenue",
+     "Columbia Road"
+    ],
+    "scan": [
+     579,
+     7921
+    ]
+   }
+  ],
+  "57": [
+   {
+    "streets": [
+     "Washington Street",
+     "Columbia Road"
+    ],
+    "scan": [
+     4763,
+     3316
+    ]
+   },
+   {
+    "streets": [
+     "Columbia Road",
+     "Seaver Street"
+    ],
+    "scan": [
+     4737,
+     5463
+    ]
+   },
+   {
+    "streets": [
+     "Normandy Street",
+     "Seaver Street"
+    ],
+    "scan": [
+     3553,
+     5542
+    ]
+   },
+   {
+    "streets": [
+     "Washington Street",
+     "Normandy Street"
+    ],
+    "scan": [
+     2684,
+     3221
+    ]
+   },
+   {
+    "streets": [
+     "Blue Hill Avenue",
+     "Schuyler Street"
+    ],
+    "scan": [
+     1158,
+     3816
+    ]
+   },
+   {
+    "streets": [
+     "Geneva Avenue",
+     "Bishop Joe L. Smith Way"
+    ],
+    "scan": [
+     3789,
+     1563
+    ]
+   },
+   {
+    "streets": [
+     "Washington Street",
+     "Bishop Joe L. Smith Way"
+    ],
+    "scan": [
+     3668,
+     3305
+    ]
+   },
+   {
+    "streets": [
+     "Normandy Street",
+     "Supple Road"
+    ],
+    "scan": [
+     2984,
+     4174
+    ]
+   },
+   {
+    "streets": [
+     "Normandy Street",
+     "Pasadena Road"
+    ],
+    "scan": [
+     3242,
+     4842
+    ]
+   },
+   {
+    "streets": [
+     "Columbia Road",
+     "Supple Road"
+    ],
+    "scan": [
+     4737,
+     4047
+    ]
+   },
+   {
+    "streets": [
+     "Columbia Road",
+     "Pasadena Road"
+    ],
+    "scan": [
+     4721,
+     4721
+    ]
+   },
+   {
+    "streets": [
+     "Columbia Road",
+     "Hewins Street"
+    ],
+    "scan": [
+     4753,
+     6068
+    ]
+   }
+  ],
+  "58": [
+   {
+    "streets": [
+     "Washington Street",
+     "Columbia Road"
+    ],
+    "scan": [
+     974,
+     842
+    ]
+   },
+   {
+    "streets": [
+     "Washington Street",
+     "Morse Street"
+    ],
+    "scan": [
+     684,
+     4974
+    ]
+   },
+   {
+    "streets": [
+     "Washington Street",
+     "Eldon Street"
+    ],
+    "scan": [
+     237,
+     7447
+    ]
+   },
+   {
+    "streets": [
+     "Eldon Street",
+     "Rosseter Street"
+    ],
+    "scan": [
+     3779,
+     6432
+    ]
+   }
+  ],
+  "60": [
+   {
+    "streets": [
+     "Geneva Avenue",
+     "Bowdoin Street"
+    ],
+    "scan": [
+     4605,
+     6184
+    ]
+   },
+   {
+    "streets": [
+     "Bowdoin Street",
+     "Bullard Street"
+    ],
+    "scan": [
+     3126,
+     8063
+    ]
+   },
+   {
+    "streets": [
+     "Rosseter Street",
+     "Bullard Street"
+    ],
+    "scan": [
+     921,
+     6500
+    ]
+   },
+   {
+    "streets": [
+     "Rosseter Street",
+     "Olney Street"
+    ],
+    "scan": [
+     500,
+     1790
+    ]
+   }
+  ],
+  "65": [
+   {
+    "streets": [
+     "Adams Street",
+     "Robinson Street"
+    ],
+    "scan": [
+     5490,
+     1774
+    ]
+   },
+   {
+    "streets": [
+     "Draper Street",
+     "Robinson Street"
+    ],
+    "scan": [
+     5326,
+     7211
+    ]
+   },
+   {
+    "streets": [
+     "Draper Street",
+     "Longfellow Street"
+    ],
+    "scan": [
+     3342,
+     7263
+    ]
+   },
+   {
+    "streets": [
+     "Robinson Street",
+     "Montello Street"
+    ],
+    "scan": [
+     5432,
+     3300
+    ]
+   }
+  ],
+  "72": [
+   {
+    "streets": [
+     "Freeport Street",
+     "Beach Street"
+    ],
+    "scan": [
+     1005,
+     3937
+    ]
+   },
+   {
+    "streets": [
+     "Freeport Street",
+     "Park Street"
+    ],
+    "scan": [
+     653,
+     7368
+    ]
+   }
+  ],
+  "72b": [
+   {
+    "streets": [
+     "Freeport Street",
+     "Mill Street"
+    ],
+    "scan": [
+     4137,
+     7579
+    ]
+   },
+   {
+    "streets": [
+     "Freeport Street",
+     "Park Street"
+    ],
+    "scan": [
+     4163,
+     3779
+    ]
+   }
+  ],
+  "91": [
+   {
+    "streets": [
+     "Dorchester Avenue",
+     "Park Street"
+    ],
+    "scan": [
+     5147,
+     2537
+    ]
+   },
+   {
+    "streets": [
+     "Dorchester Avenue",
+     "Faulkner Street"
+    ],
+    "scan": [
+     3026,
+     1253
+    ]
+   },
+   {
+    "streets": [
+     "Charles Street",
+     "Freeman Street"
+    ],
+    "scan": [
+     511,
+     4868
+    ]
+   },
+   {
+    "streets": [
+     "Freeman Street",
+     "Faulkner Street"
+    ],
+    "scan": [
+     3016,
+     4589
+    ]
+   }
+  ],
+  "100": [
+   {
+    "streets": [
+     "Taylor Street",
+     "Water Street"
+    ],
+    "scan": [
+     1374,
+     3053
+    ]
+   },
+   {
+    "scan": [
+     1287,
+     3100
+    ],
+    "ground": [
+     238029.8,
+     893218.8
+    ]
+   },
+   {
+    "scan": [
+     1456,
+     3222
+    ],
+    "ground": [
+     238036.7,
+     893210.9
+    ]
+   },
+   {
+    "scan": [
+     1075,
+     3140
+    ],
+    "ground": [
+     238015.4,
+     893219.6
+    ]
+   },
+   {
+    "scan": [
+     1028,
+     2949
+    ],
+    "ground": [
+     238015.4,
+     893230.0
+    ]
+   }
+  ],
+  "108": [
+   {
+    "ground": [
+     235668.7,
+     891150.0
+    ],
+    "scan": [
+     1963,
+     3932
+    ]
+   },
+   {
+    "ground": [
+     235695.8,
+     891119.4
+    ],
+    "scan": [
+     2658,
+     3526
+    ]
+   }
+  ],
+  "109": [
+   {
+    "ground": [
+     235604.5,
+     891289.1
+    ],
+    "scan": [
+     3332,
+     3289
+    ]
+   },
+   {
+    "ground": [
+     235569.3,
+     891244.9
+    ],
+    "scan": [
+     3953,
+     4237
+    ]
+   },
+   {
+    "ground": [
+     235635.0,
+     891207.3
+    ],
+    "scan": [
+     5084,
+     3221
+    ]
+   },
+   {
+    "scan": [
+     5080,
+     3219
+    ],
+    "ground": [
+     235629.4,
+     891202.9
+    ]
+   },
+   {
+    "scan": [
+     5081,
+     3623
+    ],
+    "ground": [
+     235612.4,
+     891197.0
+    ]
+   },
+   {
+    "scan": [
+     4814,
+     3930
+    ],
+    "ground": [
+     235595.4,
+     891206.7
+    ]
+   },
+   {
+    "scan": [
+     4846,
+     4126
+    ],
+    "ground": [
+     235585.7,
+     891202.1
+    ]
+   },
+   {
+    "scan": [
+     4328,
+     3252
+    ],
+    "ground": [
+     235619.8,
+     891240.7
+    ]
+   }
+  ],
+  "75": [
+   {
+    "streets": [
+     "Erie Street",
+     "Glenway Street"
+    ],
+    "scan": [
+     816,
+     347
+    ]
+   },
+   {
+    "streets": [
+     "Fowler Street",
+     "Glenway Street"
+    ],
+    "scan": [
+     868,
+     2147
+    ]
+   },
+   {
+    "streets": [
+     "Erie Street",
+     "Ellington Street"
+    ],
+    "scan": [
+     2395,
+     789
+    ]
+   },
+   {
+    "streets": [
+     "Erie Street",
+     "Michigan Avenue"
+    ],
+    "scan": [
+     3711,
+     1105
+    ]
+   },
+   {
+    "streets": [
+     "Fowler Street",
+     "Greenwood Street"
+    ],
+    "scan": [
+     5079,
+     5079
+    ]
+   },
+   {
+    "streets": [
+     "Greenwood Street",
+     "Harlem Street"
+    ],
+    "scan": [
+     3684,
+     5974
+    ]
+   },
+   {
+    "streets": [
+     "Greenwood Street",
+     "York Street"
+    ],
+    "scan": [
+     2516,
+     6958
+    ]
+   }
+  ],
+  "33b": [
+   {
+    "streets": [
+     "Quincy Street",
+     "Mount Everett Street"
+    ],
+    "scan": [
+     926,
+     7826
+    ]
+   },
+   {
+    "streets": [
+     "Quincy Street",
+     "Stanley Street"
+    ],
+    "scan": [
+     2453,
+     7858
+    ]
+   }
+  ],
+  "26b": [
+   {
+    "streets": [
+     "Tolman Street",
+     "Norwood Street"
+    ],
+    "scan": [
+     3295,
+     7437
+    ]
+   },
+   {
+    "ground": [
+     237501.8,
+     893472.5
+    ],
+    "scan": [
+     2600,
+     7437
+    ]
+   }
+  ],
+  "38b": [
+   {
+    "ground": [
+     237247.0,
+     894305.0
+    ],
+    "scan": [
+     3037,
+     6253
+    ]
+   },
+   {
+    "ground": [
+     237196.0,
+     894280.1
+    ],
+    "scan": [
+     2000,
+     5779
+    ]
+   }
+  ],
+  "100b": [
+   {
+    "ground": [
+     233650.6,
+     891627.1
+    ],
+    "scan": [
+     2743,
+     1543
+    ]
+   },
+   {
+    "ground": [
+     233640.6,
+     891708.4
+    ],
+    "scan": [
+     3691,
+     200
+    ]
+   }
+  ],
+  "18b": [
+   {
+    "streets": [
+     "Virginia Street",
+     "Bird Street"
+    ],
+    "scan": [
+     5195,
+     8105
+    ]
+   },
+   {
+    "ground": [
+     235530.3,
+     896132.1
+    ],
+    "scan": [
+     5326,
+     7211
+    ]
+   }
+  ],
+  "3": [
+   {
+    "scan": [
+     3403,
+     6432
+    ],
+    "ground": [
+     235767.9,
+     896961.8
+    ]
+   },
+   {
+    "scan": [
+     3822,
+     6030
+    ],
+    "ground": [
+     235797.0,
+     896969.8
+    ]
+   }
+  ],
+  "4b": [
+   {
+    "scan": [
+     5215,
+     1504
+    ],
+    "ground": [
+     236121.3,
+     896770.8
+    ]
+   },
+   {
+    "scan": [
+     5178,
+     1594
+    ],
+    "ground": [
+     236117.6,
+     896766.1
+    ]
+   },
+   {
+    "scan": [
+     4999,
+     1951
+    ],
+    "ground": [
+     236102.2,
+     896754.9
+    ]
+   },
+   {
+    "scan": [
+     4615,
+     1112
+    ],
+    "ground": [
+     236103.6,
+     896800.5
+    ]
+   },
+   {
+    "scan": [
+     5198,
+     915
+    ],
+    "ground": [
+     236133.8,
+     896796.8
+    ]
+   }
+  ],
+  "10": [
+   {
+    "scan": [
+     1897,
+     4002
+    ],
+    "ground": [
+     235583.3,
+     897005.8
+    ]
+   },
+   {
+    "scan": [
+     2301,
+     4143
+    ],
+    "ground": [
+     235579.7,
+     896984.6
+    ]
+   },
+   {
+    "scan": [
+     3007,
+     4405
+    ],
+    "ground": [
+     235573.6,
+     896947.5
+    ]
+   },
+   {
+    "scan": [
+     2325,
+     3894
+    ],
+    "ground": [
+     235590.8,
+     896985.7
+    ]
+   },
+   {
+    "scan": [
+     2689,
+     4020
+    ],
+    "ground": [
+     235587.8,
+     896966.6
+    ]
+   },
+   {
+    "scan": [
+     3051,
+     4159
+    ],
+    "ground": [
+     235585.4,
+     896947.5
+    ]
+   }
+  ],
+  "21": [
+   {
+    "scan": [
+     2997,
+     1082
+    ],
+    "ground": [
+     236018.0,
+     896135.3
+    ]
+   },
+   {
+    "scan": [
+     2883,
+     1447
+    ],
+    "ground": [
+     236032.3,
+     896121.8
+    ]
+   },
+   {
+    "scan": [
+     3774,
+     4791
+    ],
+    "ground": [
+     236200.4,
+     896085.1
+    ]
+   },
+   {
+    "scan": [
+     3817,
+     5164
+    ],
+    "ground": [
+     236218.6,
+     896077.1
+    ]
+   },
+   {
+    "scan": [
+     3663,
+     5088
+    ],
+    "ground": [
+     236211.2,
+     896071.4
+    ]
+   },
+   {
+    "scan": [
+     3465,
+     4391
+    ],
+    "ground": [
+     236173.1,
+     896076.7
+    ]
+   }
+  ],
+  "25": [
+   {
+    "scan": [
+     1799,
+     6678
+    ],
+    "ground": [
+     235043.2,
+     896347.6
+    ]
+   },
+   {
+    "scan": [
+     1570,
+     6671
+    ],
+    "ground": [
+     235042.0,
+     896336.1
+    ]
+   },
+   {
+    "scan": [
+     1353,
+     6675
+    ],
+    "ground": [
+     235039.9,
+     896325.2
+    ]
+   },
+   {
+    "scan": [
+     1673,
+     6978
+    ],
+    "ground": [
+     235058.1,
+     896336.1
+    ]
+   },
+   {
+    "scan": [
+     1450,
+     6980
+    ],
+    "ground": [
+     235056.0,
+     896325.3
+    ]
+   }
+  ],
+  "35": [
+   {
+    "scan": [
+     1572,
+     4129
+    ],
+    "ground": [
+     236012.5,
+     895562.4
+    ]
+   },
+   {
+    "scan": [
+     1894,
+     3927
+    ],
+    "ground": [
+     236031.8,
+     895565.6
+    ]
+   },
+   {
+    "scan": [
+     1986,
+     4079
+    ],
+    "ground": [
+     236033.6,
+     895555.9
+    ]
+   },
+   {
+    "scan": [
+     1328,
+     4275
+    ],
+    "ground": [
+     235997.4,
+     895561.1
+    ]
+   },
+   {
+    "scan": [
+     1441,
+     4503
+    ],
+    "ground": [
+     235999.3,
+     895545.9
+    ]
+   },
+   {
+    "scan": [
+     1631,
+     4569
+    ],
+    "ground": [
+     236007.1,
+     895539.5
+    ]
+   }
+  ],
+  "48": [
+   {
+    "scan": [
+     4975,
+     7451
+    ],
+    "ground": [
+     235613.4,
+     895155.9
+    ]
+   },
+   {
+    "scan": [
+     5137,
+     7466
+    ],
+    "ground": [
+     235618.9,
+     895148.5
+    ]
+   },
+   {
+    "scan": [
+     5110,
+     7798
+    ],
+    "ground": [
+     235605.8,
+     895135.9
+    ]
+   }
+  ],
+  "69": [
+   {
+    "scan": [
+     5209,
+     5917
+    ],
+    "ground": [
+     236310.5,
+     894369.6
+    ]
+   },
+   {
+    "scan": [
+     4345,
+     5941
+    ],
+    "ground": [
+     236296.0,
+     894411.7
+    ]
+   },
+   {
+    "scan": [
+     4870,
+     6337
+    ],
+    "ground": [
+     236284.6,
+     894380.9
+    ]
+   },
+   {
+    "scan": [
+     5181,
+     6323
+    ],
+    "ground": [
+     236290.0,
+     894365.0
+    ]
+   },
+   {
+    "scan": [
+     4647,
+     5371
+    ],
+    "ground": [
+     236325.4,
+     894404.8
+    ]
+   }
+  ],
+  "73": [
+   {
+    "scan": [
+     3516,
+     5639
+    ],
+    "ground": [
+     234237.4,
+     894652.0
+    ]
+   },
+   {
+    "scan": [
+     3368,
+     5689
+    ],
+    "ground": [
+     234231.1,
+     894656.4
+    ]
+   },
+   {
+    "scan": [
+     3186,
+     5644
+    ],
+    "ground": [
+     234226.3,
+     894664.6
+    ]
+   },
+   {
+    "scan": [
+     3449,
+     5446
+    ],
+    "ground": [
+     234242.8,
+     894659.4
+    ]
+   }
+  ],
+  "76": [
+   {
+    "scan": [
+     2535,
+     1545
+    ],
+    "ground": [
+     234652.2,
+     894737.1
+    ]
+   },
+   {
+    "scan": [
+     2395,
+     1517
+    ],
+    "ground": [
+     234644.8,
+     894733.5
+    ]
+   },
+   {
+    "scan": [
+     2503,
+     1794
+    ],
+    "ground": [
+     234658.5,
+     894725.0
+    ]
+   }
+  ],
+  "80b": [
+   {
+    "scan": [
+     2005,
+     1454
+    ],
+    "ground": [
+     234863.2,
+     894814.8
+    ]
+   },
+   {
+    "scan": [
+     2015,
+     2020
+    ],
+    "ground": [
+     234879.7,
+     894791.7
+    ]
+   },
+   {
+    "scan": [
+     2038,
+     2275
+    ],
+    "ground": [
+     234886.2,
+     894780.6
+    ]
+   }
+  ]
+ },
+ "joins": [
+  {
+   "sheets": [
+    "3",
+    "10"
+   ],
+   "scans": [
+    [
+     3053,
+     7053
+    ],
+    [
+     3579,
+     1142
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "3",
+    "10"
+   ],
+   "scans": [
+    [
+     2316,
+     6674
+    ],
+    [
+     2821,
+     1516
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "3",
+    "10"
+   ],
+   "scans": [
+    [
+     1089,
+     6032
+    ],
+    [
+     1589,
+     2105
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "4",
+    "4b"
+   ],
+   "scans": [
+    [
+     5342,
+     3911
+    ],
+    [
+     4289,
+     1279
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "4",
+    "4b"
+   ],
+   "scans": [
+    [
+     5137,
+     4089
+    ],
+    [
+     4111,
+     1479
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "4",
+    "4b"
+   ],
+   "scans": [
+    [
+     6395,
+     4379
+    ],
+    [
+     5397,
+     1595
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "10",
+    "9b"
+   ],
+   "scans": [
+    [
+     4863,
+     4911
+    ],
+    [
+     5216,
+     6984
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "10",
+    "9b"
+   ],
+   "scans": [
+    [
+     5147,
+     4142
+    ],
+    [
+     5211,
+     7800
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "9",
+    "9b"
+   ],
+   "scans": [
+    [
+     5474,
+     4374
+    ],
+    [
+     4637,
+     7321
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "102",
+    "101b"
+   ],
+   "scans": [
+    [
+     868,
+     5747
+    ],
+    [
+     5379,
+     4147
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "102",
+    "101b"
+   ],
+   "scans": [
+    [
+     805,
+     4937
+    ],
+    [
+     4637,
+     4405
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "102",
+    "100"
+   ],
+   "scans": [
+    [
+     4895,
+     5274
+    ],
+    [
+     632,
+     7495
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "110",
+    "108"
+   ],
+   "scans": [
+    [
+     2647,
+     6316
+    ],
+    [
+     779,
+     2247
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "110",
+    "108"
+   ],
+   "scans": [
+    [
+     4158,
+     6089
+    ],
+    [
+     711,
+     711
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "46",
+    "56"
+   ],
+   "scans": [
+    [
+     5674,
+     6300
+    ],
+    [
+     3458,
+     711
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "46",
+    "56"
+   ],
+   "scans": [
+    [
+     3284,
+     6863
+    ],
+    [
+     1053,
+     1168
+    ]
+   ]
+  },
+  {
+   "sheets": [
+    "47",
+    "56"
+   ],
+   "scans": [
+    [
+     2037,
+     7011
+    ],
+    [
+     4832,
+     1974
+    ]
+   ]
+  }
+ ],
+ "insets": {
+  "4b": [
+   [
+    3815,
+    0
+   ],
+   [
+    5840,
+    0
+   ],
+   [
+    5840,
+    2400
+   ],
+   [
+    4920,
+    2400
+   ],
+   [
+    3800,
+    1520
+   ]
+  ],
+  "9b": [
+   [
+    3900,
+    6780
+   ],
+   [
+    5840,
+    6780
+   ],
+   [
+    5840,
+    8400
+   ],
+   [
+    3900,
+    8400
+   ]
+  ],
+  "18b": [
+   [
+    4720,
+    7070
+   ],
+   [
+    5840,
+    7070
+   ],
+   [
+    5840,
+    8400
+   ],
+   [
+    4590,
+    8400
+   ],
+   [
+    4590,
+    7195
+   ]
+  ],
+  "26b": [
+   [
+    3060,
+    5900
+   ],
+   [
+    5840,
+    5900
+   ],
+   [
+    5840,
+    8400
+   ],
+   [
+    2135,
+    8400
+   ],
+   [
+    2135,
+    7300
+   ]
+  ],
+  "28b": [
+   [
+    0,
+    5300
+   ],
+   [
+    2098,
+    5300
+   ],
+   [
+    2610,
+    6370
+   ],
+   [
+    2832,
+    8110
+   ],
+   [
+    2860,
+    8400
+   ],
+   [
+    0,
+    8400
+   ]
+  ],
+  "33b": [
+   [
+    0,
+    5495
+   ],
+   [
+    750,
+    5495
+   ],
+   [
+    2788,
+    7645
+   ],
+   [
+    2788,
+    8400
+   ],
+   [
+    0,
+    8400
+   ]
+  ],
+  "38b": [
+   [
+    3400,
+    1804
+   ],
+   [
+    5840,
+    1804
+   ],
+   [
+    5840,
+    8400
+   ],
+   [
+    2650,
+    8400
+   ],
+   [
+    1977,
+    7760
+   ],
+   [
+    1977,
+    4772
+   ]
+  ],
+  "72b": [
+   [
+    3821,
+    3750
+   ],
+   [
+    5840,
+    3750
+   ],
+   [
+    5840,
+    8400
+   ],
+   [
+    3821,
+    8400
+   ]
+  ],
+  "80b": [
+   [
+    0,
+    0
+   ],
+   [
+    2330,
+    0
+   ],
+   [
+    2648,
+    3382
+   ],
+   [
+    0,
+    3885
+   ]
+  ],
+  "100b": [
+   [
+    2567,
+    0
+   ],
+   [
+    5840,
+    0
+   ],
+   [
+    5840,
+    1652
+   ],
+   [
+    2567,
+    1652
+   ]
+  ],
+  "101b": [
+   [
+    4258,
+    3960
+   ],
+   [
+    5840,
+    3410
+   ],
+   [
+    5840,
+    8400
+   ],
+   [
+    4258,
+    8400
+   ]
+  ],
+  "103b": [
+   [
+    0,
+    6665
+   ],
+   [
+    1449,
+    6665
+   ],
+   [
+    1449,
+    8400
+   ],
+   [
+    0,
+    8400
+   ]
+  ]
+ },
+ "scales": {
+  "57": 2,
+  "77": 2
+ },
+ "newer": []
+}

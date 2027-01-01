@@ -1,6 +1,7 @@
 // The 2D pane: the scanned map with the traced outlines drawn over it.
 
 import { GUESSED } from "./palette.js";
+import { boundsOf, overlaps, thinRing } from "./parts.js";
 import { oncePerFrame } from "./redraw.js";
 
 const PAPER = "#ece8dd";
@@ -11,6 +12,7 @@ const SHEET_LINE = "#0b7a3b";
 const SHEET_NAME_FONT = "700 15px system-ui, sans-serif";
 const SMALLEST_SHEET_NAME = 0.6; // of its usual size, when most of the map is showing
 const SHEET_NAMES_SHRINK_FROM_M = 2500;
+const SHEET_LINES_SHRINK_FROM_M = 6000; // in a large city, they would hide the map
 const GUESSED_DASHES = [0.6, 0.5]; // meters
 const STROKED_AT_ONCE = 50; // outlines
 const ZOOM_PER_SCROLL = 0.0018;
@@ -21,6 +23,7 @@ export class MapPane {
   #context;
   #view;
   #tiles;
+  #base = null;
   #onPick;
   #index = null;
   #background = null;
@@ -49,6 +52,12 @@ export class MapPane {
     this.requestDraw();
   }
 
+  // What to show in place of the scanned map, as { draw(context, area, scale) }, or null.
+  set base(base) {
+    this.#base = base;
+    this.requestDraw();
+  }
+
   // Other outlines to draw under the main ones, as { index, color }, or null.
   set background(background) {
     this.#background = background;
@@ -57,7 +66,7 @@ export class MapPane {
 
   // The areas that came from each sheet, as a list of { name, middle, rings }, or null.
   set sheets(sheets) {
-    this.#sheets = sheets;
+    this.#sheets = sheets?.map((sheet) => ({ ...sheet, bounds: boundsOf(sheet) })) ?? null;
     this.requestDraw();
   }
 
@@ -100,7 +109,8 @@ export class MapPane {
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.fillStyle = PAPER;
     context.fillRect(0, 0, width, height);
-    if (this.#tiles.isOpen) this.#drawTiles(area, scale);
+    if (this.#base) this.#base.draw(context, area, scale);
+    else if (this.#tiles.isOpen) this.#drawTiles(area, scale);
 
     context.setTransform(scale, 0, 0, scale, -left * scale, -top * scale); // now in meters
     const linePixel = devicePixelRatio / scale;
@@ -109,7 +119,7 @@ export class MapPane {
       if (this.#showsOutlines) this.#drawOutlines(area, 1.3 * linePixel);
     }
     if (this.#selected) this.#drawSelected(3 * linePixel);
-    if (this.#sheets) this.#drawSheets(linePixel);
+    if (this.#sheets) this.#drawSheets(area, linePixel);
   }
 
   // Draw from coarse to sharp, so that coarse tiles show where sharp ones haven't arrived.
@@ -163,15 +173,20 @@ export class MapPane {
   }
 
   // These show at every zoom. A white edge keeps them apart from the ink on the map.
-  #drawSheets(linePixel) {
+  #drawSheets(area, linePixel) {
     const context = this.#context;
+    const sheets = this.#sheets.filter(({ bounds }) => overlaps(bounds, area));
+    // Far out, most points of an outline fall on the same pixel.
+    const outlines = sheets.map(({ rings }) => ({
+      rings: rings.map((ring) => thinRing(ring, linePixel)),
+    }));
+    const lineScale = linePixel * Math.min(1, SHEET_LINES_SHRINK_FROM_M / this.#view.width);
     const outline = (width) => {
-      context.lineWidth = width * linePixel;
-      context.stroke();
+      context.lineWidth = width * lineScale;
+      this.#strokeParts(outlines);
     };
     const shrink = SHEET_NAMES_SHRINK_FROM_M / this.#view.width;
     const nameScale = linePixel * Math.min(1, Math.max(SMALLEST_SHEET_NAME, shrink));
-    this.#tracePath(this.#sheets);
     context.lineJoin = "round";
     context.strokeStyle = "#fff";
     outline(5);
@@ -181,12 +196,13 @@ export class MapPane {
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.font = SHEET_NAME_FONT;
-    for (const { name, middle } of this.#sheets) {
+    for (const { name, middle, bounds } of sheets) {
       if (!middle) continue; // too small a piece for a name
+      const width = context.measureText(name).width + 12;
+      if (bounds.right - bounds.left < width * nameScale) continue; // too far out to fit it
       context.save();
       context.translate(...middle);
       context.scale(nameScale, nameScale);
-      const width = context.measureText(name).width + 12;
       context.fillStyle = SHEET_LINE;
       context.fillRect(-width / 2, -12, width, 24);
       context.fillStyle = "#fff";

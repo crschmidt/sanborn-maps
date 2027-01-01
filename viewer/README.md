@@ -8,6 +8,7 @@
 viewer/
 ├── cog.mjs       # Cloud-Optimized GeoTIFF index parser (from Open Cambridge, MIT)
 ├── map/          # 2D map viewer with sheet seams, modern buildings, and parcels
+│   ├── google.js    # Google's road map and satellite tiles, for the local viewer only
 │   ├── index.html
 │   ├── points.html  # Template used by `python -m georeference points`
 │   ├── style.css
@@ -37,7 +38,7 @@ Both viewers stream imagery directly from a single Cloud-Optimized GeoTIFF (`.ti
 
 ## Local Preview and Testing
 
-- **2D atlas viewer:** `python -m georeference view atlases/somerville/map`
+- **2D atlas viewer:** `python -m georeference view atlases/somerville/map`. It can also show Google's road map or satellite pictures in place of the old map. Those come straight from Google's tile servers without an API key, which Google doesn't support, so the public site leaves them out.
 - **Full multi-atlas site (2D + 3D):** `python -m website build && python -m website serve`
 - **Cambridge standalone 3D page:** `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000/atlases/cambridge/buildings/web/` (this works without range-request support locally because Cambridge's `meta.json` streams its GeoTIFF from `open-cambridge.crschmidt.net`; Somerville and Eau Claire do not have standalone `index.html` files and are served via `python -m website serve`).
 

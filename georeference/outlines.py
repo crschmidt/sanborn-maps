@@ -1,4 +1,4 @@
-"""The outline of each sheet's part of the joined map, as a GeoJSON file."""
+"""The outline of each sheet's part of the joined map, and its turn, as a GeoJSON file."""
 
 from __future__ import annotations
 
@@ -44,12 +44,16 @@ def outline_sheets(
     }
 
 
-def save_outlines(path: Path, outlines: dict[str, MultiPolygon], crs: str) -> None:
+def save_outlines(
+    path: Path, outlines: dict[str, MultiPolygon], turns: dict[str, float], crs: str
+) -> None:
+    """``turns`` has how far each sheet was turned to fit the map, in degrees counterclockwise."""
     lines = []
     for name, outline in outlines.items():
         outward = shapely.orient_polygons(outline)
         geometry = transform_geom(crs, GEOJSON_CRS, mapping(outward), precision=DECIMALS)
-        feature = {"type": "Feature", "properties": {"sheet": name}, "geometry": geometry}
+        properties = {"sheet": name, "turn": round(turns[name], 1)}
+        feature = {"type": "Feature", "properties": properties, "geometry": geometry}
         lines.append(json.dumps(feature, separators=(",", ":")))
     features = ",\n".join(lines)
     path.write_text(

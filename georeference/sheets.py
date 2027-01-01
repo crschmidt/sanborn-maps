@@ -18,6 +18,7 @@ SHRUNK = 4  # the pictures here are this many times smaller than the scan
 PAGE_EDGE = 210  # scan pixels of binding and dark background around the page
 INSET_EDGE = 40  # scan pixels around the edge of an inset
 PAINT_COLOR = 14  # how far from the paper's color paint is, in Lab units
+PAPER_VARIES = 5  # how far a sheet's paper can be from the atlas's usual paper color, in Lab units
 PICTURES_VERSION = 1  # raise this after changing how paint or ink is found
 WORKERS = 5
 
@@ -96,14 +97,20 @@ def find_paint(
     blur: float = 2,
     ink_gap: int = 15,
     paint_color: float = PAINT_COLOR,
+    paper_color: tuple[float, float] | None = None,
 ) -> np.ndarray:
-    """255 where a building is painted, whatever its color. The defaults suit a full-size scan."""
+    """255 where a building is painted, whatever its color. The defaults suit a full-size scan.
+
+    ``paper_color`` is what the atlas's paper usually looks like, as a and b in Lab.
+    """
     blurred = cv2.GaussianBlur(picture, (0, 0), blur)
     lab = cv2.cvtColor(blurred, cv2.COLOR_RGB2LAB).astype(np.float32)
     # Most of a sheet is bare, so its median color is the paper's.
     height, width = picture.shape[:2]
     center = lab[height // 8 : -height // 8 : 20, width // 6 : -width // 6 : 20, 1:]
     paper = np.median(center.reshape(-1, 2), axis=0)
+    if paper_color and np.hypot(*(paper - paper_color)) > PAPER_VARIES:
+        paper = np.array(paper_color)  # this sheet is mostly painted
     color = np.hypot(lab[..., 1] - paper[0], lab[..., 2] - paper[1])
     paint = np.where(color > paint_color, 255, 0).astype(np.uint8)
     # Close the gaps that ink leaves in the paint.
@@ -124,14 +131,15 @@ def _shrink(picture: np.ndarray) -> np.ndarray:
 
 def _read_pictures(atlas: Atlas, name: str) -> tuple[np.ndarray, np.ndarray]:
     """The paint and ink on a whole page. Kept in a file, because finding them is slow."""
-    settings = np.array([SHRUNK, atlas.paint_color, PICTURES_VERSION], dtype=float)
+    paper = atlas.paper_color or ()
+    settings = np.array([SHRUNK, atlas.paint_color, PICTURES_VERSION, *paper], dtype=float)
     file = atlas.work / "sheets" / f"{atlas.page(name).name}.npz"
     if file.exists():
         with np.load(file) as saved:
             if np.array_equal(saved["settings"], settings):
                 return saved["paint"], saved["ink"]
     scan = read_scan(atlas, name)
-    paint = _shrink(find_paint(scan, paint_color=atlas.paint_color))
+    paint = _shrink(find_paint(scan, paint_color=atlas.paint_color, paper_color=atlas.paper_color))
     ink = _shrink(find_ink(scan))
     file.parent.mkdir(parents=True, exist_ok=True)
     # An inset's page is also read for the main sheet, maybe at the same moment, so the file only

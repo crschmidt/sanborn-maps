@@ -9,7 +9,7 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from .sheets import PAGE_EDGE
+from .sheets import PAGE_EDGE, PAPER_VARIES
 
 PAPER = (239, 233, 222)  # the paper color that every sheet ends up with, in RGB
 SMALL = 8  # work on a copy this many times smaller
@@ -26,14 +26,20 @@ def _terms(width: int, height: int) -> np.ndarray:
     return np.stack([x**i * y**j for i, j in powers], axis=-1).astype(np.float32)
 
 
-def paper_colors(scan: np.ndarray) -> np.ndarray:
-    """The color that bare paper has at each point of a scan, ``SMALL`` times smaller than it."""
+def paper_colors(scan: np.ndarray, paper_color: tuple[float, float] | None = None) -> np.ndarray:
+    """The color that bare paper has at each point of a scan, ``SMALL`` times smaller than it.
+
+    Most of a page is bare paper. Where it isn't, ``paper_color`` tells the paper from the paint.
+    """
     size = (scan.shape[1] // SMALL, scan.shape[0] // SMALL)
     small = cv2.resize(scan, size, interpolation=cv2.INTER_AREA).astype(np.float32)
     # Leave out the dark background around the page.
     edge = PAGE_EDGE // SMALL + 1
     on_page = np.zeros(small.shape[:2], bool)
     on_page[edge:-edge:STEP, edge:-edge:STEP] = True
+    if paper_color:
+        lab = cv2.cvtColor(small / 255, cv2.COLOR_RGB2LAB)[..., 1:] + 128
+        on_page &= np.hypot(*(lab - paper_color).transpose(2, 0, 1)) < PAPER_VARIES
     brightness = np.log(np.maximum(small, 1))
     terms = _terms(*size)
     known, colors = terms[on_page], brightness[on_page]
@@ -48,8 +54,8 @@ def paper_colors(scan: np.ndarray) -> np.ndarray:
     return np.exp(terms @ fitted)
 
 
-def even_out(scan: np.ndarray) -> np.ndarray:
+def even_out(scan: np.ndarray, paper_color: tuple[float, float] | None = None) -> np.ndarray:
     """The scan with its paper turned to ``PAPER``, and all else lightened by as much."""
-    gain = np.array(PAPER, np.float32) / paper_colors(scan)
+    gain = np.array(PAPER, np.float32) / paper_colors(scan, paper_color)
     gain = cv2.resize(gain, (scan.shape[1], scan.shape[0]), interpolation=cv2.INTER_LINEAR)
     return cv2.multiply(scan, gain, dtype=cv2.CV_8U)
