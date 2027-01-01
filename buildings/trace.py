@@ -25,13 +25,14 @@ import shapely.affinity
 from rasterio.features import shapes as outline_shapes
 from scipy import ndimage as ndi
 from shapely.geometry import Polygon, shape
+from skimage.segmentation import watershed
 
 from .boxes import absorb_boxes
 from .city import Box, City, load_pickle, save_pickle
 from .colors import CAMBRIDGE, ColorLayers, ColorLimits, sort_colors, spread_material
-from .crosses import find_crosses
+from .crosses import MIN_STROKE, find_crosses
 from .footprints import find_footprints
-from .images import as_bytes, shrink
+from .images import as_bytes, fill_from_nearest, shrink
 from .materials import Material
 from .originals import find_zooms
 from .partitions import find_partitions
@@ -42,8 +43,9 @@ from .walls import straighten
 
 WINDOW_MARGIN_PX = 48
 MIN_BRICK_RIM = 0.1  # share of a part
-MAX_BOX_M2 = 14  # an elevator or a skylight, rather than a building
+MAX_BOX_M2 = 14  # an elevator or a skylight, as drawn on a sheet of the usual scale
 MAX_IRON_FRONT_M = 2.5  # a narrower gray strip along a building is its front
+MIN_SMALL_STROKE = 50  # of the X across a stable, on a sheet of half the usual scale
 ZOOM_CHECK_PX = 200  # how finely to look for sheets of another scale in a window
 PROCESSES = 4  # each needs up to about 2 GB of memory
 
@@ -78,16 +80,28 @@ def trace_image(
 ) -> list[TracedPart]:
     """Trace the buildings in an RGB image. Outlines are in pixels of that image.
 
-    `zoom` is how many times larger than usual its sheet is drawn.
+    `zoom` is how many times larger than usual its sheet is drawn. Dashes are told from lettering,
+    and rooms from scraps, by their size. So walls are looked for in a copy of the usual size. The
+    outside of each building still comes from the full picture, which has sharper corners.
     """
     colors = sort_colors(image, limits)
     buildings = find_footprints(colors, is_ours)
     if not buildings.any():
         return []
     material = spread_material(colors.material, buildings)
-    walls = _find_walls(image, colors, buildings, extra_walls, limits, crowded, zoom)
     wall_reach = CROWDED_WALL_REACH if crowded else WALL_REACH
-    parts = split_into_parts(buildings, material, walls, join_unwalled, wall_reach)
+    if zoom == 1:
+        walls = find_partitions(_wall_ink(colors, crowded), buildings, extra_walls)
+        parts = split_into_parts(buildings, material, walls, join_unwalled, wall_reach)
+    else:
+        small_buildings = shrink(as_bytes(buildings), zoom) > 0
+        small_material = shrink(material, zoom, cv2.INTER_NEAREST)
+        small_material = np.where(small_buildings, fill_from_nearest(small_material), 0)
+        ink = _wall_ink(sort_colors(shrink(image, zoom), limits), crowded, MIN_SMALL_STROKE)
+        small_walls = [np.floor_divide(wall, zoom) for wall in extra_walls]
+        walls = find_partitions(ink, small_buildings, small_walls)
+        parts = split_into_parts(small_buildings, small_material, walls, join_unwalled, wall_reach)
+        parts = _enlarge_parts(parts, buildings, zoom)
 
     main_material = _main_materials(parts, material, crowded)
     traced = []
@@ -98,34 +112,29 @@ def trace_image(
     return traced
 
 
-def _find_walls(
-    image: np.ndarray,
-    colors: ColorLayers,
-    buildings: np.ndarray,
-    extra_walls: Sequence[Sequence[Sequence[int]]],
-    limits: ColorLimits,
-    crowded: bool,
-    zoom: int,
-) -> np.ndarray:
-    """The walls between parts. Dashes are told from lettering by their size, so a picture that is
-    drawn larger than usual is first brought to the usual size.
+def _wall_ink(colors: ColorLayers, crowded: bool, min_stroke: int = MIN_STROKE) -> np.ndarray:
+    """The ink to look for walls in.
 
     The volumes of a `crowded` city were not all scanned alike. In some, thin walls are so pale
     that only specks of them are as dark as ink.
     """
-    if zoom > 1:
-        colors = sort_colors(shrink(image, zoom), limits)
-    ink = colors.ink
     if crowded:
-        ink = colors.ink_with_faint_lines & ~find_crosses(colors.faint)
-    if zoom == 1:
-        return find_partitions(ink, buildings, extra_walls)
-    small_buildings = shrink(as_bytes(buildings), zoom) > 0
-    small_walls = find_partitions(
-        ink, small_buildings, [np.floor_divide(wall, zoom) for wall in extra_walls]
-    )
-    height, width = buildings.shape
-    return cv2.resize(small_walls, (width, height), interpolation=cv2.INTER_NEAREST)
+        return colors.ink_with_faint_lines & ~find_crosses(colors.faint, min_stroke)
+    return colors.ink
+
+
+def _enlarge_parts(parts: np.ndarray, buildings: np.ndarray, zoom: int) -> np.ndarray:
+    """Bring an image of numbered parts back to full size, and out to the edges of the buildings.
+
+    A small stable is cut up so finely by its X that no piece of it counts as a part. Any building
+    left without parts becomes a single one.
+    """
+    large = np.kron(parts, np.ones((zoom, zoom), parts.dtype))
+    seeds = np.zeros(buildings.shape, parts.dtype)
+    seeds[: large.shape[0], : large.shape[1]] = large
+    parts = watershed(np.zeros(buildings.shape, np.uint8), seeds, mask=buildings)
+    missing, _ = ndi.label(buildings & (parts == 0))
+    return np.where(missing > 0, missing + parts.max(), parts).astype(np.int32)
 
 
 def _main_materials(parts: np.ndarray, material: np.ndarray, crowded: bool) -> list[Material]:
@@ -164,7 +173,7 @@ def _patch_owner_test(plan: Plan, chunk: int, box: Box) -> Callable[[np.ndarray,
     height, width = plan.patches.shape
     rows = np.clip((np.arange(box.height) + box.top - top) // SHRINK, 0, height - 1)
     columns = np.clip((np.arange(box.width) + box.left - left) // SHRINK, 0, width - 1)
-    small = np.array(plan.patches[rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1])
+    small = plan.patches[rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1]
     planned = small[np.ix_(rows - rows[0], columns - columns[0])]
 
     def is_ours(patches: np.ndarray, count: int) -> np.ndarray:
@@ -185,7 +194,7 @@ def _patch_owner_test(plan: Plan, chunk: int, box: Box) -> Callable[[np.ndarray,
 
 def trace_chunk(city: City, chunk: int) -> int:
     """Trace one chunk of the plan and save its parts. Returns how many it found."""
-    plan = Plan.load(city, chunk)
+    plan = Plan.around_chunk(city, chunk, WINDOW_MARGIN_PX)
     box = plan.windows[chunk].grown(WINDOW_MARGIN_PX)
     corner = (box.left, box.top)
     extra_walls = [np.subtract(wall, corner) for wall in city.read_data("extra_walls.json", [])]
@@ -205,23 +214,26 @@ def trace_chunk(city: City, chunk: int) -> int:
         # Where sheets of two scales meet, each building is taken at the scale of its own sheet.
         middles = shapely.get_coordinates(shapely.point_on_surface([p.outline for p in traced]))
         zooms = find_zooms(city, middles.reshape(-1, 2) + corner)
-        found += [part for part, own in zip(traced, zooms) if own == zoom]
-    if city.crowded:
-        max_area = MAX_BOX_M2 / city.square_meters(1)
-        is_iron = [part.material == Material.IRON for part in found]
-        max_front = MAX_IRON_FRONT_M / city.pixel_m
-        outlines = absorb_boxes([part.outline for part in found], max_area, is_iron, max_front)
-        found = [
-            TracedPart(part.material, outline)
-            for part, outline in zip(found, outlines)
-            if outline is not None
-        ]
+        traced = [part for part, own in zip(traced, zooms) if own == zoom]
+        found += _without_boxes(city, traced, zoom) if city.crowded else traced
     parts = [
         TracedPart(part.material, shapely.affinity.translate(part.outline, *corner))
         for part in found
     ]
     save_pickle(parts, parts_folder(city) / f"{chunk}.pkl")
     return len(parts)
+
+
+def _without_boxes(city: City, parts: list[TracedPart], zoom: int) -> list[TracedPart]:
+    max_area = MAX_BOX_M2 / city.square_meters(1) * zoom**2
+    max_front = MAX_IRON_FRONT_M / city.pixel_m * zoom
+    is_iron = [part.material == Material.IRON for part in parts]
+    outlines = absorb_boxes([part.outline for part in parts], max_area, is_iron, max_front)
+    return [
+        TracedPart(part.material, outline)
+        for part, outline in zip(parts, outlines)
+        if outline is not None
+    ]
 
 
 def _zooms_in(city: City, box: Box) -> list[int]:

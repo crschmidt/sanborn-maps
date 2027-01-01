@@ -88,10 +88,10 @@ def draw_long_lines(
     return drawn
 
 
-def shrink(image: np.ndarray, times: int) -> np.ndarray:
+def shrink(image: np.ndarray, times: int, method: int = cv2.INTER_AREA) -> np.ndarray:
     """Make an image that many times smaller. An odd last row or column is lost."""
     if times == 1:
         return image
     height, width = (length // times for length in image.shape[:2])
     whole = image[: height * times, : width * times]
-    return cv2.resize(whole, (width, height), interpolation=cv2.INTER_AREA)
+    return cv2.resize(whole, (width, height), interpolation=method)

@@ -17,6 +17,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import rasterio
 from scipy import ndimage as ndi
 
 from .city import Box, City, load_pickle, save_pickle
@@ -48,18 +49,45 @@ class Plan:
     corner: tuple[int, int]  # where the small copy's top left pixel is on the map
 
     @classmethod
-    def load(cls, city: City, chunk: int) -> Plan:
-        """The plan of the region that holds a chunk."""
-        return cls.of_region(city, region_of(chunk))
+    def around_chunk(cls, city: City, chunk: int, margin: int) -> Plan:
+        """The plan of a chunk's region, with only the patches in and around the chunk's window."""
+        region = region_of(chunk)
+        owners, windows, (left, top) = load_pickle(_folder(city) / f"{region}.pkl")
+        box = windows[chunk].grown(margin)
+        with rasterio.open(_folder(city) / f"{region}.tif") as file:
+            first_row = max((box.top - top) // SHRINK, 0)
+            first_column = max((box.left - left) // SHRINK, 0)
+            end_row = min((box.bottom - top) // SHRINK + 1, file.height)
+            end_column = min((box.right - left) // SHRINK + 1, file.width)
+            patches = file.read(1, window=((first_row, end_row), (first_column, end_column)))
+        corner = left + first_column * SHRINK, top + first_row * SHRINK
+        return cls(region, patches, owners, windows, corner)
 
     @classmethod
     def of_region(cls, city: City, region: int) -> Plan:
         owners, windows, corner = load_pickle(_folder(city) / f"{region}.pkl")
-        patches = np.load(_folder(city) / f"{region}.npy", mmap_mode="r")
-        return cls(region, patches, owners, windows, corner)
+        with rasterio.open(_folder(city) / f"{region}.tif") as file:
+            return cls(region, file.read(1), owners, windows, corner)
 
     def save(self, folder: Path) -> None:
-        np.save(folder / f"{self.region}.npy", self.patches)
+        # Compressed, because the plans of a large city would otherwise fill 10 GB. The pieces
+        # are small, so that one window can be read without the rest.
+        height, width = self.patches.shape
+        left, top = self.corner
+        profile = dict(
+            driver="GTiff",
+            width=width,
+            height=height,
+            count=1,
+            dtype="int32",
+            transform=rasterio.Affine(SHRINK, 0, left, 0, SHRINK, top),
+            tiled=True,
+            blockxsize=256,
+            blockysize=256,
+            compress="deflate",
+        )
+        with rasterio.open(folder / f"{self.region}.tif", "w", **profile) as file:
+            file.write(self.patches.astype(np.int32), 1)
         save_pickle((self.owners, self.windows, self.corner), folder / f"{self.region}.pkl")
 
 

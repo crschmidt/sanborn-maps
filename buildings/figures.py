@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, fields, replace
 from functools import partial
 from multiprocessing import Pool
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -73,7 +74,7 @@ class Figures:
             return cls(**file)
 
     def save(self, city: City, chunk: int) -> None:
-        np.savez_compressed(_figures_path(city, chunk), **vars(self))
+        _save_arrays(self, _figures_path(city, chunk))
 
 
 @dataclass
@@ -104,7 +105,15 @@ class EqualsLabels:
         )
 
     def save(self, city: City, chunk: int) -> None:
-        np.savez_compressed(_equals_path(city, chunk), **vars(self))
+        _save_arrays(self, _equals_path(city, chunk))
+
+
+def _save_arrays(arrays: Figures | EqualsLabels, path: Path) -> None:
+    """Write a file in one move, since a rerun skips the windows that have one."""
+    unfinished = path.with_name(path.name + ".tmp")
+    with open(unfinished, "wb") as file:
+        np.savez_compressed(file, **vars(arrays))
+    unfinished.replace(path)
 
 
 def _figures_path(city: City, chunk: int):

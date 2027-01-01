@@ -16,7 +16,7 @@ from .images import as_bytes, square
 # Lengths are in pixels. At 5 cm per pixel, 20 pixels is one meter on the ground.
 MIN_STROKE = 80
 MAX_STROKE_GAP = 25  # a story number, or a faint spot
-MIDDLE = (0.25, 0.75)  # where along both strokes they cross
+MIDDLE = (0.3, 0.7)  # where along both strokes they cross
 MIN_ANGLE_SINE = 0.35  # between the strokes, which is about 20 degrees
 MAX_LENGTH_RATIO = 1.5  # of the longer stroke to the shorter
 MIN_STROKE_INK = 0.8  # share of a stroke
@@ -29,15 +29,15 @@ STROKE_WIDTH = 9
 WALL_WIDTH = 2 * WALL_REACH - 1  # left alone between the ends, where the walls are
 
 
-def find_crosses(ink: np.ndarray) -> np.ndarray:
-    """A mask over the strokes of every large X."""
+def find_crosses(ink: np.ndarray, min_stroke: int = MIN_STROKE) -> np.ndarray:
+    """A mask over the strokes of every large X, each at least `min_stroke` long."""
     drawn = np.zeros(ink.shape, np.uint8)
     found = cv2.HoughLinesP(
         as_bytes(ink),
         1,
         np.pi / 360,
-        MIN_STROKE // 2,
-        minLineLength=MIN_STROKE,
+        min_stroke // 2,
+        minLineLength=min_stroke,
         maxLineGap=MAX_STROKE_GAP,
     )
     if found is None:

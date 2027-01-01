@@ -13,6 +13,7 @@ from typing import NamedTuple
 import numpy as np
 import shapely
 from scipy.spatial import cKDTree
+from shapely.affinity import scale
 from shapely.geometry import Point, Polygon
 
 from .buildings import BuildingPart, Mansard, Source, save_buildings
@@ -222,6 +223,26 @@ def _fill_letter_holes(parts: list[BuildingPart]) -> None:
         if part.outline.interiors:
             holes = [hole for hole in part.outline.interiors if is_real(hole)]
             part.outline = Polygon(part.outline.exterior, holes)
+
+
+def _straighten_kinks(city: City, parts: list[BuildingPart]) -> int:
+    """Take small kinks out of the walls, and return how many there were.
+
+    What counts as small depends on how large the sheet was drawn.
+    """
+    total = 0
+    zooms = find_zooms(city, shapely.get_coordinates(shapely.point_on_surface(_outlines(parts))))
+    for zoom in np.unique(zooms).tolist():
+        members = np.flatnonzero(zooms == zoom).tolist()
+        # Sizes are halved and doubled exactly, so walls that parts share stay shared.
+        as_drawn = [
+            scale(parts[index].outline, 1 / zoom, 1 / zoom, origin=(0, 0)) for index in members
+        ]
+        outlines, count = remove_kinks(as_drawn)
+        for index, outline in zip(members, outlines):
+            parts[index].outline = scale(outline, zoom, zoom, origin=(0, 0))
+        total += count
+    return total
 
 
 # ---- Story numbers ----
@@ -578,10 +599,7 @@ def assemble_city(city: City) -> None:
     _fill_letter_holes(parts)
     parts = [part for part in parts if part.outline.area >= MIN_PART_AREA]
     if city.remove_kinks:
-        outlines, count = remove_kinks([part.outline for part in parts])
-        for part, outline in zip(parts, outlines):
-            part.outline = outline
-        print(f"took {count} small kinks out of walls")
+        print(f"took {_straighten_kinks(city, parts)} small kinks out of walls")
 
     finder = PartFinder(parts)
     marks = load_feet_marks(city)
