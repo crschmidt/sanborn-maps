@@ -24,6 +24,11 @@
   "crowded": true,
   "min_stone_ink": 0.59,
   "remove_kinks": true,
+  "size_bonus": {
+    "from_m2": 75,
+    "to_m2": 800,
+    "per_doubling_m": 0.75
+  },
   "places": [
     {
       "name": "Downtown (State Street)",

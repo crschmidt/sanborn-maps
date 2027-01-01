@@ -370,7 +370,7 @@ def _apply_height_notes(city: City, parts: list[BuildingPart], finder: PartFinde
             part.source = Source.MAP_NOTE
             if "as_tall_as" in note:  # "1=2" on the map: one story as tall as two
                 part.stories = Stories.parse(note["stories"])
-                part.height_m = Stories.parse(note["as_tall_as"]).height_m(part.material)
+                part.height_m = part.estimate_height(city, Stories.parse(note["as_tall_as"]))
             elif "spire_ft" in note:
                 part.height_m = _feet(note["spire_ft"] * SPIRE_WALL_SHARE)
                 part.spire_m = _feet(note["spire_ft"])
@@ -446,7 +446,7 @@ def assemble_city(city: City) -> None:
 
     remove = _apply_fixes(city, parts, finder)
     for part in parts:
-        part.height_m = part.estimate_height()
+        part.height_m = part.estimate_height(city)
     _apply_height_notes(city, parts, finder)
     remove |= _add_towers(city, parts, finder)
     parts = [part for index, part in enumerate(parts) if index not in remove]

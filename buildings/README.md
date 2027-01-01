@@ -94,6 +94,7 @@ Each city's `buildings/config.json` specifies the map source, coordinate origin,
 - **`join_unwalled_parts` *(optional)*:** When `true`, merges adjacent colors that have no inked dividing wall between them (useful for brick-veneer buildings drawn as a yellow interior with a pink rim, as in Eau Claire).
 - **`min_stone_ink` *(optional)*:** Drops blue areas with less of their outline inked than this share, from 0 to 1. Set it where the water along the shore gets traced as stone buildings. Boston uses 0.59.
 - **`remove_kinks` *(optional)*:** When `true`, step 7 takes small notches out of walls that are otherwise straight. They come from letters and lines that touch the wall. Bays, porches and steps in a wall stay.
+- **`size_bonus` *(optional)*:** Draws large brick, stone and fireproof buildings taller than small ones with as many stories. `{"from_m2": 75, "to_m2": 800, "per_doubling_m": 0.75}` adds 0.75 m each time the ground area doubles above 75 m², and stops at 800 m². One-story buildings stay as they are. Boston's values come from heights printed on its map. See [Height Assumptions](../atlases/README.md#height-assumptions).
 - **`crowded` *(optional)*:** Set to `true` for a large city with busy downtown blocks, such as Boston. It changes these things:
   - Boxes under 14 m² (elevators, skylights, vaults) join the building around them.
   - Green inside a pink rim is one brick building.

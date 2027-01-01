@@ -3,7 +3,7 @@
 import pytest
 
 from buildings.materials import Material
-from buildings.stories import Stories
+from buildings.stories import SizeBonus, Stories
 
 
 @pytest.mark.parametrize(
@@ -33,3 +33,21 @@ def test_rejects_anything_else(text):
 )
 def test_height(text, material, height_m):
     assert Stories.parse(text).height_m(material) == height_m
+
+
+@pytest.mark.parametrize(
+    ("text", "material", "ground_m2", "taller_by_m"),
+    [
+        ("4B", Material.BRICK, 60, 0),  # a row house
+        ("4B", Material.BRICK, 200, 0.5),
+        ("4B", Material.STONE, 400, 1),
+        ("4B", Material.BRICK, 5000, 1.5),  # counted as 800 m²
+        ("4B", Material.WOOD, 400, 0),
+        ("1", Material.BRICK, 400, 0),
+    ],
+)
+def test_large_brick_buildings_are_taller(text, material, ground_m2, taller_by_m):
+    bonus = SizeBonus(from_m2=100, to_m2=800, per_doubling_m=0.5)
+    stories = Stories.parse(text)
+    height_m = stories.height_m(material, ground_m2, bonus)
+    assert height_m == pytest.approx(stories.height_m(material) + taller_by_m)

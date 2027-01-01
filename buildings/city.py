@@ -17,6 +17,7 @@ import rasterio
 from rasterio.windows import Window
 
 from .colors import CAMBRIDGE, ColorLimits
+from .stories import SizeBonus
 
 
 class Box(NamedTuple):
@@ -89,6 +90,9 @@ class City:
     # Take small kinks out of straight walls. Cities made before this existed leave it off, so that
     # building them again gives the same outlines.
     remove_kinks: bool = False
+    # Draw large brick buildings taller than small ones with as many stories. Cities without
+    # printed heights to measure this on leave it out.
+    size_bonus: SizeBonus | None = None
     # The outlines of the atlas's sheets, as a file name from the city's folder. Lettering is
     # nearly upright on its own sheet, so knowing each sheet's turn makes it easier to read.
     sheet_outlines: str | None = None
@@ -113,6 +117,7 @@ class City:
             crowded=config.get("crowded", False),
             min_stone_ink=config.get("min_stone_ink", 0),
             remove_kinks=config.get("remove_kinks", False),
+            size_bonus=SizeBonus(**config["size_bonus"]) if "size_bonus" in config else None,
             sheet_outlines=config.get("sheet_outlines"),
             area_m=tuple(config["area_m"]) if "area_m" in config else None,
         )

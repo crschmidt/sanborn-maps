@@ -10,6 +10,7 @@ from rasterio.transform import from_origin
 from buildings.city import Box, City, save_json_rows
 from buildings.colors import CAMBRIDGE, ColorLimits
 from buildings.plan import load_plans, plan_city
+from buildings.stories import SizeBonus
 
 SETTINGS = {
     "name": "Testville, 1900",
@@ -104,3 +105,9 @@ def test_a_building_between_two_regions_is_planned_once(tmp_path, monkeypatch):
     assert windows[0] == {}
     ((chunk, window),) = windows[1].items()
     assert chunk == 1 and window.left < 3810 and window.right > 4390
+
+
+def test_only_a_city_that_asks_makes_large_buildings_taller(tmp_path):
+    assert load_city(tmp_path / "plain").size_bonus is None
+    bonus = {"from_m2": 75, "to_m2": 800, "per_doubling_m": 0.75}
+    assert load_city(tmp_path / "asks", size_bonus=bonus).size_bonus == SizeBonus(**bonus)

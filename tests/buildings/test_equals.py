@@ -5,13 +5,14 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 import pytest
+from shapely.geometry import Polygon
 
 from buildings.buildings import BuildingPart
 from buildings.equals import find_equals_signs, is_upside_down, level_strip, split_sides
 from buildings.figures import STORED_SCALE, EqualsLabels
 from buildings.materials import Material
 from buildings.reader import cut_sides
-from buildings.stories import Stories, parse_label
+from buildings.stories import SizeBonus, Stories, parse_label
 
 MIDDLE = (150, 150)
 
@@ -67,10 +68,15 @@ def test_lettering_runs_right_or_up_on_its_sheet():
 
 def test_a_hall_is_as_tall_as_its_label_says():
     stories, as_tall_as = parse_label("1=3")
-    hall = BuildingPart(Material.BRICK, None, (0, 0), stories=stories, as_tall_as=as_tall_as)
+    outline = Polygon([(0, 0), (400, 0), (400, 400), (0, 400)])
+    hall = BuildingPart(Material.BRICK, outline, (0, 0), stories=stories, as_tall_as=as_tall_as)
     assert hall.stories.count == 1
     assert hall.label == "1=3"
-    assert hall.estimate_height() == Stories(3).height_m(Material.BRICK)
+    bonus = SizeBonus(from_m2=100, to_m2=800, per_doubling_m=0.5)
+    for size_bonus in (None, bonus):  # the hall covers 400 m²
+        city = SimpleNamespace(square_meters=lambda pixels: pixels / 400, size_bonus=size_bonus)
+        height_m = hall.estimate_height(city)
+        assert height_m == Stories(3).height_m(Material.BRICK, 400, size_bonus)
     assert parse_label("2B") == (Stories(2, basement=True), None)
 
 

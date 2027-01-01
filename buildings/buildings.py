@@ -59,8 +59,11 @@ class BuildingPart:
         """The number of stories as the map writes it, such as "3B" or "1=3"."""
         return f"{self.stories}={self.as_tall_as}" if self.as_tall_as else str(self.stories)
 
-    def estimate_height(self) -> float:
-        return (self.as_tall_as or self.stories).height_m(self.material)
+    def estimate_height(self, city: City, as_tall_as: Stories | None = None) -> float:
+        """Height of the walls, from `as_tall_as` if given, or else from the part's own label."""
+        stories = as_tall_as or self.as_tall_as or self.stories
+        ground_m2 = city.square_meters(self.outline.area)
+        return stories.height_m(self.material, ground_m2, city.size_bonus)
 
 
 def load_buildings(city: City) -> list[BuildingPart]:

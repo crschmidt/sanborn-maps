@@ -68,6 +68,13 @@ Sanborn maps record story counts rather than measured heights (except for occasi
 | First story | 3.2 m | 4.0 m |
 | Each additional story | 3.0 m | 3.3 m |
 | Half story | 1.7 m | 1.7 m |
+| Large building, Boston only | | 0.75 m more for each doubling of the ground area above 75 m², up to 2.6 m at 800 m² |
+
+The last line is the `size_bonus` setting. It doesn't apply to one-story buildings. A label such as `1=3` counts as 3 stories here.
+
+We measured it on 357 brick, stone and fireproof buildings in Boston with both a story number and a height in feet, read by eye by Claude. They are in [boston/printed-heights.json](boston/printed-heights.json), in pixels of the joined map. Testing on parts of town left out of the fit, the average error fell from 5.8 to 5.0 feet, and the heights are no longer too low on average. Without the size, the best we could do was 5.4. Buildings with the same number differ a lot: the middle 80% of those marked `4` or `4B` are 43 to 57 feet tall.
+
+**Trust it less for row houses.** The map seldom prints their heights. Nine brick houses and flats marked `3` or `3B` are 30 to 37 feet, where this table gives about 39 for `3B`. We found only four wooden buildings with a height, too few to change the figures for wood.
 
 Roofs are flat except for spires and French roofs. A French roof has steep sides in the 3D viewer, drawn inside `height_m`, so it makes no building taller. Total floor area in `totals.csv` multiplies `ground_sq_ft` by `stories` (counting half stories as 0.5 and excluding basements).
 
