@@ -18,6 +18,11 @@ PALE_PINK = (222, 180, 188)
 # From the Eau Claire atlas
 TEAL = (168, 192, 185)
 PALE_INK = (150, 145, 142)
+# From the Boston atlas
+PALE_BLUE = (199, 212, 211)
+TAN = (211, 196, 162)
+PALE_YELLOW = (235, 220, 160)
+PALE_GREEN = (190, 214, 184)
 
 
 def everything_is_ours(patches, count):
@@ -53,6 +58,16 @@ def test_a_green_as_dark_as_ink_needs_its_citys_setting():
     assert shop.material == Material.SPECIAL
     drawn = box(100, 100, 300, 250)
     assert shop.outline.symmetric_difference(drawn).area < 0.07 * drawn.area
+
+
+def test_pale_blue_needs_its_citys_settings():
+    image = np.full((400, 400, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (300, 250), PALE_BLUE, -1)
+    cv2.rectangle(image, (100, 100), (300, 250), INK, 4)
+
+    assert trace_image(image, everything_is_ours) == []
+    (house,) = trace_image(image, everything_is_ours, limits=ColorLimits(min_cool=9))
+    assert house.material == Material.STONE
 
 
 def test_pale_pink_needs_its_citys_settings():
@@ -106,3 +121,23 @@ def test_pale_ink_needs_its_citys_setting():
 
     assert len(trace_image(image, everything_is_ours)) == 1
     assert len(trace_image(image, everything_is_ours, limits=ColorLimits(pale_ink=32))) == 2
+
+
+def test_a_dull_yellow_is_tan_where_its_city_says_so():
+    limits = ColorLimits(max_tan_saturation=0.27)
+    for color, material in ((TAN, Material.FIREPROOF), (PALE_YELLOW, Material.WOOD)):
+        image = np.full((400, 400, 3), PAPER, np.uint8)
+        cv2.rectangle(image, (100, 100), (300, 250), color, -1)
+        cv2.rectangle(image, (100, 100), (300, 250), INK, 4)
+        (part,) = trace_image(image, everything_is_ours, limits=limits)
+        assert part.material == material
+
+
+def test_green_inside_a_pink_rim_is_brick_in_a_crowded_city():
+    image = np.full((500, 500, 3), PAPER, np.uint8)
+    cv2.rectangle(image, (100, 100), (400, 400), PINK, -1)
+    cv2.rectangle(image, (140, 140), (360, 360), PALE_GREEN, -1)
+    cv2.rectangle(image, (100, 100), (400, 400), INK, 4)
+    for crowded, material in ((True, Material.BRICK), (False, Material.SPECIAL)):
+        (part,) = trace_image(image, everything_is_ours, join_unwalled=True, crowded=crowded)
+        assert part.material == material

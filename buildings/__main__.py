@@ -9,10 +9,11 @@ from .assemble import assemble_city
 from .city import City
 from .export import export_city
 from .figures import find_city_figures
+from .mansards import read_mansards, train_mansard_reader
 from .measure import measure_city
 from .notes import collect_notes, crop_buildings
 from .plan import plan_city
-from .reader import read_city, test_training, train_readers
+from .reader import read_city, test_training, train_readers, train_upright_readers
 from .review import draw_view, list_missed, make_review_sheets, save_answers
 from .trace import trace_city
 
@@ -22,8 +23,9 @@ STEPS: dict[str, tuple[Callable[[City], None], str]] = {
     "measure": (measure_city, "3. check how much of each outline is inked"),
     "figures": (find_city_figures, "4. cut out the ink that might be a story number"),
     "read": (read_city, "5. read the story numbers"),
-    "assemble": (assemble_city, "6. combine outlines, numbers and corrections"),
-    "export": (export_city, "7. write the GeoJSON, totals and web data"),
+    "mansards": (read_mansards, "6. find the marks for French roofs"),
+    "assemble": (assemble_city, "7. combine outlines, numbers and corrections"),
+    "export": (export_city, "8. write the GeoJSON, totals and web data"),
 }
 OTHER_COMMANDS: dict[str, tuple[Callable[[City], None], str]] = {
     "crop-notes": (crop_buildings, "cut out large buildings, to search for written heights"),
@@ -31,11 +33,21 @@ OTHER_COMMANDS: dict[str, tuple[Callable[[City], None], str]] = {
     "missed": (list_missed, "list areas of building color that nothing covers"),
 }
 TRAINING_COMMANDS: dict[str, tuple[Callable[[], None], str]] = {
-    "train": (train_readers, "train the number reader that every city shares"),
+    "train": (train_readers, "train the number reader that most cities share"),
+    "train-upright": (
+        train_upright_readers,
+        "train the one for cities that know how their sheets were turned",
+    ),
+    "train-mansards": (train_mansard_reader, "train the network that finds French roofs"),
     "test-training": (test_training, "train on part of the labels and test on the rest"),
 }
 # The file or folder each step leaves behind. `build` skips the steps that are already done.
-FINISHED_FILES = {"plan": "plan.pkl", "measure": "appearance.pkl", "read": "readings.npz"}
+FINISHED_FILES = {
+    "plan": "plan",
+    "measure": "appearance.pkl",
+    "read": "readings.npz",
+    "mansards": "mansards.pkl",
+}
 
 
 def build(city: City) -> None:
@@ -61,7 +73,7 @@ def _parse_arguments() -> argparse.Namespace:
         )
         return command
 
-    add("build", "run steps 1 to 7, skipping any that are done")
+    add("build", "run steps 1 to 8, skipping any that are done")
     for name, (_, summary) in (STEPS | OTHER_COMMANDS).items():
         add(name, summary)
     for name, (_, summary) in TRAINING_COMMANDS.items():

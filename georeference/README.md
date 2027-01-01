@@ -39,7 +39,7 @@ Run commands from the repository root as `python -m georeference COMMAND atlases
 | `find` | Estimates where each sheet belongs and writes `generated/rough.json`. Keeps previously found sheets unless listed in `not_searched` or passed explicitly (`find atlases/somerville/map 20 105b`). | ~5 min |
 | `fit` | Matches buildings, parcels, and overlapping sheet ink, then fits and gently bends all sheets together. Writes `generated/placements.json` and `generated/matches.csv`. | ~5 min |
 | `check` | Evaluates accuracy using held-out buildings and parcel-free lot lines, and flags sheets that may have slid. | 5–15 min |
-| `join` | Evens out page lighting, routes seams along streets, writes `work/map.tif` (5 cm/px COG), and exports `generated/sheets.geojson`, with the outline and turn of each sheet. With `--keep`, later runs only redraw what changed. | ~6 min |
+| `join` | Evens out page lighting, routes seams along streets, writes `work/map.tif` (5 cm/px COG), and exports `generated/sheets.geojson`, with the outline, turn and scale of each sheet. With `--keep`, later runs only redraw what changed. | ~6 min |
 | `view` | Starts a local server and opens the joined map in the browser with sheet boundaries, modern buildings, and parcels overlaid. | Instant |
 
 ### Inspection and Debugging

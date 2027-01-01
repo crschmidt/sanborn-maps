@@ -13,10 +13,10 @@ from .buildings import BuildingPart, Source, load_buildings
 from .city import City, save_json_rows
 from .export import SURE
 from .materials import Material
-from .plan import SHRINK, Plan
+from .plan import SHRINK, Plan, chunk_at, load_plans, region_of
 from .shapes import ring_points
 from .sheets import contact_sheet, crop_around, crop_of_part, save_image, square_around
-from .stories import Stories
+from .stories import parse_label
 
 PARTS_PER_SHEET = 150
 SHEET_COLUMNS = 15
@@ -58,13 +58,15 @@ def make_review_sheets(city: City, min_area_m2: float) -> None:
 
 
 def save_answers(city: City, sheet: int, answers: list[str]) -> None:
-    """Save readings such as "12=2.5B" for a sheet, or "12=none" if there is no number."""
+    """Save readings such as "12=2.5B" or "12=1=3". "12=none" says that there is no number."""
     points = json.loads((city.work / "review" / f"{sheet}.json").read_text())
     readings = city.read_data("stories_by_eye.json", [])
     for answer in answers:
         crop, _, text = answer.partition("=")
         x, y = points[int(crop)]
-        stories = None if text == "none" else str(Stories.parse(text))
+        stories = None if text == "none" else text
+        if stories:
+            parse_label(stories)  # stops here if it isn't a story number
         # Drop any older reading of the same spot.
         readings = [reading for reading in readings if (reading["x"], reading["y"]) != (x, y)]
         readings.append({"x": x, "y": y, "stories": stories})
@@ -92,23 +94,29 @@ def draw_view(city: City, x_m: float, y_m: float, width_m: float) -> None:
 
 def list_missed(city: City) -> None:
     """List the largest areas of building color that no finished part covers."""
-    colored = np.asarray(Plan.load(city).patches) > 0
-    covered = np.zeros(colored.shape, np.uint8)
-    for part in load_buildings(city):
-        outer_ring = (ring_points(part.outline)[0] / SHRINK).astype(np.int32)
-        cv2.fillPoly(covered, [outer_ring], 1)
-    near_covered = cv2.dilate(covered, np.ones((5, 5), np.uint8)) > 0
-    missed = ndi.binary_opening(colored & ~near_covered, np.ones((3, 3)))
-
-    labels, count = ndi.label(missed)
+    outer_rings = [ring_points(part.outline)[0] for part in load_buildings(city)]
+    missed = [found for plan in load_plans(city) for found in _missed_in_region(plan, outer_rings)]
     pixel_m = SHRINK * city.pixel_m
-    area_m2 = np.bincount(labels.ravel(), minlength=count + 1) * pixel_m**2
-    area_m2[0] = 0
-    places = ndi.find_objects(labels)
     print("  x (m)   y (m)  area (m2)")
-    for area in np.argsort(-area_m2)[:40]:
-        if area_m2[area] > MIN_MISSED_M2:
-            rows, columns = places[area - 1]
-            x = (columns.start + columns.stop) / 2 * pixel_m
-            y = (rows.start + rows.stop) / 2 * pixel_m
-            print(f"{x:7.0f} {y:7.0f} {area_m2[area]:10.0f}")
+    for area, x, y in sorted(missed, reverse=True)[:40]:
+        if area * pixel_m**2 > MIN_MISSED_M2:
+            print(f"{x * city.pixel_m:7.0f} {y * city.pixel_m:7.0f} {area * pixel_m**2:10.0f}")
+
+
+def _missed_in_region(plan: Plan, outer_rings: list[np.ndarray]) -> list[tuple[int, float, float]]:
+    """Each missed area whose middle is in the plan's region: its size in pixels of the small copy,
+    and where its middle is, in map pixels."""
+    colored = np.asarray(plan.patches) > 0
+    covered = np.zeros(colored.shape, np.uint8)
+    for ring in outer_rings:
+        cv2.fillPoly(covered, [((ring - plan.corner) / SHRINK).astype(np.int32)], 1)
+    near_covered = cv2.dilate(covered, np.ones((5, 5), np.uint8)) > 0
+    labels, count = ndi.label(ndi.binary_opening(colored & ~near_covered, np.ones((3, 3))))
+    area = np.bincount(labels.ravel(), minlength=count + 1)
+    found = []
+    for number, (rows, columns) in enumerate(ndi.find_objects(labels), start=1):
+        x = plan.corner[0] + (columns.start + columns.stop) / 2 * SHRINK
+        y = plan.corner[1] + (rows.start + rows.stop) / 2 * SHRINK
+        if region_of(chunk_at(int(x), int(y))) == plan.region:
+            found.append((int(area[number]), x, y))
+    return found

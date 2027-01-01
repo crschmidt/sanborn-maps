@@ -40,6 +40,7 @@ test("describes stories in words", () => {
   assert.equal(describeStories("1"), "1 story");
   assert.equal(describeStories("1.5"), "1½ stories");
   assert.equal(describeStories("2.5B"), "2½ stories and basement");
+  assert.equal(describeStories("1=3"), "1 story, as tall as 3");
 });
 
 test("describes a part and a spire", () => {

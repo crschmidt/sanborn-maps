@@ -1,0 +1,85 @@
+{
+ "width": 15461.0,
+ "height": 15767.0,
+ "map": "../../map/work/map.tif",
+ "partsMegabytes": 4.6,
+ "parts": 61816,
+ "guessed": 9900,
+ "noted": 36,
+ "totals": [
+  {
+   "name": "Brick",
+   "parts": 24324,
+   "ground": 22819097,
+   "floor": 75978901,
+   "material": "brick"
+  },
+  {
+   "name": "Wood frame",
+   "parts": 35398,
+   "ground": 22552459,
+   "floor": 45678333,
+   "material": "wood"
+  },
+  {
+   "name": "Fireproof (tan on the map)",
+   "parts": 880,
+   "ground": 731347,
+   "floor": 2174325,
+   "material": "fireproof"
+  },
+  {
+   "name": "Special (green on the map)",
+   "parts": 756,
+   "ground": 422047,
+   "floor": 815172,
+   "material": "special"
+  },
+  {
+   "name": "Stone",
+   "parts": 458,
+   "ground": 328969,
+   "floor": 666856,
+   "material": "stone"
+  },
+  {
+   "name": "Total",
+   "parts": 61816,
+   "ground": 46853918,
+   "floor": 125313587,
+   "material": null
+  }
+ ],
+ "places": [
+  {
+   "name": "Downtown (State Street)",
+   "x": 10442,
+   "y": 4151,
+   "width": 320
+  },
+  {
+   "name": "Leather District",
+   "x": 10257,
+   "y": 5018,
+   "width": 320
+  },
+  {
+   "name": "North End",
+   "x": 10521,
+   "y": 3551,
+   "width": 320
+  },
+  {
+   "name": "Fort Point Channel",
+   "x": 10941,
+   "y": 4993,
+   "width": 400
+  },
+  {
+   "name": "South Boston (Broadway)",
+   "x": 11072,
+   "y": 6458,
+   "width": 360
+  }
+ ]
+}

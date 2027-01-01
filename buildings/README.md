@@ -10,7 +10,7 @@ From the repository root:
 python -m buildings build atlases/cambridge/buildings
 ```
 
-`build` downloads the GeoTIFF if configured with a URL (or reads the local `work/map.tif` produced by `georeference`) and runs steps 1 through 7 in order, skipping any step whose output already exists.
+`build` downloads the GeoTIFF if configured with a URL (or reads the local `work/map.tif` produced by `georeference`) and runs steps 1 through 8 in order, skipping any step whose output already exists.
 
 To re-run a single step (for example after editing manual corrections in `data/`), run it by name followed by downstream steps:
 
@@ -27,13 +27,14 @@ Each step corresponds to one module in `buildings/`. Tuning constants are define
 
 | Step | Command | Module | What it does |
 | --- | --- | --- | --- |
-| 1 | `plan` | `plan.py` | Scans a downsampled copy for painted areas and partitions the map into processing windows that never split a building. |
+| 1 | `plan` | `plan.py` | Scans a downsampled copy for painted areas and partitions the map into processing windows that never split a building. Works in 2.4 km regions, so that a whole city fits in memory. |
 | 2 | `trace` | `trace.py` | Traces building parts at full 5 cm resolution using the five geometry modules below (the slowest step). |
 | 3 | `measure` | `measure.py` | Computes what fraction of each polygon's perimeter is inked, distinguishing real buildings from water tint and paper stains. |
 | 4 | `figures` | `figures.py` | Extracts candidate ink clusters inside each building part that may be story numbers. |
-| 5 | `read` | `reader.py` | Runs the shared story-number CNN ([`models/number_reader/`](../models/number_reader/README.md)) on every candidate crop. |
-| 6 | `assemble` | `assemble.py` | Filters stains and window duplicates, merges manual corrections from `data/`, fills missing stories, and estimates heights. |
-| 7 | `export` | `export.py` | Writes `buildings.geojson`, `totals.csv`, and `web/{meta,parts}.json`. |
+| 5 | `read` | `reader.py` | Runs the story-number CNN ([`models/number_reader/`](../models/number_reader/README.md)) on every candidate crop. With `sheet_outlines` set, it first turns each crop to match its original sheet. |
+| 6 | `mansards` | `mansards.py` | Where `sheet_outlines` is set, finds the `∧` that marks a French (mansard) roof, with its own small network ([`models/mansard_reader/`](../models/mansard_reader/README.md)). |
+| 7 | `assemble` | `assemble.py` | Filters stains and window duplicates, merges manual corrections from `data/`, fills missing stories, and estimates heights. |
+| 8 | `export` | `export.py` | Writes `buildings.geojson`, `totals.csv`, and `web/{meta,parts}.json`. |
 
 ### Tracing Sub-Modules
 
@@ -44,6 +45,11 @@ Each step corresponds to one module in `buildings/`. Tuning constants are define
 | `partitions.py` | Detects interior dividing walls and closes small gaps in broken ink lines. |
 | `regions.py` | Splits footprints along interior walls and merges narrow slivers. |
 | `walls.py` | Simplifies pixel boundaries into straight wall segments and crisp corners. |
+| `equals.py` | In a `crowded` city, finds labels such as `1=3` by their equals sign, for steps 4 and 5. |
+| `kinks.py` | With `remove_kinks` set, takes small notches out of straight walls, for step 7. |
+| `crosses.py` | In a `crowded` city, finds the large X drawn across each stable, so that it isn't taken for walls. |
+| `originals.py` | Looks up how each original sheet was turned and scaled, for steps 2, 4 and 5. |
+| `boxes.py` | In a `crowded` city, joins elevators, skylights and other small boxes to the building around them. |
 
 ## Review, Correction, and Training Commands
 
@@ -52,11 +58,12 @@ Run `python -m buildings COMMAND atlases/<city>/buildings` (or pass `--help` for
 | Command | Purpose |
 | --- | --- |
 | `review` | Generates numbered contact sheets of building parts whose story number is missing or low-confidence (`--min-area`, default 14 m²). |
-| `answer CITY SHEET CROP=VAL ...` | Records manual readings from a review sheet into `data/stories_by_eye.json` (e.g., `answer atlases/cambridge/buildings 0 12=2.5B 13=none`). |
+| `answer CITY SHEET CROP=VAL ...` | Records manual readings from a review sheet into `data/stories_by_eye.json` (e.g., `answer atlases/cambridge/buildings 0 12=2.5B 13=1=3 14=none`). |
 | `view CITY X Y WIDTH` | Renders traced outlines over a square patch of the map (meters from top-left corner). |
 | `missed` | Lists contiguous areas of building color not covered by any traced polygon. |
 | `crop-notes`, `collect-notes` | Optional workflow to locate written heights like `30' TO EAVES` or `SPIRE 120'` on large buildings. Between the two commands, run `swift buildings/ocr.swift <notes_dir> > <notes_dir>/text.tsv` (macOS only; not required for `build`). |
-| `train`, `test-training` | Retrain or cross-validate the shared story-number CNN in [`models/number_reader/`](../models/number_reader/README.md) (no city argument needed). |
+| `train-mansards` | Retrain the network that finds French roofs (about 5 minutes, no city argument needed). |
+| `train`, `train-upright`, `test-training` | Retrain the shared story-number CNN, retrain the one for cities with `sheet_outlines`, or cross-validate the shared one. All live in [`models/number_reader/`](../models/number_reader/README.md) (no city argument needed). |
 
 ## Configuration (`config.json`)
 
@@ -85,5 +92,20 @@ Each city's `buildings/config.json` specifies the map source, coordinate origin,
 - **`origin_x`, `origin_y`, `pixel_m`, `crs`:** Must match the top-left corner and pixel size of `map.tif` (`check_corner()` verifies this before exporting).
 - **`colors` *(optional)*:** Overrides fields of `ColorLimits` in `colors.py` when an atlas's ink or washes are paler/darker than Cambridge's.
 - **`join_unwalled_parts` *(optional)*:** When `true`, merges adjacent colors that have no inked dividing wall between them (useful for brick-veneer buildings drawn as a yellow interior with a pink rim, as in Eau Claire).
+- **`min_stone_ink` *(optional)*:** Drops blue areas with less of their outline inked than this share, from 0 to 1. Set it where the water along the shore gets traced as stone buildings. Boston uses 0.59.
+- **`remove_kinks` *(optional)*:** When `true`, step 7 takes small notches out of walls that are otherwise straight. They come from letters and lines that touch the wall. Bays, porches and steps in a wall stay.
+- **`crowded` *(optional)*:** Set to `true` for a large city with busy downtown blocks, such as Boston. It changes these things:
+  - Boxes under 14 m² (elevators, skylights, vaults) join the building around them.
+  - Green inside a pink rim is one brick building.
+  - Walls are looked for a little farther from where the color changes. This matters with `join_unwalled_parts`.
+  - Long straight walls are followed through spots where their ink is pale, and the X across a stable is ignored.
+  - Numbers that touch a wall, run into other lettering or are crossed by a line are cut out whole.
+  - Where a part has no number, it is searched again for one in paler ink.
+  - Small red circles are fire alarm boxes, and are left out.
+  - Narrow wooden strips without a number are porches, with one story.
+  - Labels such as `1=3` are read, where `sheet_outlines` is set too. It means one story that is as tall as three, so the height comes from the 3.
+  - A clear `4B` or `2½` wins over plain digits, which are often floor names in a note.
+- **`sheet_outlines` *(optional)*:** The `sheets.geojson` that `georeference join` writes. Lettering is nearly upright on its original sheet, so knowing each sheet's turn makes numbers easier to read. This uses the networks in `models/number_reader/upright/`, which also know 6B to 8B. Some sheets are drawn at half the usual scale, which makes their lettering and dashes twice as large on the map. With each sheet's `scale`, those are shrunk to the usual size before they are read. Outlines written before `join` saved each sheet's `turn` and `scale` need a new `join`.
+- **`area_m` *(optional)*:** `[left, top, width, height]` in meters from the map's top-left corner. Only this part is traced. Positions stay those of the whole map, so corrections stay valid if the area grows. To change the area, delete `work/`.
 
 See [`atlases/README.md`](../atlases/README.md) for the `buildings.geojson` schema, height assumptions, and `data/` hand-correction file formats.

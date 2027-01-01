@@ -21,17 +21,46 @@ class Source(StrEnum):
     GUESS = "guess"  # no number found
 
 
+@dataclass(frozen=True)
+class Mansard:
+    """A French roof, as the map marks it: ∧ for wood and △ for iron, with a 2 if it is higher."""
+
+    frame: str  # "wood" or "iron"
+    stories: int = 1  # inside the roof, 1 or 2
+
+    def __str__(self) -> str:
+        """Such as "wood" or "iron 2"."""
+        return self.frame if self.stories == 1 else f"{self.frame} {self.stories}"
+
+    @classmethod
+    def parse(cls, text: str) -> Mansard:
+        frame, _, stories = text.partition(" ")
+        if frame not in ("wood", "iron") or stories not in ("", "2"):
+            raise ValueError(f"{text!r} is not a French roof such as wood or iron 2")
+        return cls(frame, int(stories or 1))
+
+
 @dataclass
 class BuildingPart:
     material: Material
     outline: Polygon  # in map pixels
     traced_as: tuple[int, int]  # its chunk, and its place in that chunk's list
     stories: Stories | None = None
+    as_tall_as: Stories | None = None  # from a label such as 1=3, which has height but few floors
     source: Source = Source.GUESS
     confidence: float = 0.0  # the network's score for the story number, or 1 if read by eye
     group: int = 0  # parts that share walls have the same group
     height_m: float = 0.0  # ground to the top of the walls
     spire_m: float = 0.0  # ground to the tip of the spire, or 0 if there isn't one
+    mansard: Mansard | None = None  # the French roof, if the map marks one
+
+    @property
+    def label(self) -> str:
+        """The number of stories as the map writes it, such as "3B" or "1=3"."""
+        return f"{self.stories}={self.as_tall_as}" if self.as_tall_as else str(self.stories)
+
+    def estimate_height(self) -> float:
+        return (self.as_tall_as or self.stories).height_m(self.material)
 
 
 def load_buildings(city: City) -> list[BuildingPart]:

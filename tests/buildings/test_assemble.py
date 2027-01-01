@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from shapely.geometry import Polygon, box
+from shapely.geometry import Point, Polygon, box
 
 from buildings import assemble
 from buildings.assemble import PartFinder
@@ -131,3 +131,17 @@ def test_written_heights_win_over_story_counts(city):
     assert parts[1].height_m == Stories(2).height_m(Material.WOOD)
     assert parts[1].stories == Stories(1)
     assert {part.source for part in parts} == {Source.MAP_NOTE}
+
+
+def test_fire_alarm_boxes_are_left_out_and_their_holes_closed(city):
+    circle = Point(200, 200).buffer(42)
+    store = make_part(box(0, 0, 400, 400).difference(circle), material=Material.BRICK)
+    halves = [
+        make_part(circle.intersection(side), material=Material.BRICK)
+        for side in (box(0, 0, 210, 400), box(210, 0, 400, 400))
+    ]
+    shed = make_part(box(500, 0, 580, 80), material=Material.BRICK)
+    gas_holder = make_part(Point(800, 200).buffer(90), material=Material.BRICK)
+    kept = assemble._without_alarm_boxes(city, [store, *halves, shed, gas_holder])
+    assert kept == [store, shed, gas_holder]
+    assert store.outline.area == 400 * 400

@@ -1,4 +1,4 @@
-"""Step 6: combine the outlines, the story numbers and the corrections into finished buildings.
+"""Step 7: combine the outlines, the story numbers and the corrections into finished buildings.
 
 Corrections made by hand are tied to a point on the map, not to a part's number. They stay right
 when a change to the tracing numbers the parts differently.
@@ -13,13 +13,16 @@ import numpy as np
 import shapely
 from shapely.geometry import Point, Polygon
 
-from .buildings import BuildingPart, Source, save_buildings
+from .buildings import BuildingPart, Mansard, Source, save_buildings
 from .city import City
+from .kinks import remove_kinks
+from .mansards import load_mansard_marks
 from .materials import Material
 from .measure import load_appearances
-from .reader import CLASSES, Readings
+from .originals import find_zooms
+from .reader import Readings, load_equals, model_for
 from .shapes import DisjointSets, largest_polygon
-from .stories import METERS_PER_FOOT, ONE_STORY, Stories
+from .stories import METERS_PER_FOOT, ONE_STORY, Stories, parse_label
 from .trace import load_traced_parts, traced_chunks
 
 # Areas are in square pixels unless the name says otherwise. 400 of them make a square meter.
@@ -34,11 +37,17 @@ STONE_GAP_PX = 14  # blue ink is mottled: close gaps in it up to twice this wide
 MIN_STONE_COURTYARD_AREA = 8000
 MIN_COURTYARD_AREA = 2400
 
+ALARM_BOX_RADIUS_M = (1.5, 2.8)  # as drawn on the map, on a sheet of the usual scale
+MIN_ALARM_BOX_ROUNDNESS = 0.73  # share of the smallest circle around it. A square has 0.64
+
 MIN_NUMBER_SCORE = 0.35  # the least chance of being any number at all for a cluster to count
 MIN_SECOND_SCORE = 0.6
+MIN_BASEMENT_SCORE = 0.5
+MIN_HALF_STORY_SCORE = 0.7
 
 MIN_SHARED_WALL_PX = 12
 MIN_NUMBERED_AREA_M2 = 14  # parts smaller than this are taken to have one story
+MAX_PORCH_WIDTH_M = 3.2
 
 STAIN_TRIM_PX = 40
 SPIRE_WALL_SHARE = 0.45  # how far up a spire starts, where the map gives only its full height
@@ -92,10 +101,55 @@ def _without_stains(city: City, parts: list[BuildingPart]) -> list[BuildingPart]
 
     def is_building(part: BuildingPart) -> bool:
         look = appearances[part.traced_as]
-        too_pale = part.material == Material.STONE and look.red > city.colors.max_stone_red
-        return look.inked_share >= MIN_INKED_SHARE and not too_pale
+        if part.material != Material.STONE:
+            return look.inked_share >= MIN_INKED_SHARE
+        pale = look.red > city.colors.max_stone_red
+        return look.inked_share >= max(MIN_INKED_SHARE, city.min_stone_ink) and not pale
 
     return [part for part in parts if is_building(part)]
+
+
+def _without_alarm_boxes(city: City, parts: list[BuildingPart]) -> list[BuildingPart]:
+    """Drop the red circles that mark fire alarm boxes, and close the holes they leave."""
+    outlines = _outlines(parts)
+    zooms = find_zooms(city, shapely.get_coordinates(shapely.centroid(outlines)))
+    low, high = ALARM_BOX_RADIUS_M
+    largest = np.pi * (high * zooms / city.pixel_m) ** 2
+    is_brick = np.array([part.material == Material.BRICK for part in parts])
+    small = np.flatnonzero(is_brick & (shapely.area(outlines) < largest))
+    # A line through the number can split a circle, so look at touching pairs as well. Large
+    # chimneys are circles too, but cut into more pieces.
+    joined = shapely.get_parts(shapely.union_all(shapely.buffer(outlines[small], 2)))
+    whole, _ = shapely.STRtree(outlines[small]).query(joined, "contains")
+    pairs = joined[np.bincount(whole, minlength=len(joined)) == 2]
+    shapes = np.r_[outlines[small], shapely.buffer(pairs, -2)]
+    radius = shapely.minimum_bounding_radius(shapes)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        roundness = shapely.area(shapes) / (np.pi * radius**2)
+    radius_m = radius * city.pixel_m
+    radius_m /= find_zooms(city, shapely.get_coordinates(shapely.centroid(shapes)))
+    alarm_boxes = shapes[
+        (radius_m > low) & (radius_m < high) & (roundness > MIN_ALARM_BOX_ROUNDNESS)
+    ]
+
+    dropped = set()
+    tree = shapely.STRtree(outlines)
+    for alarm_box in alarm_boxes:
+        around = alarm_box.buffer(3)
+        for index in tree.query(around).tolist():
+            whole = parts[index].outline
+            if around.covers(whole):
+                dropped.add(index)
+            else:
+                holes = [ring for ring in whole.interiors if not _fits_around(ring, alarm_box)]
+                parts[index].outline = Polygon(whole.exterior, holes)
+    return [part for index, part in enumerate(parts) if index not in dropped]
+
+
+def _fits_around(ring, shape: Polygon) -> bool:
+    """Whether a hole is there for this shape, and isn't a courtyard that it stands in."""
+    hole = Polygon(ring)
+    return hole.contains(shape.centroid) and hole.area < 1.5 * shape.area
 
 
 def _without_duplicates(parts: list[BuildingPart]) -> list[BuildingPart]:
@@ -155,6 +209,7 @@ def _fill_letter_holes(parts: list[BuildingPart]) -> None:
 def _apply_readings(city: City, parts: list[BuildingPart]) -> None:
     """Give each part the most convincing number the network found in it."""
     readings = Readings.load(city)
+    classes = model_for(city).classes
     part_at = {part.traced_as: part for part in parts}
     number_scores = readings.scores[:, 1:]  # the first class is "not a number"
     best = number_scores.argmax(axis=1)
@@ -164,10 +219,12 @@ def _apply_readings(city: City, parts: list[BuildingPart]) -> None:
         part = part_at.get((int(readings.chunk[cluster]), int(readings.part[cluster])))
         if part is not None:
             score = float(number_scores[cluster, best[cluster]])
-            found[part.traced_as].append((score, CLASSES[best[cluster] + 1]))
+            found[part.traced_as].append((score, classes[best[cluster] + 1]))
 
     for traced_as, numbers in found.items():
         numbers.sort(reverse=True)
+        if city.crowded:
+            numbers = _most_telling(numbers)
         confidence, number = numbers[0]
         if number == "1":
             # Roof lines and wall ticks look like a 1, so any other clear number beats it.
@@ -178,17 +235,48 @@ def _apply_readings(city: City, parts: list[BuildingPart]) -> None:
         part.confidence = confidence
         part.source = Source.NETWORK
 
+    for label in sorted(load_equals(city), key=lambda label: label.score):
+        part = part_at.get((label.chunk, label.part))
+        if part is not None:
+            part.stories, part.as_tall_as = label.stories, label.as_tall_as
+            part.confidence, part.source = label.score, Source.NETWORK
+
+
+def _most_telling(numbers: list[tuple[float, str]]) -> list[tuple[float, str]]:
+    """Among clear numbers, prefer a basement or a half story.
+
+    Notes such as "offices 2nd to 5th" put plain digits inside a building. Hardly anything but a
+    story number looks like 4B or 2½.
+    """
+    for mark, least in (("B", MIN_BASEMENT_SCORE), (".5", MIN_HALF_STORY_SCORE)):
+        telling = [(score, number) for score, number in numbers if mark in number and score > least]
+        if telling:
+            return telling
+    return numbers
+
 
 def _apply_readings_by_eye(city: City, parts: list[BuildingPart], finder: PartFinder) -> None:
     """These win over the network. A reading of `null` means that there is no number."""
     for reading in city.read_data("stories_by_eye.json", []):
         for index in finder.at(reading["x"], reading["y"]):
             part = parts[index]
+            part.as_tall_as = None
             if reading["stories"] is None:
                 part.stories, part.confidence, part.source = None, 0.0, Source.GUESS
             else:
-                part.stories = Stories.parse(reading["stories"])
+                part.stories, part.as_tall_as = parse_label(reading["stories"])
                 part.confidence, part.source = 1.0, Source.EYE
+
+
+def _apply_mansards(city: City, parts: list[BuildingPart], finder: PartFinder) -> None:
+    """Note the French roofs. This doesn't change any height."""
+    for mark in load_mansard_marks(city):
+        for index in finder.at(*mark.center):
+            parts[index].mansard = mark.mansard
+    for reading in city.read_data("mansards_by_eye.json", []):
+        for index in finder.at(reading["x"], reading["y"]):
+            roof = reading["mansard"]
+            parts[index].mansard = Mansard.parse(roof) if roof else None
 
 
 def _group_and_find_neighbors(parts: list[BuildingPart]) -> dict[int, list[tuple[float, int]]]:
@@ -211,17 +299,24 @@ def _group_and_find_neighbors(parts: list[BuildingPart]) -> dict[int, list[tuple
     return neighbors
 
 
+def _is_porch(city: City, part: BuildingPart) -> bool:
+    """Whether a part is a narrow wooden strip. The map rarely numbers porches, which are low."""
+    inner = part.outline.buffer(-MAX_PORCH_WIDTH_M / 2 / city.pixel_m)
+    return part.material == Material.WOOD and inner.is_empty
+
+
 def _guess_missing_stories(
     city: City, parts: list[BuildingPart], neighbors: dict[int, list[tuple[float, int]]]
 ) -> None:
-    """Small parts get one story. Others copy the neighbor they share the most wall with."""
+    """Small parts and porches get one story. Others copy the neighbor that shares most wall."""
     unread = [index for index, part in enumerate(parts) if part.stories is None]
     for _ in range(3):  # a guess can be passed on to the next part along
         for index in unread:
             part = parts[index]
             if part.stories is not None:
                 continue
-            if city.square_meters(part.outline.area) < MIN_NUMBERED_AREA_M2:
+            is_small = city.square_meters(part.outline.area) < MIN_NUMBERED_AREA_M2
+            if is_small or (city.crowded and _is_porch(city, part)):
                 part.stories = ONE_STORY
                 continue
             alike = [
@@ -316,6 +411,7 @@ def _add_towers(city: City, parts: list[BuildingPart], finder: PartFinder) -> se
                 confidence=1.0,
                 height_m=_feet(tower["wall_ft"]),
                 spire_m=_feet(tower.get("spire_ft", 0)),
+                mansard=None,
             )
         )
     return covered
@@ -328,19 +424,29 @@ def assemble_city(city: City) -> None:
     before = len(parts)
     parts = _without_duplicates(parts)
     print(f"dropped {before - len(parts)} duplicates")
+    if city.crowded:
+        before = len(parts)
+        parts = _without_alarm_boxes(city, parts)
+        print(f"dropped {before - len(parts)} fire alarm boxes")
     _mend_stone(parts)
     _fill_letter_holes(parts)
     parts = [part for part in parts if part.outline.area >= MIN_PART_AREA]
+    if city.remove_kinks:
+        outlines, count = remove_kinks([part.outline for part in parts])
+        for part, outline in zip(parts, outlines):
+            part.outline = outline
+        print(f"took {count} small kinks out of walls")
 
     finder = PartFinder(parts)
     _apply_readings(city, parts)
     _apply_readings_by_eye(city, parts, finder)
+    _apply_mansards(city, parts, finder)
     neighbors = _group_and_find_neighbors(parts)
     _guess_missing_stories(city, parts, neighbors)
 
     remove = _apply_fixes(city, parts, finder)
     for part in parts:
-        part.height_m = part.stories.height_m(part.material)
+        part.height_m = part.estimate_height()
     _apply_height_notes(city, parts, finder)
     remove |= _add_towers(city, parts, finder)
     parts = [part for index, part in enumerate(parts) if index not in remove]
@@ -348,4 +454,5 @@ def assemble_city(city: City) -> None:
     save_buildings(city, parts)
     sources = Counter(part.source for part in parts)
     print(f"{len(parts)} building parts in {len({part.group for part in parts})} groups")
+    print(f"{sum(part.mansard is not None for part in parts)} parts with a French roof")
     print("heights:", ", ".join(f"{count} {source}" for source, count in sources.most_common()))

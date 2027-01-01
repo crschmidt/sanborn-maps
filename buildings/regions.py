@@ -20,6 +20,8 @@ MIN_PART_AREA = 900
 MIN_PART_RADIUS = 9
 STRIP_RADIUS = 22  # a long part narrower than this each side of its middle may be a sliver
 STRIP_STRETCH = 10  # how many times its radius squared a strip's area must be
+WALL_REACH = 5  # a border's wall is looked for in a strip this wide
+CROWDED_WALL_REACH = 13  # where colors are printed a little off their ink lines
 MIN_WALL_SHARE = 0.35  # a border with less ink than this is not a wall
 MIN_TRIANGLE_FILL = 0.8  # share of its smallest surrounding triangle that a triangle fills
 
@@ -27,7 +29,11 @@ Border = tuple[np.ndarray, np.ndarray]  # rows and columns of the pixels on one 
 
 
 def split_into_parts(
-    buildings: np.ndarray, material: np.ndarray, walls: np.ndarray, join_unwalled: bool = False
+    buildings: np.ndarray,
+    material: np.ndarray,
+    walls: np.ndarray,
+    join_unwalled: bool = False,
+    wall_reach: int = WALL_REACH,
 ) -> np.ndarray:
     """An image with a number for each building part, and 0 outside the buildings.
 
@@ -35,7 +41,7 @@ def split_into_parts(
     `join_unwalled` is set.
     """
     parts = _grow_from_seeds(buildings, _open_areas(buildings, material, walls))
-    return _merge_parts(parts, walls, join_unwalled)
+    return _merge_parts(parts, walls, join_unwalled, wall_reach)
 
 
 def _open_areas(buildings: np.ndarray, material: np.ndarray, walls: np.ndarray) -> np.ndarray:
@@ -96,7 +102,9 @@ def _find_triangles(parts: np.ndarray, area: np.ndarray) -> set[int]:
     return triangles
 
 
-def _merge_parts(parts: np.ndarray, walls: np.ndarray, join_unwalled: bool) -> np.ndarray:
+def _merge_parts(
+    parts: np.ndarray, walls: np.ndarray, join_unwalled: bool, wall_reach: int
+) -> np.ndarray:
     """Join up pieces that the map doesn't mean as separate parts."""
     count = parts.max() + 1
     area = np.bincount(parts.ravel(), minlength=count)
@@ -107,7 +115,7 @@ def _merge_parts(parts: np.ndarray, walls: np.ndarray, join_unwalled: bool) -> n
     radius = largest_in_each_label(distance_to_edge(away_from_borders), parts, count)
 
     borders = _find_borders(parts)
-    thick_walls = cv2.dilate(walls, square(5))
+    thick_walls = cv2.dilate(walls, square(wall_reach))
     wall_share = {pair: thick_walls[border].mean() for pair, border in borders.items()}
     border_length: dict[int, dict[int, int]] = defaultdict(dict)
     for (one, other), (rows, _) in borders.items():

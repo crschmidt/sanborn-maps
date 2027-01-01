@@ -36,7 +36,7 @@ class Stories:
     @classmethod
     def parse(cls, text: str) -> Stories:
         """Read "2", "2.5" or "2.5B"."""
-        match = re.fullmatch(r"(\d(?:\.5)?)(B?)", text)
+        match = re.fullmatch(r"(\d\d?(?:\.5)?)(B?)", text)
         if not match:
             raise ValueError(f"{text!r} is not a story number such as 2, 1.5 or 3B")
         return cls(float(match[1]), match[2] == "B")
@@ -53,6 +53,12 @@ class Stories:
         if self.count > whole_stories:
             height += HALF_STORY_M
         return round(height, 2)
+
+
+def parse_label(text: str) -> tuple[Stories, Stories | None]:
+    """Read "3B", or "1=3", which means one story that is as tall as three."""
+    stories, equals, as_tall_as = text.partition("=")
+    return Stories.parse(stories), Stories.parse(as_tall_as) if equals else None
 
 
 ONE_STORY = Stories(1)

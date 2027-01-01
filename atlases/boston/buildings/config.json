@@ -1,0 +1,59 @@
+{
+  "name": "Boston, Massachusetts, 1895-1900",
+  "map": "../map/work/map.tif",
+  "crs": "EPSG:26986",
+  "origin_x": 226176.5,
+  "origin_y": 905146.5,
+  "pixel_m": 0.05,
+  "area_m": [
+    8900,
+    2900,
+    4120,
+    6950
+  ],
+  "sheet_outlines": "../map/generated/sheets.geojson",
+  "colors": {
+    "min_saturation": 0.11,
+    "min_pink": 20,
+    "min_cool": 9,
+    "max_stone_red": 205,
+    "green_lift": 25,
+    "max_tan_saturation": 0.27
+  },
+  "join_unwalled_parts": true,
+  "crowded": true,
+  "min_stone_ink": 0.59,
+  "remove_kinks": true,
+  "places": [
+    {
+      "name": "Downtown (State Street)",
+      "longitude": -71.0555,
+      "latitude": 42.3586,
+      "width_m": 320
+    },
+    {
+      "name": "Leather District",
+      "longitude": -71.0578,
+      "latitude": 42.3508,
+      "width_m": 320
+    },
+    {
+      "name": "North End",
+      "longitude": -71.0545,
+      "latitude": 42.364,
+      "width_m": 320
+    },
+    {
+      "name": "Fort Point Channel",
+      "longitude": -71.0495,
+      "latitude": 42.351,
+      "width_m": 400
+    },
+    {
+      "name": "South Boston (Broadway)",
+      "longitude": -71.048,
+      "latitude": 42.3378,
+      "width_m": 360
+    }
+  ]
+}

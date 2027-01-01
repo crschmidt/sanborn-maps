@@ -80,6 +80,19 @@ class City:
     # Some atlases show brick veneer as a pink rim inside a yellow building. With this set, colors
     # that meet without an inked line between them are one building part.
     join_unwalled_parts: bool = False
+    # Set this for a large city, whose downtown blocks are full of lettering, and of small boxes
+    # that stand for elevators and skylights. It changes how steps 2, 4 and 7 tell them apart.
+    crowded: bool = False
+    # Some atlases tint the water along the shore the same blue as stone. The tint fades out on one
+    # side, so a blue area with less of its outline inked than this share is water.
+    min_stone_ink: float = 0
+    # Take small kinks out of straight walls. Cities made before this existed leave it off, so that
+    # building them again gives the same outlines.
+    remove_kinks: bool = False
+    # The outlines of the atlas's sheets, as a file name from the city's folder. Lettering is
+    # nearly upright on its own sheet, so knowing each sheet's turn makes it easier to read.
+    sheet_outlines: str | None = None
+    area_m: tuple[float, float, float, float] | None = None  # left, top, width, height to trace
 
     @classmethod
     def load(cls, folder: str | Path) -> City:
@@ -97,6 +110,11 @@ class City:
             places=tuple(config["places"]),
             colors=ColorLimits(**config.get("colors", {})),
             join_unwalled_parts=config.get("join_unwalled_parts", False),
+            crowded=config.get("crowded", False),
+            min_stone_ink=config.get("min_stone_ink", 0),
+            remove_kinks=config.get("remove_kinks", False),
+            sheet_outlines=config.get("sheet_outlines"),
+            area_m=tuple(config["area_m"]) if "area_m" in config else None,
         )
 
     @property
@@ -131,11 +149,26 @@ class City:
             bands = source.read(window=window, boundless=True, fill_value=255)
         return np.moveaxis(bands, 0, 2)
 
-    def read_small_map(self, shrink: int) -> np.ndarray:
-        """The whole map, `shrink` times smaller."""
+    def read_small_map(self, box: Box, shrink: int) -> np.ndarray:
+        """Part of the map, `shrink` times smaller."""
+        window = Window(box.left, box.top, box.width, box.height)
+        shape = (3, box.height // shrink, box.width // shrink)
         with rasterio.open(self.map_path) as source:
-            shape = (3, source.height // shrink, source.width // shrink)
-            return np.moveaxis(source.read(out_shape=shape), 0, 2)
+            return np.moveaxis(source.read(window=window, out_shape=shape), 0, 2)
+
+    def traced_area(self) -> Box:
+        """The part of the map to trace, in pixels. This is all of it unless config.json says."""
+        with rasterio.open(self.map_path) as source:
+            whole = Box(0, 0, source.width, source.height)
+        if self.area_m is None:
+            return whole
+        left, top, width, height = (round(length / self.pixel_m) for length in self.area_m)
+        return Box(
+            max(left, 0),
+            max(top, 0),
+            min(left + width, whole.right),
+            min(top + height, whole.bottom),
+        )
 
     def map_size_m(self) -> tuple[float, float]:
         with rasterio.open(self.map_path) as source:

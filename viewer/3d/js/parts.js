@@ -12,14 +12,22 @@ const CELL_M = 50;
 // Turn one row of parts.json into a part. `export.py` describes the format.
 export function unpackPart(row) {
   const [material, certainty, stories, height, spireHeight, ...rings] = row;
+  const roof = typeof rings[0] === "string" ? rings.shift() : null;
   return {
     material,
     certainty,
-    stories, // as on the map, such as "2.5B"
+    stories, // as on the map, such as "2.5B" or "1=3"
     height: height / 10, // of the walls, in meters
     spireHeight: spireHeight / 10, // 0 if there is no spire
+    mansard: roof && unpackMansard(roof), // null if the roof is flat
     rings: rings.map(unpackRing),
   };
+}
+
+// "wood" is a wooden French roof, and "iron 2" is an iron one that is two stories high.
+function unpackMansard(roof) {
+  const [frame, stories = "1"] = roof.split(" ");
+  return { frame, stories: Number(stories) };
 }
 
 // The file has the first point and then the step to each next one, in tenths of a meter.
@@ -143,12 +151,19 @@ function* cellsIn({ left, top, right, bottom }) {
   }
 }
 
-// "2.5B" becomes "2½ stories and basement".
-export function describeStories(stories) {
+// "2.5B" becomes "2½ stories and basement", and "1=3" becomes "1 story, as tall as 3".
+export function describeStories(label) {
+  const [stories, asTallAs] = label.split("=");
+  if (asTallAs) return `${describeStories(stories)}, as tall as ${asTallAs.replace(".5", "½")}`;
   const count = stories.replace("B", "").replace(".5", "½");
   const unit = count === "1" ? "story" : "stories";
   const basement = stories.endsWith("B") ? " and basement" : "";
   return `${count} ${unit}${basement}`;
+}
+
+function describeMansard({ frame, stories }) {
+  const size = stories === 2 ? ", two stories high" : "";
+  return `French (mansard) roof of ${frame}${size}.`;
 }
 
 export function describePart(part) {
@@ -158,6 +173,7 @@ export function describePart(part) {
     title: part.spireHeight ? "Spire" : describeStories(part.stories),
     details:
       `${MATERIALS[part.material].name}, drawn ${height.toFixed(1)} m (${feet} ft) tall. ` +
+      (part.mansard ? `${describeMansard(part.mansard)} ` : "") +
       CERTAINTIES[part.certainty].description,
   };
 }

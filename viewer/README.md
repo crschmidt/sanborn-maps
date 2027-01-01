@@ -22,6 +22,7 @@ viewer/
         ├── tiles.js       # HTTP Range-request COG tile loader and LRU cache
         ├── parts.js       # Delta-encoded polygon unpacker and spatial index
         ├── buildings.js   # Extruded 3D building and spire mesh builder
+        ├── mansard.js     # Shapes the steep sides of French roofs
         ├── geometry.js    # Polygon triangulation / geometry helpers
         ├── view.js        # Shared pan/zoom state synced between 2D and 3D panes
         ├── address.js     # URL hash serialization for shareable views

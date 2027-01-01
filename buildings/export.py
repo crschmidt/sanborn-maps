@@ -1,4 +1,4 @@
-"""Step 7: write the results for other people to use.
+"""Step 8: write the results for other people to use.
 
 * ``buildings.geojson``: every part, in longitude and latitude
 * ``totals.csv``: square feet by type of construction
@@ -108,13 +108,15 @@ def _write_web_parts(city: City, parts: list[BuildingPart]) -> int:
 
     A row is [material, certainty, stories, wall height, spire height, ring, ring, ...]. Heights
     are in tenths of a meter. Material is a position in the order that `Material` lists them.
+    A part with a French roof has "wood", "iron", "wood 2" or "iron 2" before its first ring.
     """
     rows = []
     for part in parts:
         rings = _compact_rings(part.outline, city.pixel_m)
         if rings:
             heights = [round(part.height_m * 10), round(part.spire_m * 10)]
-            row = [part.material - 1, _certainty(part), str(part.stories), *heights, *rings]
+            roof = [str(part.mansard)] if part.mansard else []
+            row = [part.material - 1, _certainty(part), part.label, *heights, *roof, *rings]
             rows.append(row)
     text = json.dumps(rows, separators=(",", ":"))
     (city.web / "parts.json").write_text(text)
@@ -176,6 +178,8 @@ def _write_geojson(city: City, parts: list[BuildingPart], path) -> None:
             "basement": part.stories.basement,
             "height_m": max(part.height_m, part.spire_m),
             "spire": part.spire_m > 0,
+            "mansard": part.mansard.frame if part.mansard else None,
+            "mansard_stories": part.mansard.stories if part.mansard else 0,
             "ground_sq_ft": round(_square_feet(city, part)),
             "stories_source": part.source,
             "confidence": round(part.confidence, 2),

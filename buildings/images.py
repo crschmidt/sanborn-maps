@@ -62,3 +62,36 @@ def largest_in_each_label(values: np.ndarray, labels: np.ndarray, count: int) ->
     labeled = labels > 0
     np.maximum.at(largest, labels[labeled], values[labeled])
     return largest
+
+
+def draw_long_lines(
+    mask: np.ndarray, min_length: int, width: int, max_drawn_before: float = 1
+) -> np.ndarray:
+    """The long straight lines in a mask, drawn `width` pixels wide on an empty one.
+
+    A thick line is found several times over, and drawing them all widens it. To prevent that,
+    `max_drawn_before` leaves out a line if longer ones already cover more than that share of it.
+    """
+    drawn = np.zeros(mask.shape, np.uint8)
+    lines = cv2.HoughLinesP(
+        as_bytes(mask), 1, np.pi / 360, min_length // 2, minLineLength=min_length, maxLineGap=4
+    )
+    if lines is None:
+        return drawn
+    ends = lines.reshape(-1, 2, 2)
+    lengths = np.hypot(*(ends[:, 1] - ends[:, 0]).T)
+    for line in np.argsort(-lengths):
+        start, end = ends[line].tolist()
+        columns, rows = np.linspace(start, end, int(lengths[line])).round().astype(int).T
+        if drawn[rows, columns].mean() <= max_drawn_before:
+            cv2.line(drawn, start, end, color=1, thickness=width)
+    return drawn
+
+
+def shrink(image: np.ndarray, times: int) -> np.ndarray:
+    """Make an image that many times smaller. An odd last row or column is lost."""
+    if times == 1:
+        return image
+    height, width = (length // times for length in image.shape[:2])
+    whole = image[: height * times, : width * times]
+    return cv2.resize(whole, (width, height), interpolation=cv2.INTER_AREA)

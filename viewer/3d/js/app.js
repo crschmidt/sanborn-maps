@@ -7,6 +7,7 @@ import { formatAddress, parseAddress } from "./address.js";
 import { colorSwatch, fillInFacts, fillInTotals } from "./facts.js";
 import { currentLayout, setUpLayoutButtons, showLayout } from "./layout.js";
 import { MapPane } from "./map-pane.js";
+import { shapeMansards } from "./mansard.js";
 import { ModelPane } from "./model-pane.js";
 import { COLOR_SCHEMES } from "./palette.js";
 import { describePart, loadParts, PartIndex } from "./parts.js";
@@ -106,7 +107,9 @@ async function loadBuildings() {
     const total = meta.partsMegabytes;
     progress.textContent = `Loading buildings… ${megabytes.toFixed(1)} of ${total} MB`;
   });
-  mapPane.index = new PartIndex(parts);
+  const index = new PartIndex(parts);
+  mapPane.index = index;
+  shapeMansards(parts, index);
   await modelPane.build(parts, (share) => {
     progress.textContent = `Building the city… ${Math.round(share * 100)}%`;
   });

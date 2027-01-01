@@ -48,13 +48,20 @@ export function buildGeometry(parts) {
 
 function addPart(triangles, part) {
   const [outer, ...courtyards] = part.rings.map(toPoints);
+  const mansardTop = part.mansard?.top ? toPoints(part.mansard.top) : null;
   // Walls face the right way if the outer ring and the courtyards run in opposite directions.
-  if (THREE.ShapeUtils.area(outer) > 0) outer.reverse();
+  if (THREE.ShapeUtils.area(outer) > 0) {
+    outer.reverse();
+    mansardTop?.reverse();
+  }
   for (const courtyard of courtyards) {
     if (THREE.ShapeUtils.area(courtyard) < 0) courtyard.reverse();
   }
-  addRoof(triangles, outer, courtyards, part.height);
-  for (const ring of [outer, ...courtyards]) addWalls(triangles, ring, part.height);
+  // A copy, because three.js drops the last point of a ring if it is the same as the first.
+  addRoof(triangles, [...(mansardTop ?? outer)], courtyards, part.height);
+  addWalls(triangles, outer, mansardTop ? part.mansard.base : part.height);
+  for (const courtyard of courtyards) addWalls(triangles, courtyard, part.height);
+  if (mansardTop) addSlopes(triangles, outer, mansardTop, part.mansard.base, part.height);
   if (part.spireHeight) addSpire(triangles, outer, part.height, part.spireHeight);
 }
 
@@ -91,6 +98,25 @@ function addWalls(triangles, ring, height) {
   });
 }
 
+// The steep sides of a French roof, from the top of the walls to the smaller flat top.
+function addSlopes(triangles, outer, top, base, height) {
+  outer.forEach((start, i) => {
+    const next = (i + 1) % outer.length;
+    const startLow = new THREE.Vector3(start.x, base, start.y);
+    const endLow = new THREE.Vector3(outer[next].x, base, outer[next].y);
+    const startHigh = new THREE.Vector3(top[i].x, height, top[i].y);
+    const endHigh = new THREE.Vector3(top[next].x, height, top[next].y);
+    addFacing(triangles, startLow, endLow, endHigh);
+    addFacing(triangles, startLow, endHigh, startHigh);
+  });
+}
+
+// One triangle, facing the side from which its corners run counterclockwise.
+function addFacing(triangles, a, b, c) {
+  const normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+  triangles.add([a.toArray(), b.toArray(), c.toArray()], normal.toArray());
+}
+
 // A pyramid from the top of the walls to a point above their middle.
 function addSpire(triangles, ring, height, spireHeight) {
   const middle = new THREE.Vector2();
@@ -109,18 +135,28 @@ function addSpire(triangles, ring, height, spireHeight) {
 export function buildEdges(parts) {
   const positions = [];
   for (const part of parts) {
-    const top = part.height + EDGE_LIFT_M;
-    for (const ring of part.rings) {
-      let previous = ring.length - 2;
+    part.rings.forEach((ring, number) => {
+      const mansard = number === 0 && part.mansard?.top ? part.mansard : null;
+      const top = mansard?.top ?? ring;
+      const wallHeight = mansard?.base ?? part.height;
+      addOutline(positions, top, part.height + EDGE_LIFT_M);
+      if (mansard) addOutline(positions, ring, wallHeight + EDGE_LIFT_M);
       for (let i = 0; i < ring.length; i += 2) {
         const [x, y] = [ring[i], ring[i + 1]];
-        positions.push(ring[previous], top, ring[previous + 1], x, top, y);
-        positions.push(x, 0, y, x, part.height, y);
-        previous = i;
+        positions.push(x, 0, y, x, wallHeight, y);
+        if (mansard) positions.push(x, wallHeight, y, top[i], part.height, top[i + 1]);
       }
-    }
+    });
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   return geometry;
+}
+
+function addOutline(positions, ring, height) {
+  let previous = ring.length - 2;
+  for (let i = 0; i < ring.length; i += 2) {
+    positions.push(ring[previous], height, ring[previous + 1], ring[i], height, ring[i + 1]);
+    previous = i;
+  }
 }

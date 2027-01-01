@@ -60,9 +60,9 @@ def join_atlas(atlas: Atlas, keep: bool = False) -> None:
     sources, areas, grid, _ = mosaic
     del mosaic
     corner = from_origin(grid.west, grid.north, grid.pixel, grid.pixel)
-    turns = {name: source.position.straight.turn for name, source in sources.items()}
+    placements = {name: source.position.straight for name, source in sources.items()}
     outlines = outline_sheets(areas, list(sources), corner)
-    save_outlines(atlas.outlines_file, outlines, turns, atlas.crs)
+    save_outlines(atlas.outlines_file, outlines, placements, atlas.crs)
     _draw_map(atlas, list(sources.values()), areas, grid, keep)
 
 

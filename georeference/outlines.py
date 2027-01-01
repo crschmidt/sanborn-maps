@@ -1,4 +1,4 @@
-"""The outline of each sheet's part of the joined map, and its turn, as a GeoJSON file."""
+"""The outline of each sheet's part of the joined map, its turn and its scale, as GeoJSON."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ from affine import Affine
 from rasterio.features import shapes
 from rasterio.warp import transform_geom
 from shapely.geometry import MultiPolygon, mapping, shape
+
+from .ground import Placement
 
 LEAST_PIECE = 10  # square meters. Smaller pieces of a sheet are left out.
 SMOOTHING = 2  # pixels. This moves the lines about a meter at most.
@@ -45,14 +47,20 @@ def outline_sheets(
 
 
 def save_outlines(
-    path: Path, outlines: dict[str, MultiPolygon], turns: dict[str, float], crs: str
+    path: Path, outlines: dict[str, MultiPolygon], placements: dict[str, Placement], crs: str
 ) -> None:
-    """``turns`` has how far each sheet was turned to fit the map, in degrees counterclockwise."""
+    """Each outline gets its sheet's turn to fit the map, in degrees counterclockwise, and its
+    scale, in meters for each scan pixel."""
     lines = []
     for name, outline in outlines.items():
         outward = shapely.orient_polygons(outline)
         geometry = transform_geom(crs, GEOJSON_CRS, mapping(outward), precision=DECIMALS)
-        properties = {"sheet": name, "turn": round(turns[name], 1)}
+        placement = placements[name]
+        properties = {
+            "sheet": name,
+            "turn": round(placement.turn, 1),
+            "scale": round(placement.scale, 4),
+        }
         feature = {"type": "Feature", "properties": properties, "geometry": geometry}
         lines.append(json.dumps(feature, separators=(",", ":")))
     features = ",\n".join(lines)

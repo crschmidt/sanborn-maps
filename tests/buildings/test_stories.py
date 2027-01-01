@@ -8,7 +8,7 @@ from buildings.stories import Stories
 
 @pytest.mark.parametrize(
     ("text", "count", "basement"),
-    [("1", 1, False), ("2.5", 2.5, False), ("3B", 3, True), ("2.5B", 2.5, True)],
+    [("1", 1, False), ("2.5", 2.5, False), ("3B", 3, True), ("2.5B", 2.5, True), ("12B", 12, True)],
 )
 def test_reads_and_writes_story_numbers(text, count, basement):
     stories = Stories.parse(text)
@@ -16,7 +16,7 @@ def test_reads_and_writes_story_numbers(text, count, basement):
     assert str(stories) == text
 
 
-@pytest.mark.parametrize("text", ["", "B", "2½B", "12", "2.7", "2b"])
+@pytest.mark.parametrize("text", ["", "B", "2½B", "123", "2.7", "2b"])
 def test_rejects_anything_else(text):
     with pytest.raises(ValueError, match="not a story number"):
         Stories.parse(text)
