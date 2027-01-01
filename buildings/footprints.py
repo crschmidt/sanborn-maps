@@ -9,11 +9,15 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from .colors import ColorLayers
-from .images import as_bytes, closed, disk, on_third_size_copy, opened
+from .images import as_bytes, closed, disk, draw_long_lines, on_third_size_copy, opened
 
 MIN_BUILDING_PX = 1200  # 3 square meters
 MAX_RED_SHARE = 0.4  # a building this full of strong red is a hydrant or an alarm box
 MIN_OPEN_GROUND_PX = 6000  # bare paper at least this big is ground, not a gap in a building
+MIN_SPILL_WALL_PX = 60
+MAX_SPILL_PX = 16  # paint may run this far past a wall
+MIN_SPILL_EDGE_PX = 30
+MAX_INKED_SHARE = 0.45  # a strip whose outer edge has more ink than this is a real room
 
 
 def find_footprints(
@@ -35,7 +39,30 @@ def find_footprints(
     keep = (area > MIN_BUILDING_PX) & (red_area < MAX_RED_SHARE * area)
     keep[0] = False
     keep &= is_ours(patches, count)
-    return keep[patches]
+    return _trim_spilled_paint(keep[patches], colors.ink)
+
+
+def _trim_spilled_paint(buildings: np.ndarray, ink: np.ndarray) -> np.ndarray:
+    """Cut off narrow strips of paint outside a wall that is drawn in ink.
+
+    A strip counts as spilled if it runs along a long line and its own outer edge has little ink.
+    """
+    line = draw_long_lines(ink, MIN_SPILL_WALL_PX, 5) > 0
+    beside_lines = buildings & ~line
+    wide = cv2.dilate(opened(as_bytes(beside_lines), MAX_SPILL_PX), disk(5)) > 0
+    strips, count = ndi.label(beside_lines & ~wide, np.ones((3, 3)))
+    edge = buildings & ~(cv2.erode(as_bytes(buildings), disk(3)) > 0)
+    near_ink = cv2.dilate(as_bytes(ink), disk(7)) > 0
+    near_line = cv2.dilate(as_bytes(line), disk(3)) > 0
+
+    def pixels_in(mask: np.ndarray) -> np.ndarray:
+        return np.bincount(strips[mask], minlength=count + 1)
+
+    outer = pixels_in(edge)
+    spilled = (pixels_in(near_line) > MIN_SPILL_EDGE_PX) & (outer > MIN_SPILL_EDGE_PX)
+    spilled &= pixels_in(edge & near_ink) < MAX_INKED_SHARE * outer
+    spilled[0] = False
+    return opened(as_bytes(buildings & ~spilled[strips]), 9) > 0
 
 
 def _fill_lettering(mask: np.ndarray, colors: ColorLayers) -> np.ndarray:
