@@ -57,6 +57,7 @@ FIRST_TRY_STEPS = 1200
 
 CLUSTERS_AT_ONCE = 8192
 
+MIN_STRICT_SCORE = 0.4  # for a number right by a wall or a box
 MAX_PIECE_DISTANCE_PX = 42  # between the middles of a number and a piece of it
 MIN_INK = 40  # of STORED_SCALE
 
@@ -379,12 +380,22 @@ def _silence(readings: Readings, clusters: np.ndarray) -> None:
     readings.scores[clusters, 0] = 1
 
 
-def _silence_needless_pale_ones(readings: Readings, pale: np.ndarray) -> None:
-    """Only use paler ink in parts where the usual look found no number."""
+def _silence_doubtful(readings: Readings, strict: np.ndarray) -> None:
+    """Be strict with clusters found right by a wall or a box. Most are bits of those.
+
+    A 1 there is most likely a dash or a tick, so it never counts.
+    """
+    numbers = readings.scores[:, 1:]
+    is_one = numbers.argmax(axis=1) == CLASSES.index("1") - 1
+    _silence(readings, strict & (is_one | (numbers.max(axis=1) < MIN_STRICT_SCORE)))
+
+
+def _silence_needless(readings: Readings, second_choice: np.ndarray) -> None:
+    """Some clusters only count in parts where the others hold no number."""
     _, owner = np.unique(np.c_[readings.chunk, readings.part], axis=0, return_inverse=True)
     has_number = np.zeros(owner.max(initial=-1) + 1, bool)
-    has_number[owner[~pale & (readings.scores[:, 0] < 0.5)]] = True
-    _silence(readings, pale & has_number[owner])
+    has_number[owner[~second_choice & (readings.scores[:, 0] < 0.5)]] = True
+    _silence(readings, second_choice & has_number[owner])
 
 
 def _silence_pieces(readings: Readings, crops: np.ndarray, zoom: np.ndarray) -> None:
@@ -525,7 +536,8 @@ def _read_group(
         scores=scores / len(networks),
     )
     if city.crowded:
-        _silence_needless_pale_ones(readings, np.concatenate([some.pale for some in figures]))
+        _silence_doubtful(readings, np.concatenate([some.strict for some in figures]))
+        _silence_needless(readings, np.concatenate([some.second_choice for some in figures]))
         _silence_pieces(readings, crops, np.concatenate([some.zoom for some in figures]))
     return readings
 

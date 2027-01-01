@@ -46,6 +46,7 @@ Each step corresponds to one module in `buildings/`. Tuning constants are define
 | `regions.py` | Splits footprints along interior walls and merges narrow slivers. |
 | `walls.py` | Simplifies pixel boundaries into straight wall segments and crisp corners. |
 | `equals.py` | In a `crowded` city, finds labels such as `1=3` by their equals sign, for steps 4 and 5. |
+| `fronts.py` | In a `crowded` city, tells the number at the front of a building from the one at its rear, for step 7. |
 | `kinks.py` | With `remove_kinks` set, takes small notches out of straight walls, for step 7. |
 | `crosses.py` | In a `crowded` city, finds the large X drawn across each stable, so that it isn't taken for walls. |
 | `originals.py` | Looks up how each original sheet was turned and scaled, for steps 2, 4 and 5. |
@@ -104,10 +105,15 @@ Each city's `buildings/config.json` specifies the map source, coordinate origin,
   - Walls are looked for a little farther from where the color changes. This matters with `join_unwalled_parts`.
   - Long straight walls are followed through spots where their ink is pale, and the X across a stable is ignored.
   - Numbers that touch a wall, run into other lettering or are crossed by a line are cut out whole.
+  - A number written across the line between two parts, such as a building and its blue front, is read whole if no wall lies between them. Both parts get it. Plain `1`s don't count here, because dashes look the same.
+  - Numbers that touch the box of an elevator or a hatch are cut off it.
+  - A building without a number gets the one on its stone or iron front, if that was traced as a narrow part of its own.
   - Where a part has no number, it is searched again for one in paler ink.
   - Small red circles are fire alarm boxes, and are left out.
   - Narrow wooden strips without a number are porches, with one story.
   - Labels such as `1=3` are read, where `sheet_outlines` is set too. It means one story that is as tall as three, so the height comes from the 3.
+  - Where a building has one number at the front and another at the rear, the one at the front counts. The front is the end nearer to a street. If both ends are about as near, the smaller number counts when they are one story apart, since a house on a slope has one more story at the back. Otherwise the larger one does, since the other is a low rear wing.
+  - A `1` that isn't clear loses to a fairly likely other number, unless that is a `5` or a `6`. Letters such as `S` and `O` look like those.
   - A clear `4B` or `2½` wins over plain digits, which are often floor names in a note.
 - **`sheet_outlines` *(optional)*:** The `sheets.geojson` that `georeference join` writes. Lettering is nearly upright on its original sheet, so knowing each sheet's turn makes numbers easier to read. This uses the networks in `models/number_reader/upright/`, which also know 6B to 8B. Some sheets are drawn at half the usual scale, which makes their lettering and dashes twice as large on the map. With each sheet's `scale`, those are shrunk to the usual size before they are read. Outlines written before `join` saved each sheet's `turn` and `scale` need a new `join`.
 - **`area_m` *(optional)*:** `[left, top, width, height]` in meters from the map's top-left corner. Only this part is traced. Positions stay those of the whole map, so corrections stay valid if the area grows. To change the area, delete `work/`.

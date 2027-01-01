@@ -27,7 +27,9 @@ On 481 Boston buildings that Claude marked by eye, in 20 blocks kept out of trai
 | Shared pair, Boston's color limits | 371 |
 | Upright pair, with the settings for a `crowded` city | 432 |
 
-Most misses are downtown. `12B` has no class and has to be corrected by hand.
+Most misses are downtown.
+
+**Numbers above 8 have no class** and have to be corrected by hand. We tried to add them. Downtown has too few to learn from, so we trained a network on made-up ones: a turned `6` for `9`, and a `1` beside another number for `10` to `19`. Then we looked at its 588 surest finds. Only 16 were real. The rest were `1=2`, `No 4`, `1ST`, `125'`, numbers of factory buildings, and words.
 
 ## Which Data Used Which Networks
 

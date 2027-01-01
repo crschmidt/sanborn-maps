@@ -36,10 +36,13 @@ MAX_MARK_LENGTH = 62  # longer than any single digit
 JOIN_REACH_PX = 7  # marks this close together make one number, such as 2 and ½ and B
 NARROW_REACH_PX = 3  # the same, for a second look at a cluster in crowded lettering
 CROWDED_LENGTH = 46  # a longer cluster may be a number run together with something else
+MAX_NARROW_LENGTH = 64  # of a cluster in that second look. 4B and its dot can be over 46
 MIN_LINE_PX = 70  # a straight line this long is no part of a number
+MIN_BOX_SIDE_PX = 36  # the same for elevators and hatches, whose boxes often touch the number
 LINE_WIDTH_PX = 5
 OVERHANG_PX = 14  # how far a mark may reach past the part's own wall
 MIN_MARK_INSIDE = 0.5  # share of such a mark that lies inside
+MIN_SHARE = 0.25  # of a cluster that lies across two parts, for a part to get it too
 MIN_FIGURE_LENGTH = 17
 MIN_FIGURE_AREA = 45
 WINDOW_MARGIN_PX = 4
@@ -58,7 +61,8 @@ class Figures:
     part: np.ndarray  # the part's place in its chunk's list
     center: np.ndarray  # (x, y) in map pixels
     zoom: np.ndarray  # map pixels for each pixel of the next three
-    pale: np.ndarray  # found in the second look, for paler ink
+    strict: np.ndarray  # found by a wall or a box, whose bits look like a 1
+    second_choice: np.ndarray  # in paler ink, or mostly in the part next door
     wall_distance: np.ndarray  # pixels from the part's nearest wall
     part_area: np.ndarray  # square pixels
     crops: np.ndarray  # how dark each pixel is, 0 to STORED_SCALE
@@ -117,7 +121,8 @@ class _Figure:
     wall_distance: float
     part_area: float
     crop: np.ndarray
-    pale: bool
+    strict: bool  # see Figures
+    second_choice: bool
 
 
 def _find_figures(
@@ -152,7 +157,7 @@ def _find_figures(
         marks |= _marks_mostly_inside(ink, clear_of_wall)
     darkness = np.clip((165 - view) / 110, 0, 1).astype(np.float32)
 
-    def cut_out(marks: np.ndarray, reach: int, longest: int) -> np.ndarray:
+    def cut_out(marks: np.ndarray, reach: int, longest: int, strict: bool = False) -> np.ndarray:
         """Add each cluster to `figures`. Returns the marks in clusters that look crowded."""
         clusters, count = ndi.label(cv2.dilate(as_bytes(marks), disk(reach)), np.ones((3, 3)))
         clusters = np.where(marks, clusters, 0)
@@ -177,18 +182,81 @@ def _find_figures(
                     crop=_centered_crop(
                         np.where(pixels, darkness[where], 0), where, int(x), int(y)
                     ),
-                    pale=pale,
+                    strict=strict,
+                    second_choice=pale,
                 )
             )
         return in_long_ones
 
     figures: list[_Figure] = []
     in_long_ones = cut_out(marks, JOIN_REACH_PX, longest=CROP_PX)
-    if crowded:
-        cut_out(_marks_on_lines(ink, clear_of_wall), JOIN_REACH_PX, longest=CROP_PX)
-    if crowded and in_long_ones.any():
-        cut_out(in_long_ones, NARROW_REACH_PX, longest=CROWDED_LENGTH)
+    if not crowded:
+        return figures
+    on_lines = _marks_on_lines(ink, clear_of_wall, MIN_LINE_PX)
+    cut_out(on_lines, JOIN_REACH_PX, longest=CROP_PX)
+    on_boxes = _marks_on_lines(ink, clear_of_wall, MIN_BOX_SIDE_PX)
+    cut_out(on_boxes, JOIN_REACH_PX, longest=CROP_PX, strict=True)
+    cut_out(in_long_ones, NARROW_REACH_PX, longest=MAX_NARROW_LENGTH)
     return figures
+
+
+def _find_crossing_figures(
+    brightness: np.ndarray, outlines: list[Polygon], pale: bool
+) -> list[tuple[int, _Figure]]:
+    """Find the clusters that lie across the outlines of parts, or right beside them.
+
+    The front of a building can be traced as a part of its own, and so can a green room. Where no
+    wall lies between, the story number is often written across both, and each part on its own
+    has only half of it. So look at the whole picture here, and keep clusters apart only where
+    there is a line in ink. Every part with a fair share of the cluster gets it.
+    """
+    ink = as_bytes(brightness < (PALE_INK_DARKNESS if pale else INK_DARKNESS))
+    _, pieces, stats, _ = cv2.connectedComponentsWithStats(ink, connectivity=8)
+    is_mark = (stats[:, 4] >= MIN_MARK_AREA) & (stats[:, 2:4].max(axis=1) <= MAX_MARK_LENGTH)
+    is_mark[0] = False
+    marks = is_mark[pieces]
+    lines = (ink > 0) & ~marks
+
+    owner = np.zeros(brightness.shape, np.float32)  # part 0 is 1 here, and so on
+    for part, outline in enumerate(outlines, start=1):
+        cv2.fillPoly(owner, [np.round(r).astype(np.int32) for r in ring_points(outline)], part)
+    around = square(2 * WALL_CLEARANCE_PX + 1)
+    by_a_wall = cv2.erode(owner, around) != cv2.dilate(owner, around)
+
+    joined = (cv2.dilate(as_bytes(marks), disk(JOIN_REACH_PX)) > 0) & ~lines
+    clusters, count = ndi.label(joined, np.ones((3, 3)))
+    clusters[~marks] = 0
+    darkness = np.clip((165 - brightness) / 110, 0, 1).astype(np.float32)
+    found = []
+    for cluster, where in enumerate(ndi.find_objects(clusters, count), start=1):
+        if where is None:
+            continue
+        pixels = clusters[where] == cluster
+        area = pixels.sum()
+        if not MIN_FIGURE_LENGTH <= max(pixels.shape) <= CROP_PX or area < MIN_FIGURE_AREA:
+            continue
+        if not by_a_wall[where][pixels].any():
+            continue
+        owners, shares = np.unique(owner[where][pixels], return_counts=True)
+        if shares[owners > 0].sum() < MIN_MARK_INSIDE * area:
+            continue
+        rows, columns = where
+        x, y = (columns.start + columns.stop) / 2, (rows.start + rows.stop) / 2
+        crop = _centered_crop(np.where(pixels, darkness[where], 0), where, int(x), int(y))
+        for part, share in zip(owners.astype(int) - 1, shares / area):
+            if part < 0 or share < MIN_SHARE:
+                continue
+            outline = outlines[part]
+            figure = _Figure(
+                center=(x, y),
+                wall_distance=outline.boundary.distance(shapely.Point(x, y)),
+                part_area=outline.area,
+                crop=crop,
+                strict=True,
+                second_choice=pale or share < 0.5,
+            )
+            found.append((part, figure))
+    return found
 
 
 def _small_marks(ink: np.ndarray) -> np.ndarray:
@@ -215,17 +283,19 @@ def _marks_mostly_inside(ink: np.ndarray, inside: np.ndarray) -> np.ndarray:
     return keep[marks]
 
 
-def _marks_on_lines(ink: np.ndarray, inside: np.ndarray) -> np.ndarray:
-    """Marks that touch a long straight line, without the line.
+def _marks_on_lines(ink: np.ndarray, inside: np.ndarray, min_length: int) -> np.ndarray:
+    """Marks that touch a straight line of at least this length, without the line.
 
-    A stable has a large X across it, which often runs through its story number.
+    A stable has a large X across it, which often runs through its story number. Elevators are
+    drawn as small boxes beside it.
     """
+    longest_mark = max(MAX_MARK_LENGTH, min_length)
     pieces, _ = ndi.label(ink, np.ones((3, 3)))
     with_line = np.zeros(pieces.max() + 1, bool)
     for piece, (rows, columns) in enumerate(ndi.find_objects(pieces), start=1):
-        with_line[piece] = max(rows.stop - rows.start, columns.stop - columns.start) > MIN_LINE_PX
+        with_line[piece] = max(rows.stop - rows.start, columns.stop - columns.start) > longest_mark
     lined = with_line[pieces] & inside
-    lines = draw_long_lines(lined, MIN_LINE_PX, LINE_WIDTH_PX, max_drawn_before=0.6)
+    lines = draw_long_lines(lined, min_length, LINE_WIDTH_PX, max_drawn_before=0.6)
     marks = _small_marks(lined & (lines == 0))
     # Take back the bits of the number that the line covered.
     return lined & (cv2.dilate(as_bytes(marks), disk(LINE_WIDTH_PX)) > 0)
@@ -289,6 +359,9 @@ def _find_chunk_figures(city: City, chunk: int) -> int:
                     for figure in _find_figures(brightness, (0, 0), outline, city.crowded, pale):
                         found.append((part, zoom, figure))
             if city.crowded:
+                for pale in (False, True):
+                    for part, figure in _find_crossing_figures(brightness, shrunk, pale):
+                        found.append((members[part], zoom, figure))
                 group = _find_equals_labels(brightness, shrunk)
                 group.part = members[group.part]
                 group.center = group.center * zoom + (box.left, box.top)
@@ -302,7 +375,8 @@ def _find_chunk_figures(city: City, chunk: int) -> int:
         part=np.array([part for part, _, _ in found], int),
         center=np.array(centers, np.float32).reshape(-1, 2),
         zoom=np.array([zoom for _, zoom, _ in found], int),
-        pale=np.array([figure.pale for figure in figures], bool),
+        strict=np.array([figure.strict for figure in figures], bool),
+        second_choice=np.array([figure.second_choice for figure in figures], bool),
         wall_distance=np.array([figure.wall_distance for figure in figures], np.float32),
         part_area=np.array([figure.part_area for figure in figures], np.float32),
         crops=np.array(crops, np.uint8).reshape(-1, CROP_PX, CROP_PX),

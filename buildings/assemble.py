@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import replace
+from typing import NamedTuple
 
 import numpy as np
 import shapely
@@ -15,6 +16,7 @@ from shapely.geometry import Point, Polygon
 
 from .buildings import BuildingPart, Mansard, Source, save_buildings
 from .city import City
+from .fronts import are_front_and_rear, choose_front
 from .kinks import remove_kinks
 from .mansards import load_mansard_marks
 from .materials import Material
@@ -42,8 +44,16 @@ MIN_ALARM_BOX_ROUNDNESS = 0.73  # share of the smallest circle around it. A squa
 
 MIN_NUMBER_SCORE = 0.35  # the least chance of being any number at all for a cluster to count
 MIN_SECOND_SCORE = 0.6
+MIN_SCORE_AGAINST_WEAK_ONE = 0.4  # instead of that, where the 1 isn't clear either
+WEAK_ONE_SCORE = 0.8
+LOOK_LIKE_LETTERS = ("5", "6")  # the S of a shed or of flats, and an O
+MIN_END_SCORE = 0.9  # for the numbers at the front and the rear of a building
 MIN_BASEMENT_SCORE = 0.5
 MIN_HALF_STORY_SCORE = 0.7
+
+MAX_FRONT_WIDTH_M = 3.5
+FRONT_REACH_PX = 5
+MIN_FRONT_SHARED = 0.3  # of the front's outline, along the building behind it
 
 MIN_SHARED_WALL_PX = 12
 MIN_NUMBERED_AREA_M2 = 14  # parts smaller than this are taken to have one story
@@ -206,6 +216,12 @@ def _fill_letter_holes(parts: list[BuildingPart]) -> None:
 # ---- Story numbers ----
 
 
+class _Number(NamedTuple):
+    score: float
+    text: str
+    place: tuple[float, float]  # in map pixels
+
+
 def _apply_readings(city: City, parts: list[BuildingPart]) -> None:
     """Give each part the most convincing number the network found in it."""
     readings = Readings.load(city)
@@ -219,21 +235,24 @@ def _apply_readings(city: City, parts: list[BuildingPart]) -> None:
         part = part_at.get((int(readings.chunk[cluster]), int(readings.part[cluster])))
         if part is not None:
             score = float(number_scores[cluster, best[cluster]])
-            found[part.traced_as].append((score, classes[best[cluster] + 1]))
+            place = tuple(readings.center[cluster].tolist())
+            found[part.traced_as].append(_Number(score, classes[best[cluster] + 1], place))
 
+    tree = shapely.STRtree(_outlines(parts))
     for traced_as, numbers in found.items():
+        part = part_at[traced_as]
         numbers.sort(reverse=True)
         if city.crowded:
-            numbers = _most_telling(numbers)
-        confidence, number = numbers[0]
+            numbers = _front_first(city, part.outline, _most_telling(numbers), tree)
+        confidence, number, _ = numbers[0]
         if number == "1":
-            # Roof lines and wall ticks look like a 1, so any other clear number beats it.
-            others = [n for score, n in numbers if n != "1" and score > MIN_SECOND_SCORE]
-            number = others[0] if others else number
-        part = part_at[traced_as]
+            others = [n for n in numbers if n.text != "1" and _beats_a_one(city, n, confidence)]
+            number = others[0].text if others else number
         part.stories = Stories.parse(number)
         part.confidence = confidence
         part.source = Source.NETWORK
+    if city.crowded:
+        _read_fronts(city, parts, tree)
 
     for label in sorted(load_equals(city), key=lambda label: label.score):
         part = part_at.get((label.chunk, label.part))
@@ -242,17 +261,71 @@ def _apply_readings(city: City, parts: list[BuildingPart]) -> None:
             part.confidence, part.source = label.score, Source.NETWORK
 
 
-def _most_telling(numbers: list[tuple[float, str]]) -> list[tuple[float, str]]:
+def _beats_a_one(city: City, number: _Number, one_score: float) -> bool:
+    """Roof lines and wall ticks look like a 1, so any other clear number beats it."""
+    is_sure_digit = number.text not in LOOK_LIKE_LETTERS
+    if city.crowded and one_score < WEAK_ONE_SCORE and is_sure_digit:
+        return number.score > MIN_SCORE_AGAINST_WEAK_ONE
+    return number.score > MIN_SECOND_SCORE
+
+
+def _most_telling(numbers: list[_Number]) -> list[_Number]:
     """Among clear numbers, prefer a basement or a half story.
 
     Notes such as "offices 2nd to 5th" put plain digits inside a building. Hardly anything but a
     story number looks like 4B or 2½.
     """
     for mark, least in (("B", MIN_BASEMENT_SCORE), (".5", MIN_HALF_STORY_SCORE)):
-        telling = [(score, number) for score, number in numbers if mark in number and score > least]
+        telling = [n for n in numbers if mark in n.text and n.score > least]
         if telling:
             return telling
     return numbers
+
+
+def _front_first(
+    city: City, outline: Polygon, numbers: list[_Number], tree: shapely.STRtree
+) -> list[_Number]:
+    """Where a building has one number at the front and another at the rear, use the front one."""
+    clear = [n for n in numbers if n.text != "1" and n.score > MIN_END_SCORE]
+    for other in clear[1:]:
+        ends = clear[0].place, other.place
+        if other.text == clear[0].text or _may_be_a_letter(clear[0], other):
+            continue
+        if are_front_and_rear(*ends, outline, city.pixel_m):
+            front = choose_front([(n.text, n.place) for n in (clear[0], other)], tree, city.pixel_m)
+            return [other, *numbers] if front == other.text else numbers
+    return numbers
+
+
+def _read_fronts(city: City, parts: list[BuildingPart], tree: shapely.STRtree) -> None:
+    """Give a building the number that is written on its stone or iron front.
+
+    Such a front is a narrow strip, and may be traced as a part of its own.
+    """
+    half_width = MAX_FRONT_WIDTH_M / 2 / city.pixel_m
+    for front in parts:
+        if front.material in (Material.WOOD, Material.BRICK) or front.source != Source.NETWORK:
+            continue
+        if front.stories == ONE_STORY or not front.outline.buffer(-half_width).is_empty:
+            continue
+        near = [parts[i] for i in tree.query(front.outline, "dwithin", FRONT_REACH_PX)]
+        near = [part for part in near if part is not front]
+        edge = front.outline.exterior
+        shared = [edge.intersection(part.outline.buffer(FRONT_REACH_PX)).length for part in near]
+        if not near or max(shared) < MIN_FRONT_SHARED * edge.length:
+            continue
+        building = near[int(np.argmax(shared))]
+        if building.stories is None:
+            building.stories = front.stories
+            building.confidence, building.source = front.confidence, Source.NETWORK
+
+
+def _may_be_a_letter(one: _Number, other: _Number) -> bool:
+    """Whether one of two numbers is only a letter. Real ones are mostly one story apart."""
+    counts = [Stories.parse(number.text).count for number in (one, other)]
+    return abs(counts[0] - counts[1]) > 1 and any(
+        number.text in LOOK_LIKE_LETTERS for number in (one, other)
+    )
 
 
 def _apply_readings_by_eye(city: City, parts: list[BuildingPart], finder: PartFinder) -> None:
